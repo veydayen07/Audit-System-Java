@@ -1,94 +1,135 @@
 package dao;
 
 import db.DBConnection;
-import model.Outlet;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import model.Outlet;
 
 public class OutletDAO {
 
-    private static final String SELECT =
-        "SELECT o.outlet_id, o.outlet_code, o.outlet_name, o.status, "
-      + "(SELECT COUNT(*) FROM master_item mi WHERE mi.outlet_id = o.outlet_id) AS item_count "
-      + "FROM outlet o ";
-
-    public List<Outlet> findAll() {
-        return query(SELECT + "ORDER BY o.outlet_code", null);
-    }
-
-    public List<Outlet> findActive() {
-        return query(SELECT + "WHERE o.status = 'Active' ORDER BY o.outlet_code", null);
-    }
-
-    public List<Outlet> search(String keyword) {
-        String like = "%" + keyword + "%";
-        return query(SELECT + "WHERE o.outlet_code LIKE ? OR o.outlet_name LIKE ? ORDER BY o.outlet_code",
-                new String[]{like, like});
-    }
-
-    public int insert(Outlet o) {
-        String sql = "INSERT INTO outlet(outlet_code, outlet_name, status) VALUES (?,?,?)";
+    public int count(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT COUNT(*) AS total FROM outlet"
+                + (hasSearch ? " WHERE outlet_name LIKE ? OR outlet_id LIKE ?" : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, o.getOutletCode());
-            ps.setString(2, o.getOutletName());
-            ps.setString(3, o.getStatus() == null ? "Active" : o.getStatus());
-            return ps.executeUpdate();
+            if (hasSearch) {
+                String pat = "%" + search.trim() + "%";
+                ps.setString(1, pat);
+                ps.setString(2, pat);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("total") : 0;
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Insert outlet failed: " + e.getMessage(), e);
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
 
-    public boolean update(Outlet o) {
-        String sql = "UPDATE outlet SET outlet_code=?, outlet_name=?, status=? WHERE outlet_id=?";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, o.getOutletCode());
-            ps.setString(2, o.getOutletName());
-            ps.setString(3, o.getStatus());
-            ps.setInt(4, o.getOutletId());
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Update outlet failed: " + e.getMessage(), e);
-        }
-    }
-
-    public boolean delete(int id) {
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement("DELETE FROM outlet WHERE outlet_id=?")) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Delete outlet failed: " + e.getMessage(), e);
-        }
-    }
-
-    private List<Outlet> query(String sql, String[] params) {
+    public List<Outlet> findPage(String search, int limit, int offset) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT * FROM outlet"
+                + (hasSearch ? " WHERE outlet_name LIKE ? OR outlet_id LIKE ?" : "")
+                + " ORDER BY outlet_id DESC LIMIT ? OFFSET ?";
         List<Outlet> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            if (params != null) {
-                for (int i = 0; i < params.length; i++) ps.setString(i + 1, params[i]);
+            int idx = 1;
+            if (hasSearch) {
+                String pat = "%" + search.trim() + "%";
+                ps.setString(idx++, pat);
+                ps.setString(idx++, pat);
             }
+            ps.setInt(idx++, limit);
+            ps.setInt(idx, offset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Outlet o = new Outlet();
-                    o.setOutletId(rs.getInt("outlet_id"));
-                    o.setOutletCode(rs.getString("outlet_code"));
-                    o.setOutletName(rs.getString("outlet_name"));
-                    o.setStatus(rs.getString("status"));
-                    o.setItemCount(rs.getInt("item_count"));
-                    list.add(o);
+                    list.add(map(rs));
                 }
             }
             return list;
         } catch (SQLException e) {
-            throw new RuntimeException("Query outlet failed: " + e.getMessage(), e);
+            throw new RuntimeException(e.getMessage(), e);
         }
+    }
+
+    public List<Outlet> findAllForExport(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT * FROM outlet"
+                + (hasSearch ? " WHERE outlet_name LIKE ? OR outlet_id LIKE ?" : "")
+                + " ORDER BY outlet_id DESC";
+        List<Outlet> list = new ArrayList<>();
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            if (hasSearch) {
+                String pat = "%" + search.trim() + "%";
+                ps.setString(1, pat);
+                ps.setString(2, pat);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public List<Outlet> findAllOrderByName() {
+        String sql = "SELECT * FROM outlet ORDER BY outlet_name";
+        List<Outlet> list = new ArrayList<>();
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(map(rs));
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public void insert(String name) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("INSERT INTO outlet (outlet_name) VALUES (?)")) {
+            ps.setString(1, name.trim());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menambah Outlet: " + e.getMessage(), e);
+        }
+    }
+
+    public void update(int id, String name) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("UPDATE outlet SET outlet_name=? WHERE outlet_id=?")) {
+            ps.setString(1, name.trim());
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah Outlet: " + e.getMessage(), e);
+        }
+    }
+
+    public void delete(int id) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM outlet WHERE outlet_id=?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Outlet: " + e.getMessage(), e);
+        }
+    }
+
+    private Outlet map(ResultSet rs) throws SQLException {
+        Outlet o = new Outlet();
+        o.setOutletId(rs.getInt("outlet_id"));
+        o.setOutletName(rs.getString("outlet_name"));
+        o.setCreatedAt(rs.getTimestamp("created_at"));
+        o.setUpdatedAt(rs.getTimestamp("updated_at"));
+        return o;
     }
 }

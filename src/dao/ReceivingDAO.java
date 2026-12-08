@@ -1,90 +1,172 @@
 package dao;
 
 import db.DBConnection;
-import model.ReceivingDetail;
-import model.ReceivingHeader;
-
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.time.LocalDate;
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
+import model.Receiving;
 
 public class ReceivingDAO {
 
-    public int insertWithDetails(ReceivingHeader h, List<ReceivingDetail> lines) {
-        String hSql = "INSERT INTO receiving_header(receipt_number, receipt_type, receipt_date, po_number, "
-                    + "vendor_id, outlet_id, posting_status, posted_user_id) VALUES (?,?,?,?,?,?,?,?)";
-        String dSql = "INSERT INTO receiving_detail(receiving_id, item_id, qty_received, qty_invoiced, "
-                    + "qty_returned, unit, unit_cost, extended_cost) VALUES (?,?,?,?,?,?,?,?)";
-        Connection c = null;
-        try {
-            c = DBConnection.connect();
-            c.setAutoCommit(false);
+    private static final String WHERE_SEARCH =
+            "WHERE pop_receipt_number LIKE ? OR po_number LIKE ? OR item_number LIKE ? "
+            + "OR item_description LIKE ? OR vendor_name LIKE ?";
 
-            int receivingId;
-            try (PreparedStatement ps = c.prepareStatement(hSql, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, h.getReceiptNumber());
-                ps.setString(2, h.getReceiptType());
-                ps.setDate(3, Date.valueOf(h.getReceiptDate()));
-                ps.setString(4, h.getPoNumber());
-                if (h.getVendorId() == null) ps.setNull(5, java.sql.Types.INTEGER); else ps.setInt(5, h.getVendorId());
-                if (h.getOutletId() == null) ps.setNull(6, java.sql.Types.INTEGER); else ps.setInt(6, h.getOutletId());
-                ps.setString(7, h.getPostingStatus() == null ? "Posted" : h.getPostingStatus());
-                if (h.getPostedUserId() == null) ps.setNull(8, java.sql.Types.INTEGER); else ps.setInt(8, h.getPostedUserId());
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    receivingId = keys.next() ? keys.getInt(1) : 0;
-                }
+    public int count(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT COUNT(*) AS total FROM receiving" + (hasSearch ? " " + WHERE_SEARCH : "");
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            if (hasSearch) {
+                bindSearch(ps, search.trim());
             }
-
-            try (PreparedStatement ps = c.prepareStatement(dSql)) {
-                for (ReceivingDetail d : lines) {
-                    ps.setInt(1, receivingId);
-                    ps.setInt(2, d.getItemId());
-                    ps.setBigDecimal(3, d.getQtyReceived());
-                    ps.setBigDecimal(4, d.getQtyInvoiced() == null ? d.getQtyReceived() : d.getQtyInvoiced());
-                    ps.setBigDecimal(5, d.getQtyReturned() == null ? java.math.BigDecimal.ZERO : d.getQtyReturned());
-                    ps.setString(6, d.getUnit());
-                    ps.setBigDecimal(7, d.getUnitCost());
-                    ps.setBigDecimal(8, d.getExtendedCost());
-                    ps.addBatch();
-                }
-                ps.executeBatch();
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("total") : 0;
             }
-
-            c.commit();
-            return receivingId;
         } catch (SQLException e) {
-            if (c != null) try { c.rollback(); } catch (SQLException ignored) {}
-            throw new RuntimeException("Save receipt failed (rolled back): " + e.getMessage(), e);
-        } finally {
-            if (c != null) try { c.setAutoCommit(true); c.close(); } catch (SQLException ignored) {}
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
 
-    public String getNextReceiptNumber() {
-        int year = LocalDate.now().getYear();
-        String prefix = "RCV-" + year + "-";
-        String sql = "SELECT receipt_number FROM receiving_header WHERE receipt_number LIKE ? "
-                   + "ORDER BY receipt_number DESC LIMIT 1";
+    public List<Receiving> findPage(String search, int limit, int offset) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT * FROM receiving"
+                + (hasSearch ? " " + WHERE_SEARCH : "")
+                + " ORDER BY receiving_id DESC LIMIT ? OFFSET ?";
+        List<Receiving> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, prefix + "%");
+            int idx = 1;
+            if (hasSearch) {
+                idx = bindSearch(ps, search.trim());
+            }
+            ps.setInt(idx++, limit);
+            ps.setInt(idx, offset);
             try (ResultSet rs = ps.executeQuery()) {
-                int next = 1;
-                if (rs.next()) {
-                    String last = rs.getString(1);
-                    try { next = Integer.parseInt(last.substring(prefix.length())) + 1; }
-                    catch (NumberFormatException ignored) {}
+                while (rs.next()) {
+                    list.add(map(rs));
                 }
-                return prefix + String.format("%05d", next);
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public void insert(Receiving r) {
+        String sql = "INSERT INTO receiving ("
+                + "pop_receipt_number, pop_type, receipt_date, po_number, item_number, "
+                + "item_description, qty_shipped, qty_invoiced, u_of_m, unit_cost, "
+                + "extended_cost, vendor_id, vendor_name, posting_status, posted_user_id, "
+                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return"
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            bindInsert(ps, r);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menambah Receiving: " + e.getMessage(), e);
+        }
+    }
+
+    public void delete(int receivingId) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM receiving WHERE receiving_id=?")) {
+            ps.setInt(1, receivingId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Receiving: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Mengganti seluruh data receiving di dalam 1 transaksi SQL (persis seperti importReceiving di receiving.php).
+     */
+    public void replaceAllFromImport(List<Receiving> rows) {
+        String insertSql = "INSERT INTO receiving ("
+                + "pop_receipt_number, pop_type, receipt_date, po_number, item_number, "
+                + "item_description, qty_shipped, qty_invoiced, u_of_m, unit_cost, "
+                + "extended_cost, vendor_id, vendor_name, posting_status, posted_user_id, "
+                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return"
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+        try (Connection c = DBConnection.connect()) {
+            c.setAutoCommit(false);
+            try (Statement st = c.createStatement();
+                 PreparedStatement ps = c.prepareStatement(insertSql)) {
+                st.executeUpdate("DELETE FROM receiving");
+                for (Receiving r : rows) {
+                    bindInsert(ps, r);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                c.commit();
+            } catch (Exception ex) {
+                try { c.rollback(); } catch (SQLException ignored) {}
+                throw new RuntimeException("Gagal mengimpor file receiving: " + ex.getMessage(), ex);
+            } finally {
+                try { c.setAutoCommit(true); } catch (SQLException ignored) {}
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Generate receipt number failed: " + e.getMessage(), e);
+            throw new RuntimeException(e.getMessage(), e);
         }
+    }
+
+    private void bindInsert(PreparedStatement ps, Receiving r) throws SQLException {
+        ps.setString(1, r.getPopReceiptNumber());
+        ps.setString(2, r.getPopType());
+        ps.setDate(3, r.getReceiptDate());
+        ps.setString(4, r.getPoNumber());
+        ps.setString(5, r.getItemNumber());
+        ps.setString(6, r.getItemDescription());
+        ps.setBigDecimal(7, r.getQtyShipped());
+        ps.setBigDecimal(8, r.getQtyInvoiced());
+        ps.setString(9, r.getUOfM());
+        ps.setBigDecimal(10, r.getUnitCost());
+        ps.setBigDecimal(11, r.getExtendedCost());
+        ps.setString(12, r.getVendorId());
+        ps.setString(13, r.getVendorName());
+        ps.setString(14, r.getPostingStatus());
+        ps.setString(15, r.getPostedUserId());
+        ps.setString(16, r.getItemClassCode());
+        ps.setString(17, r.getClasFlag());
+        ps.setString(18, r.getItemCategory());
+        ps.setBigDecimal(19, r.getQtyUom());
+        ps.setString(20, r.getOutlet());
+        ps.setBigDecimal(21, r.getQtyReturn());
+    }
+
+    private int bindSearch(PreparedStatement ps, String search) throws SQLException {
+        String pat = "%" + search + "%";
+        for (int i = 1; i <= 5; i++) {
+            ps.setString(i, pat);
+        }
+        return 6;
+    }
+
+    private Receiving map(ResultSet rs) throws SQLException {
+        Receiving r = new Receiving();
+        r.setReceivingId(rs.getInt("receiving_id"));
+        r.setPopReceiptNumber(rs.getString("pop_receipt_number"));
+        r.setPopType(rs.getString("pop_type"));
+        r.setReceiptDate(rs.getDate("receipt_date"));
+        r.setPoNumber(rs.getString("po_number"));
+        r.setItemNumber(rs.getString("item_number"));
+        r.setItemDescription(rs.getString("item_description"));
+        r.setQtyShipped(rs.getBigDecimal("qty_shipped"));
+        r.setQtyInvoiced(rs.getBigDecimal("qty_invoiced"));
+        r.setUOfM(rs.getString("u_of_m"));
+        r.setUnitCost(rs.getBigDecimal("unit_cost"));
+        r.setExtendedCost(rs.getBigDecimal("extended_cost"));
+        r.setVendorId(rs.getString("vendor_id"));
+        r.setVendorName(rs.getString("vendor_name"));
+        r.setPostingStatus(rs.getString("posting_status"));
+        r.setPostedUserId(rs.getString("posted_user_id"));
+        r.setItemClassCode(rs.getString("item_class_code"));
+        r.setClasFlag(rs.getString("clas_flag"));
+        r.setItemCategory(rs.getString("item_category"));
+        r.setQtyUom(rs.getBigDecimal("qty_uom"));
+        r.setOutlet(rs.getString("outlet"));
+        r.setQtyReturn(rs.getBigDecimal("qty_return"));
+        return r;
     }
 }

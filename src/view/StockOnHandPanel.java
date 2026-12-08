@@ -1,385 +1,329 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package view;
 
-import dao.CategoryDAO;
+import dao.MasterItemDAO;
 import dao.OutletDAO;
-import dao.ReportDAO;
-import model.Category;
-import model.Outlet;
-import model.StockOnHandRow;
-import util.Fmt;
-import java.awt.Color;
-import java.awt.Component;
+import dao.StockOnHandDAO;
+import java.awt.*;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JOptionPane;
-import javax.swing.JTable;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import model.MasterItem;
+import model.Outlet;
+import model.StockOnHand;
+import util.*;
 
 /**
- *
- * @author Theresa
+ * Modul Stock on Hand (meniru page/soh.php).
  */
-public class StockOnHandPanel extends javax.swing.JPanel {
+public class StockOnHandPanel extends JPanel implements Refreshable {
 
-    private List<Category> categoryList = new ArrayList<>();
-    private List<Outlet> outletList = new ArrayList<>();
-    private DefaultTableModel sohModel;
+    private final StockOnHandDAO dao = new StockOnHandDAO();
+    private final MasterItemDAO itemDao = new MasterItemDAO();
+    private final OutletDAO outletDao = new OutletDAO();
 
-    /**
-     * Creates new form StockOnHandPanel
-     */
+    private final JComboBox<ComboItem> cbItem = Theme.comboBox();
+    private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill item description based on item number");
+    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
+    private final JTextField txtQty = Theme.textField("Qty SoH");
+    private final JPanel duplicateAlert = Theme.warningBanner("");
+
+    private final JTextField txtSearch = Theme.textField("Search item, outlet...");
+    private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
+    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final DefaultTableModel tableModel;
+    private final JTable table;
+    private final PaginationBar paginationBar;
+
+    private List<StockOnHand> currentRows = java.util.Collections.emptyList();
+    private int currentPage = 1;
+    private int perPage = 50;
+    private String currentSearch = "";
+
     public StockOnHandPanel() {
-        initComponents();
-        initStockOnHand();
+        setLayout(new BorderLayout());
+        setBackground(Theme.BG_SURFACE);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.BG_SURFACE);
+        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+
+        JPanel titleBlock = new JPanel();
+        titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
+        titleBlock.setOpaque(false);
+        titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleBlock.add(Theme.pageTitle("Stock on Hand"));
+        titleBlock.add(Box.createVerticalStrut(4));
+        titleBlock.add(Theme.pageSubtitle("Manage Stock on Hand"));
+        content.add(titleBlock);
+        content.add(Box.createVerticalStrut(14));
+
+        duplicateAlert.setAlignmentX(Component.LEFT_ALIGNMENT);
+        duplicateAlert.setVisible(false);
+        duplicateAlert.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+        content.add(duplicateAlert);
+        content.add(Box.createVerticalStrut(10));
+
+        // Registration Card
+        JPanel regCard = Theme.cardPanel();
+        regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        regCard.add(Theme.cardHeader("+ New SoH Registration", null), BorderLayout.NORTH);
+
+        JPanel grid = new JPanel(new GridBagLayout());
+        grid.setBackground(Color.WHITE);
+        grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        addPair(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc);
+        addPair(grid, 1, "Outlet", cbOutlet, "Qty SoH", txtQty);
+
+        JButton btnAdd = Theme.primaryButton("+ Add Stock on Hand");
+        GridBagConstraints bg = new GridBagConstraints();
+        bg.gridx = 0; bg.gridy = 4; bg.gridwidth = 2; bg.anchor = GridBagConstraints.EAST;
+        bg.insets = new Insets(10, 8, 4, 8);
+        grid.add(btnAdd, bg);
+        regCard.add(grid, BorderLayout.CENTER);
+        content.add(regCard);
+        content.add(Box.createVerticalStrut(18));
+
+        // Table Card
+        JPanel tableCard = Theme.cardPanel();
+        tableCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        leftTitle.setOpaque(false);
+        JLabel tblTitle = new JLabel("Stock on Hand List");
+        tblTitle.setFont(Theme.font(Font.BOLD, 15));
+        tblTitle.setForeground(Theme.PRIMARY);
+        lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
+        lblRecordCount.setForeground(Theme.PRIMARY);
+        lblRecordCount.setOpaque(true);
+        lblRecordCount.setBackground(Theme.PRIMARY_SOFT);
+        lblRecordCount.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        leftTitle.add(tblTitle);
+        leftTitle.add(lblRecordCount);
+
+        txtSearch.setPreferredSize(new Dimension(200, 32));
+        cbPerPage.setSelectedItem(50);
+        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        JButton btnFilter = Theme.primaryButton("Filter");
+        btnFilter.setPreferredSize(new Dimension(74, 32));
+        JButton btnReset = Theme.outlineButton("Reset");
+        btnReset.setPreferredSize(new Dimension(66, 32));
+
+        JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        rightControls.setOpaque(false);
+        rightControls.add(txtSearch);
+        rightControls.add(cbPerPage);
+        rightControls.add(btnFilter);
+        rightControls.add(btnReset);
+
+        JPanel tblHeader = new JPanel(new BorderLayout(12, 0));
+        tblHeader.setBackground(Theme.BG_CARD_HEADER);
+        tblHeader.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER_CARD),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        tblHeader.add(leftTitle, BorderLayout.WEST);
+        tblHeader.add(rightControls, BorderLayout.EAST);
+        tableCard.add(tblHeader, BorderLayout.NORTH);
+
+        tableModel = new DefaultTableModel(new Object[]{
+                "SOH ID", "Item Number", "Item Description", "Outlet", "Qty", "Actions"
+        }, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return c == 5; }
+        };
+        table = new JTable(tableModel);
+        JScrollPane sp = Theme.wrapTable(table);
+        sp.setPreferredSize(new Dimension(800, 320));
+        TableActionColumn.attach(table, 5, this::openEditModal, this::handleDelete);
+
+        paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
+        tableCard.add(sp, BorderLayout.CENTER);
+        tableCard.add(paginationBar, BorderLayout.SOUTH);
+        content.add(tableCard);
+
+        JScrollPane outer = new JScrollPane(content);
+        outer.setBorder(BorderFactory.createEmptyBorder());
+        outer.getVerticalScrollBar().setUnitIncrement(16);
+        add(outer, BorderLayout.CENTER);
+
+        cbItem.addActionListener(e -> {
+            ComboItem sel = (ComboItem) cbItem.getSelectedItem();
+            txtItemDesc.setText(sel != null && sel.getValue() > 0 ? sel.getExtra1() : "");
+        });
+        btnAdd.addActionListener(e -> handleAdd());
+        btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        txtSearch.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        btnReset.addActionListener(e -> { txtSearch.setText(""); currentSearch = ""; currentPage = 1; loadTable(); });
+        cbPerPage.addActionListener(e -> {
+            Integer sel = (Integer) cbPerPage.getSelectedItem();
+            if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
+        });
+
+        refreshData();
     }
 
-    private void initStockOnHand() {
-        sohModel = new DefaultTableModel(new Object[]{
-                "Item Code", "Description", "Category", "Outlet", "Unit",
-                "On-Hand", "Unit Cost (Rp)", "Stock Value (Rp)", "Reorder"}, 0);
-        jTable1.setModel(sohModel);
-        jTable1.getColumnModel().getColumn(8).setCellRenderer(new ReorderRenderer());
-        NumRenderer right = new NumRenderer();
-        for (int ci : new int[]{5, 6, 7}) jTable1.getColumnModel().getColumn(ci).setCellRenderer(right);
-        jLabel8.setVisible(false);
-
-        categoryList = new CategoryDAO().findAll();
-        jComboBox1.removeAllItems();
-        jComboBox1.addItem("All Categories");
-        for (Category c : categoryList) jComboBox1.addItem(c.getCategoryCode() + " - " + c.getCategoryName());
-
-        outletList = new OutletDAO().findAll();
-        jComboBox2.removeAllItems();
-        jComboBox2.addItem("All Outlets");
-        for (Outlet o : outletList) jComboBox2.addItem(o.getOutletCode() + " - " + o.getOutletName());
-
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Active only", "All"}));
-        jTextField1.setText("");
-
-        jButton1.addActionListener(e -> applyFilter());
-        jButton2.addActionListener(e -> applyFilter());
-        jButton3.addActionListener(e -> printTable());
-        jButton4.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Gunakan panel Reports untuk Export PDF."));
-
-        applyFilter();
+    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.5;
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
+        grid.add(Theme.fieldLabel(l1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
+        grid.add(c1, g);
+        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
+        grid.add(Theme.fieldLabel(l2), g);
+        g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
+        grid.add(c2, g);
     }
 
-    private void applyFilter() {
-        Integer catId = jComboBox1.getSelectedIndex() > 0
-                ? categoryList.get(jComboBox1.getSelectedIndex() - 1).getCategoryId() : null;
-        Integer outId = jComboBox2.getSelectedIndex() > 0
-                ? outletList.get(jComboBox2.getSelectedIndex() - 1).getOutletId() : null;
-        boolean activeOnly = jComboBox3.getSelectedIndex() == 0;
-        String search = jTextField1.getText();
+    @Override
+    public void refreshData() {
+        duplicateAlert.setVisible(false);
+        loadDropdowns();
+        loadTable();
+    }
 
-        List<StockOnHandRow> rows;
+    private void loadDropdowns() {
         try {
-            rows = new ReportDAO().stockOnHand(catId, outId, activeOnly, search);
+            cbItem.removeAllItems();
+            cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            for (MasterItem m : itemDao.findAllOrderByNumber()) {
+                cbItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc()));
+            }
+            cbOutlet.removeAllItems();
+            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            for (Outlet o : outletDao.findAllOrderByName()) {
+                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            }
+            txtItemDesc.setText("");
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            Theme.showError(this, ex.getMessage());
+        }
+    }
+
+    private void loadTable() {
+        try {
+            int total = dao.count(currentSearch);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+            int offset = Math.max(0, (currentPage - 1) * perPage);
+
+            currentRows = dao.findPage(currentSearch, perPage, offset);
+            tableModel.setRowCount(0);
+            for (StockOnHand s : currentRows) {
+                tableModel.addRow(new Object[]{
+                    s.getSohId(), s.getItemNumber(), s.getItemDesc(), s.getOutletName(), Fmt.dec2(s.getQty()), ""
+                });
+            }
+            lblRecordCount.setText(total + " records");
+            paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
+    }
+
+    private void showDuplicateBanner(int existingId) {
+        JLabel lbl = (JLabel) duplicateAlert.getComponent(0);
+        lbl.setText("<html>Data Stock on Hand untuk kombinasi <b>Item</b> dan <b>Outlet</b> tersebut sudah terdaftar "
+                + "(SOH ID #" + existingId + "). Silakan gunakan tombol <b>Edit</b> pada tabel di bawah untuk mengubah qty, atau pilih kombinasi lain.</html>");
+        duplicateAlert.setVisible(true);
+    }
+
+    private void handleAdd() {
+        ComboItem it = (ComboItem) cbItem.getSelectedItem();
+        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
+        if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0 || txtQty.getText().trim().isEmpty()) {
+            Theme.showError(this, "Item, Outlet, dan Qty SoH wajib diisi.");
             return;
         }
-
-        sohModel.setRowCount(0);
-        BigDecimal totalValue = BigDecimal.ZERO;
-        int critical = 0, low = 0;
-        for (StockOnHandRow r : rows) {
-            sohModel.addRow(new Object[]{
-                    r.getItemCode(), r.getDescription(), r.getCategoryName(), r.getOutletName(),
-                    r.getBaseUnit(), Fmt.qty(r.getOnHand()), Fmt.number(r.getUnitCost()),
-                    Fmt.number(r.getStockValue()), reorderStatus(r.getOnHand()) });
-            totalValue = totalValue.add(r.getStockValue());
-            double oh = r.getOnHand().doubleValue();
-            if (oh < 10) critical++; else if (oh < 30) low++;
-        }
-        jLabel6.setText("  " + rows.size() + " items shown · Total stock value: " + Fmt.rupiah(totalValue));
-        jLabel7.setText("Critical: " + critical + "     Low: " + low + "  ");
-    }
-
-    private String reorderStatus(BigDecimal onHand) {
-        double v = onHand == null ? 0 : onHand.doubleValue();
-        if (v < 10) return "Critical";
-        if (v < 30) return "Low";
-        return "OK";
-    }
-
-    private void printTable() {
         try {
-            jTable1.print();
-        } catch (java.awt.print.PrinterException ex) {
-            JOptionPane.showMessageDialog(this, "Print gagal: " + ex.getMessage());
-        }
-    }
-
-    private static class ReorderRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object value, boolean sel,
-                boolean focus, int row, int col) {
-            Component c = super.getTableCellRendererComponent(t, value, sel, focus, row, col);
-            String s = String.valueOf(value);
-            if ("Critical".equals(s)) c.setForeground(sel ? Color.WHITE : new Color(204, 0, 0));
-            else if ("Low".equals(s)) c.setForeground(sel ? Color.WHITE : new Color(204, 140, 0));
-            else c.setForeground(sel ? Color.WHITE : Color.BLACK);
-            return c;
-        }
-    }
-
-    private static class NumRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object value, boolean sel,
-                boolean focus, int row, int col) {
-            Component c = super.getTableCellRendererComponent(t, value, sel, focus, row, col);
-            setHorizontalAlignment(RIGHT);
-            if (!sel) c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(248, 248, 248));
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
-            return c;
-        }
-    }
-
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        jPanel1 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jLabel3 = new javax.swing.JLabel();
-        jComboBox2 = new javax.swing.JComboBox<>();
-        jLabel4 = new javax.swing.JLabel();
-        jComboBox3 = new javax.swing.JComboBox<>();
-        jLabel5 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setForeground(new java.awt.Color(255, 255, 255));
-
-        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel2.setText("     Stock On Hand - Current Inventory");
-        jLabel2.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(204, 204, 204)));
-        jLabel2.setMaximumSize(new java.awt.Dimension(232, 40));
-        jLabel2.setMinimumSize(new java.awt.Dimension(232, 40));
-
-        jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Filter", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 12))); // NOI18N
-
-        jLabel1.setText("Category:");
-
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setMinimumSize(new java.awt.Dimension(160, 22));
-
-        jLabel3.setText("Outlet:");
-
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jLabel4.setText("Show:");
-
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jLabel5.setText("Search:");
-
-        jTextField1.setText("");
-
-        jButton1.setText("Apply Filter");
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(62, 62, 62)
-                .addComponent(jLabel5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 10, Short.MAX_VALUE)
-                .addComponent(jButton1)
-                .addContainerGap())
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1)
-                    .addComponent(jLabel3)
-                    .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4)
-                    .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4", "Title 5", "Title 6", "Title 7", "Title 8"
+            Integer dupId = dao.findDuplicateSohId(it.getValue(), out.getValue(), null);
+            if (dupId != null) {
+                showDuplicateBanner(dupId);
+                return;
             }
-        ));
-        jScrollPane1.setViewportView(jTable1);
+            duplicateAlert.setVisible(false);
+            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
+            dao.insert(it.getValue(), out.getValue(), qty);
+            cbItem.setSelectedIndex(0);
+            cbOutlet.setSelectedIndex(0);
+            txtQty.setText("");
+            currentPage = 1;
+            loadTable();
+            Theme.showSuccess(this, "Data Stock on Hand berhasil disimpan.");
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
+    }
 
-        jPanel3.setBackground(new java.awt.Color(240, 240, 240));
+    private void openEditModal(int row) {
+        if (row < 0 || row >= currentRows.size()) return;
+        StockOnHand cur = currentRows.get(row);
 
-        jLabel6.setText("  Loading...");
+        JComboBox<ComboItem> eItem = Theme.comboBox();
+        for (int i = 0; i < cbItem.getItemCount(); i++) {
+            ComboItem ci = cbItem.getItemAt(i);
+            eItem.addItem(ci);
+            if (ci.getValue() == cur.getItemId()) eItem.setSelectedIndex(i);
+        }
+        JTextField eDesc = Theme.readOnlyField("");
+        eDesc.setText(cur.getItemDesc());
+        eItem.addActionListener(ev -> {
+            ComboItem s = (ComboItem) eItem.getSelectedItem();
+            eDesc.setText(s != null && s.getValue() > 0 ? s.getExtra1() : "");
+        });
 
-        jLabel7.setText("");
+        JComboBox<ComboItem> eOutlet = Theme.comboBox();
+        for (int i = 0; i < cbOutlet.getItemCount(); i++) {
+            ComboItem ci = cbOutlet.getItemAt(i);
+            eOutlet.addItem(ci);
+            if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
+        }
+        JTextField eQty = Theme.textField("Qty SoH");
+        eQty.setText(cur.getQty().toPlainString());
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel7)
-                .addGap(14, 14, 14))
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addContainerGap(8, Short.MAX_VALUE)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(jLabel7))
-                .addContainerGap())
-        );
+        JPanel grid = new JPanel(new GridBagLayout());
+        grid.setPreferredSize(new Dimension(520, 170));
+        addPair(grid, 0, "Item Number", eItem, "Item Description", eDesc);
+        addPair(grid, 1, "Outlet", eOutlet, "Qty SoH", eQty);
 
-        jLabel8.setBackground(new java.awt.Color(51, 51, 51));
-        jLabel8.setFont(new java.awt.Font("Lucida Console", 2, 12)); // NOI18N
-        jLabel8.setText("Data source :SELECT * FROM v_stock_on_hand JOIN master_item USING(item_id) WHERE status = 'Active'");
+        int res = JOptionPane.showConfirmDialog(this, grid, "Edit Stock on Hand", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res == JOptionPane.OK_OPTION) {
+            ComboItem it = (ComboItem) eItem.getSelectedItem();
+            ComboItem out = (ComboItem) eOutlet.getSelectedItem();
+            if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0) {
+                Theme.showError(this, "Pilih Item dan Outlet yang valid.");
+                return;
+            }
+            Integer dupId = dao.findDuplicateSohId(it.getValue(), out.getValue(), cur.getSohId());
+            if (dupId != null) {
+                showDuplicateBanner(dupId);
+                return;
+            }
+            duplicateAlert.setVisible(false);
+            try {
+                dao.update(cur.getSohId(), it.getValue(), out.getValue(), Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO));
+                loadTable();
+                Theme.showSuccess(this, "Data Stock on Hand berhasil diperbarui.");
+            } catch (RuntimeException ex) {
+                Theme.showError(this, ex.getMessage());
+            }
+        }
+    }
 
-        jButton2.setBackground(new java.awt.Color(0, 102, 204));
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Refresh");
-
-        jButton3.setText("Print");
-
-        jButton4.setText("Export to PDF");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(jButton4)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(14, 14, 14))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 320, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addComponent(jLabel8)
-                .addGap(12, 12, 12)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
-                    .addComponent(jButton3)
-                    .addComponent(jButton4))
-                .addGap(14, 14, 14))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-    }// </editor-fold>//GEN-END:initComponents
-
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    // End of variables declaration//GEN-END:variables
+    private void handleDelete(int row) {
+        if (row < 0 || row >= currentRows.size()) return;
+        StockOnHand cur = currentRows.get(row);
+        if (Theme.confirmDelete(this, "SOH #" + cur.getSohId() + " (" + cur.getItemNumber() + " - " + cur.getOutletName() + ")")) {
+            try {
+                dao.delete(cur.getSohId());
+                loadTable();
+                Theme.showSuccess(this, "Data Stock on Hand berhasil dihapus.");
+            } catch (RuntimeException ex) {
+                Theme.showError(this, ex.getMessage());
+            }
+        }
+    }
 }

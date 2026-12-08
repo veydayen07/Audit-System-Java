@@ -4,61 +4,70 @@ import java.math.BigDecimal;
 
 public class MasterItem {
     private int itemId;
-    private String itemCode;
-    private String description;
-    private String itemClass;
-    private Integer categoryId;
-    private Integer outletId;
-    private String baseUnit;
-    private String purchaseUnit;
-    private BigDecimal qtyPerPurchaseUnit;
+    private String itemNumber;
+    private String itemDesc;
+    private int itemClassId;
+    private String itemClassName;
+    private int baseUomId;
+    private String baseUomName;
+    private int purchUomId;
+    private String purchUomName;
+    private BigDecimal standartCost;
     private BigDecimal currentCost;
-    private BigDecimal sellingPrice;
-    private String status;
-
-    private String categoryName;
+    private int qtyPurchUom;
+    private BigDecimal priceList;
+    private int itemCategoryId;
+    private String itemCategoryName;
+    private int outletId;
     private String outletName;
-
-    public MasterItem() {}
 
     public int getItemId() { return itemId; }
     public void setItemId(int itemId) { this.itemId = itemId; }
 
-    public String getItemCode() { return itemCode; }
-    public void setItemCode(String itemCode) { this.itemCode = itemCode; }
+    public String getItemNumber() { return itemNumber; }
+    public void setItemNumber(String itemNumber) { this.itemNumber = itemNumber; }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getItemDesc() { return itemDesc; }
+    public void setItemDesc(String itemDesc) { this.itemDesc = itemDesc; }
 
-    public String getItemClass() { return itemClass; }
-    public void setItemClass(String itemClass) { this.itemClass = itemClass; }
+    public int getItemClassId() { return itemClassId; }
+    public void setItemClassId(int itemClassId) { this.itemClassId = itemClassId; }
 
-    public Integer getCategoryId() { return categoryId; }
-    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
+    public String getItemClassName() { return itemClassName; }
+    public void setItemClassName(String itemClassName) { this.itemClassName = itemClassName; }
 
-    public Integer getOutletId() { return outletId; }
-    public void setOutletId(Integer outletId) { this.outletId = outletId; }
+    public int getBaseUomId() { return baseUomId; }
+    public void setBaseUomId(int baseUomId) { this.baseUomId = baseUomId; }
 
-    public String getBaseUnit() { return baseUnit; }
-    public void setBaseUnit(String baseUnit) { this.baseUnit = baseUnit; }
+    public String getBaseUomName() { return baseUomName; }
+    public void setBaseUomName(String baseUomName) { this.baseUomName = baseUomName; }
 
-    public String getPurchaseUnit() { return purchaseUnit; }
-    public void setPurchaseUnit(String purchaseUnit) { this.purchaseUnit = purchaseUnit; }
+    public int getPurchUomId() { return purchUomId; }
+    public void setPurchUomId(int purchUomId) { this.purchUomId = purchUomId; }
 
-    public BigDecimal getQtyPerPurchaseUnit() { return qtyPerPurchaseUnit; }
-    public void setQtyPerPurchaseUnit(BigDecimal qtyPerPurchaseUnit) { this.qtyPerPurchaseUnit = qtyPerPurchaseUnit; }
+    public String getPurchUomName() { return purchUomName; }
+    public void setPurchUomName(String purchUomName) { this.purchUomName = purchUomName; }
+
+    public BigDecimal getStandartCost() { return standartCost; }
+    public void setStandartCost(BigDecimal standartCost) { this.standartCost = standartCost; }
 
     public BigDecimal getCurrentCost() { return currentCost; }
     public void setCurrentCost(BigDecimal currentCost) { this.currentCost = currentCost; }
 
-    public BigDecimal getSellingPrice() { return sellingPrice; }
-    public void setSellingPrice(BigDecimal sellingPrice) { this.sellingPrice = sellingPrice; }
+    public int getQtyPurchUom() { return qtyPurchUom; }
+    public void setQtyPurchUom(int qtyPurchUom) { this.qtyPurchUom = qtyPurchUom; }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public BigDecimal getPriceList() { return priceList; }
+    public void setPriceList(BigDecimal priceList) { this.priceList = priceList; }
 
-    public String getCategoryName() { return categoryName; }
-    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
+    public int getItemCategoryId() { return itemCategoryId; }
+    public void setItemCategoryId(int itemCategoryId) { this.itemCategoryId = itemCategoryId; }
+
+    public String getItemCategoryName() { return itemCategoryName; }
+    public void setItemCategoryName(String itemCategoryName) { this.itemCategoryName = itemCategoryName; }
+
+    public int getOutletId() { return outletId; }
+    public void setOutletId(int outletId) { this.outletId = outletId; }
 
     public String getOutletName() { return outletName; }
     public void setOutletName(String outletName) { this.outletName = outletName; }

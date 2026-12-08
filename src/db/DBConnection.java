@@ -4,30 +4,32 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+/**
+ * Koneksi JDBC ke database audit_db (sama dengan aplikasi PHP Audit-System).
+ */
 public class DBConnection {
 
-    private static final String URL  = "jdbc:mysql://localhost:3306/stock_audit_db?useSSL=false&serverTimezone=Asia/Jakarta";
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/audit_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta";
     private static final String USER = "root";
     private static final String PASS = "";
 
     public static Connection connect() {
-        Connection conn = null;
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            conn = DriverManager.getConnection(URL, USER, PASS);
-            System.out.println("DB connected: stock_audit_db");
+            return DriverManager.getConnection(URL, USER, PASS);
         } catch (ClassNotFoundException e) {
-            System.out.println("Driver MySQL tidak ditemukan: " + e.getMessage());
+            throw new RuntimeException("Driver MySQL tidak ditemukan: " + e.getMessage(), e);
         } catch (SQLException e) {
-            System.out.println("DB connection failed: " + e.getMessage());
+            throw new RuntimeException("Koneksi database audit_db gagal: " + e.getMessage(), e);
         }
-        return conn;
     }
 
     public static void main(String[] args) {
-        Connection c = connect();
-        if (c != null) {
-            try { c.close(); } catch (SQLException ignored) {}
+        try (Connection c = connect()) {
+            System.out.println("DB connected: audit_db (" + c.getCatalog() + ")");
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
         }
     }
 }

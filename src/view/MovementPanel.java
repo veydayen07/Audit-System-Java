@@ -1,417 +1,350 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package view;
 
+import dao.DataUsageDAO;
 import dao.MasterItemDAO;
 import dao.MovementDAO;
 import dao.OutletDAO;
+import java.awt.*;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import model.MasterItem;
 import model.Movement;
 import model.Outlet;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import javax.swing.JOptionPane;
+import util.*;
 
 /**
- *
- * @author Theresa
+ * Modul Movement (meniru page/movement.php dan ajax/get_movement_qty.php).
  */
-public class MovementPanel extends javax.swing.JPanel {
+public class MovementPanel extends JPanel implements Refreshable {
 
-    private java.util.List<MasterItem> itemList = new java.util.ArrayList<>();
-    private java.util.List<Outlet> outletList = new java.util.ArrayList<>();
+    private final MovementDAO dao = new MovementDAO();
+    private final DataUsageDAO usageDao = new DataUsageDAO();
+    private final MasterItemDAO itemDao = new MasterItemDAO();
+    private final OutletDAO outletDao = new OutletDAO();
 
-    /**
-     * Creates new form Movement_Panel
-     */
+    private final JComboBox<ComboItem> cbItem = Theme.comboBox();
+    private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill berdasarkan Item Number");
+    private final JTextField txtUom = Theme.readOnlyField("Auto-fill UoM");
+    private final JTextField txtStartDate = Theme.textField("YYYY-MM-DD");
+    private final JTextField txtEndDate = Theme.textField("YYYY-MM-DD");
+    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
+    private final JTextField txtQty = Theme.readOnlyField("Auto-fill dari Data Usage");
+    private final JTextField txtNote = Theme.textField("Keterangan tambahan");
+    private final JComboBox<String> cbRemark = new JComboBox<>(new String[]{"-- Pilih Remark --", "Waste", "Pemakaian"});
+
+    private final JTextField txtSearch = Theme.textField("Search item, outlet, note...");
+    private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
+    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final DefaultTableModel tableModel;
+    private final JTable table;
+    private final PaginationBar paginationBar;
+
+    private List<Movement> currentRows = java.util.Collections.emptyList();
+    private int currentPage = 1;
+    private int perPage = 50;
+    private String currentSearch = "";
+
     public MovementPanel() {
-        initComponents();
-        initMovement();
-    }
+        setLayout(new BorderLayout());
+        setBackground(Theme.BG_SURFACE);
 
-    private void initMovement() {
-        itemList = new MasterItemDAO().findActive();
-        jComboBox1.removeAllItems();
-        for (MasterItem it : itemList) {
-            jComboBox1.addItem(it.getItemCode() + " - " + it.getDescription());
+        txtStartDate.setText(LocalDate.now().withDayOfMonth(1).toString());
+        txtEndDate.setText(LocalDate.now().toString());
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.BG_SURFACE);
+        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+
+        JPanel titleBlock = new JPanel();
+        titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
+        titleBlock.setOpaque(false);
+        titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleBlock.add(Theme.pageTitle("Movement"));
+        titleBlock.add(Box.createVerticalStrut(4));
+        titleBlock.add(Theme.pageSubtitle("Kelola data pergerakan item (Waste & Pemakaian) beserta periode dan biaya terkait."));
+        content.add(titleBlock);
+        content.add(Box.createVerticalStrut(18));
+
+        // Registration Card (3-column grid)
+        JPanel regCard = Theme.cardPanel();
+        regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        regCard.add(Theme.cardHeader("+ New Movement", null), BorderLayout.NORTH);
+
+        JPanel grid = new JPanel(new GridBagLayout());
+        grid.setBackground(Color.WHITE);
+        grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+
+        JPanel qtyWrap = new JPanel(new BorderLayout(6, 0));
+        qtyWrap.setOpaque(false);
+        JButton btnFetchQty = Theme.outlineButton("Refresh Qty");
+        btnFetchQty.setToolTipText("Ambil total qty dari Data Usage");
+        qtyWrap.add(txtQty, BorderLayout.CENTER);
+        qtyWrap.add(btnFetchQty, BorderLayout.EAST);
+
+        addTriple(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc, "UoM", txtUom);
+        addTriple(grid, 1, "Start Date (YYYY-MM-DD)", txtStartDate, "End Date (YYYY-MM-DD)", txtEndDate, "Outlet", cbOutlet);
+        addTriple(grid, 2, "Qty (Auto-fill Data Usage)", qtyWrap, "Note / Keterangan", txtNote, "Remark", cbRemark);
+
+        JButton btnAdd = Theme.primaryButton("+ Add Movement");
+        GridBagConstraints bg = new GridBagConstraints();
+        bg.gridx = 0; bg.gridy = 6; bg.gridwidth = 3; bg.anchor = GridBagConstraints.EAST;
+        bg.insets = new Insets(10, 8, 4, 8);
+        grid.add(btnAdd, bg);
+        regCard.add(grid, BorderLayout.CENTER);
+        content.add(regCard);
+        content.add(Box.createVerticalStrut(18));
+
+        // Table Card
+        JPanel tableCard = Theme.cardPanel();
+        tableCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        leftTitle.setOpaque(false);
+        JLabel tblTitle = new JLabel("Movement Records");
+        tblTitle.setFont(Theme.font(Font.BOLD, 15));
+        tblTitle.setForeground(Theme.PRIMARY);
+        lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
+        lblRecordCount.setForeground(Theme.PRIMARY);
+        lblRecordCount.setOpaque(true);
+        lblRecordCount.setBackground(Theme.PRIMARY_SOFT);
+        lblRecordCount.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        leftTitle.add(tblTitle);
+        leftTitle.add(lblRecordCount);
+
+        txtSearch.setPreferredSize(new Dimension(200, 32));
+        cbPerPage.setSelectedItem(50);
+        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        JButton btnFilter = Theme.primaryButton("Filter");
+        btnFilter.setPreferredSize(new Dimension(74, 32));
+        JButton btnReset = Theme.outlineButton("Reset");
+        btnReset.setPreferredSize(new Dimension(66, 32));
+
+        JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        rightControls.setOpaque(false);
+        rightControls.add(txtSearch);
+        rightControls.add(cbPerPage);
+        rightControls.add(btnFilter);
+        rightControls.add(btnReset);
+
+        JPanel tblHeader = new JPanel(new BorderLayout(12, 0));
+        tblHeader.setBackground(Theme.BG_CARD_HEADER);
+        tblHeader.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER_CARD),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        tblHeader.add(leftTitle, BorderLayout.WEST);
+        tblHeader.add(rightControls, BorderLayout.EAST);
+        tableCard.add(tblHeader, BorderLayout.NORTH);
+
+        tableModel = new DefaultTableModel(new Object[]{
+                "Periode Tanggal", "Item Number", "Item Description", "Qty", "UoM",
+                "Keterangan", "Remark", "Unit Cost", "Extended Cost", "Outlet", "Actions"
+        }, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return c == 10; }
+        };
+        table = new JTable(tableModel);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        JScrollPane sp = Theme.wrapTable(table);
+        sp.setPreferredSize(new Dimension(900, 320));
+        int[] widths = {175, 110, 175, 85, 70, 180, 95, 105, 120, 140, 78};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
-        jComboBox1.addActionListener(e -> fillFromItem());
+        TableActionColumn.attach(table, 10, null, this::handleDelete);
 
-        outletList = new OutletDAO().findActive();
-        jTextField6.removeAllItems();
-        for (Outlet o : outletList) jTextField6.addItem(o.getOutletCode() + " - " + o.getOutletName());
+        paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
+        tableCard.add(sp, BorderLayout.CENTER);
+        tableCard.add(paginationBar, BorderLayout.SOUTH);
+        content.add(tableCard);
+        content.add(Box.createVerticalStrut(18));
 
-        jDateChooser1.setDate(new java.util.Date());
-        jTextField5.setEditable(false);
-        jTextField1.addActionListener(e -> updateOutFields());
-        updateOutFields();
+        JPanel info = Theme.infoGrid(new String[][]{
+            {"Periode", "Setiap record movement mencakup periode start date hingga end date untuk pelaporan akurat."},
+            {"Waste vs Pemakaian", "Waste mencatat barang yang terbuang/rusak, Pemakaian mencatat penggunaan operasional harian."},
+            {"Extended Cost", "Extended Cost dihitung otomatis dari Current Cost x Qty untuk analisis biaya movement."}
+        });
+        info.setAlignmentX(Component.LEFT_ALIGNMENT);
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
+        content.add(info);
 
-        jTextField8.setEditable(false);
-        jTextField8.setBackground(new java.awt.Color(240, 240, 240));
-        jTextField8.setFont(jTextField8.getFont().deriveFont(java.awt.Font.BOLD));
-        jTextField8.setBorder(javax.swing.BorderFactory.createMatteBorder(
-                0, 0, 1, 0, new java.awt.Color(192, 192, 192)));
+        JScrollPane outer = new JScrollPane(content);
+        outer.setBorder(BorderFactory.createEmptyBorder());
+        outer.getVerticalScrollBar().setUnitIncrement(16);
+        add(outer, BorderLayout.CENTER);
 
-        jButton1.addActionListener(e -> saveMovement());
-        if (!itemList.isEmpty()) fillFromItem();
-    }
-
-    private void updateOutFields() {
-        boolean isOut = "OUT".equalsIgnoreCase(String.valueOf(jTextField1.getSelectedItem()));
-        jTextField6.setEnabled(isOut);
-        jTextField7.setEnabled(isOut);
-        if (!isOut) jTextField7.setText("");
-    }
-
-    private MasterItem selectedItem() {
-        int i = jComboBox1.getSelectedIndex();
-        return (i >= 0 && i < itemList.size()) ? itemList.get(i) : null;
-    }
-
-    private void fillFromItem() {
-        MasterItem it = selectedItem();
-        if (it == null) return;
-        jTextField3.setText(it.getBaseUnit() == null ? "" : it.getBaseUnit());
-        jTextField4.setText(util.Fmt.number(it.getCurrentCost()));
-    }
-
-    private void saveMovement() {
-        MasterItem it = selectedItem();
-        if (it == null) { JOptionPane.showMessageDialog(this, "Pilih item dulu."); return; }
-
-        String type = String.valueOf(jTextField1.getSelectedItem()).trim().toUpperCase();
-        if (!type.equals("IN") && !type.equals("OUT") && !type.equals("WASTE") && !type.equals("CONSUMPTION")) {
-            JOptionPane.showMessageDialog(this, "Movement Type harus salah satu: IN, OUT, WASTE, CONSUMPTION.");
-            return;
-        }
-        BigDecimal qty = parse(jTextField2.getText());
-        if (qty.compareTo(BigDecimal.ZERO) <= 0) {
-            JOptionPane.showMessageDialog(this, "Quantity harus lebih dari 0.");
-            return;
-        }
-        BigDecimal unitCost = parse(jTextField4.getText());
-        BigDecimal extended = qty.multiply(unitCost);
-        jTextField5.setText(util.Fmt.number(extended));
-
-        Movement m = new Movement();
-        m.setItemId(it.getItemId());
-        java.util.Date d = jDateChooser1.getDate();
-        m.setMovementDate(d == null ? LocalDate.now() : new java.sql.Date(d.getTime()).toLocalDate());
-        m.setMovementType(type);
-        m.setQuantity(qty);
-        m.setUnit(jTextField3.getText().trim());
-        m.setUnitCost(unitCost);
-        m.setExtendedCost(extended);
-        m.setNote(jTextArea1.getText().trim());
-
-        if (type.equals("OUT")) {
-            int idx = jTextField6.getSelectedIndex();
-            String dn = jTextField7.getText().trim();
-            if (idx < 0 || idx >= outletList.size() || dn.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "OUT membutuhkan Destination Outlet dan Delivery Note.");
-                return;
+        // Events
+        cbItem.addActionListener(e -> {
+            ComboItem sel = (ComboItem) cbItem.getSelectedItem();
+            if (sel != null && sel.getValue() > 0) {
+                txtItemDesc.setText(sel.getExtra1());
+                txtUom.setText(sel.getExtra2());
+            } else {
+                txtItemDesc.setText("");
+                txtUom.setText("");
             }
-            m.setDestinationOutletId(outletList.get(idx).getOutletId());
-            m.setDeliveryNoteNumber(dn);
-        }
+            fetchQtyFromDataUsage();
+        });
+        cbOutlet.addActionListener(e -> fetchQtyFromDataUsage());
+        btnFetchQty.addActionListener(e -> fetchQtyFromDataUsage());
+        FocusAdapter dateFocus = new FocusAdapter() {
+            @Override public void focusLost(FocusEvent e) { fetchQtyFromDataUsage(); }
+        };
+        txtStartDate.addFocusListener(dateFocus);
+        txtEndDate.addFocusListener(dateFocus);
+        txtStartDate.addActionListener(e -> fetchQtyFromDataUsage());
+        txtEndDate.addActionListener(e -> fetchQtyFromDataUsage());
 
+        btnAdd.addActionListener(e -> handleAdd());
+        btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        txtSearch.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        btnReset.addActionListener(e -> { txtSearch.setText(""); currentSearch = ""; currentPage = 1; loadTable(); });
+        cbPerPage.addActionListener(e -> {
+            Integer sel = (Integer) cbPerPage.getSelectedItem();
+            if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
+        });
+
+        refreshData();
+    }
+
+    private void addTriple(JPanel grid, int row, String l1, JComponent c1,
+                           String l2, JComponent c2, String l3, JComponent c3) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.333;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 6, 2, 10);
+        grid.add(Theme.fieldLabel(l1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 6, 6, 10);
+        grid.add(c1, g);
+
+        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 10, 2, 10);
+        grid.add(Theme.fieldLabel(l2), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 6, 10);
+        grid.add(c2, g);
+
+        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(6, 10, 2, 6);
+        grid.add(Theme.fieldLabel(l3), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 6, 6);
+        grid.add(c3, g);
+    }
+
+    @Override
+    public void refreshData() {
+        loadDropdowns();
+        loadTable();
+    }
+
+    private void loadDropdowns() {
         try {
-            new MovementDAO().insert(m);
-            JOptionPane.showMessageDialog(this, "Movement tersimpan.");
-            clearMovement();
+            cbItem.removeAllItems();
+            cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            for (MasterItem m : itemDao.findAllOrderByNumber()) {
+                cbItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc(), m.getBaseUomName()));
+            }
+            cbOutlet.removeAllItems();
+            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            for (Outlet o : outletDao.findAllOrderByName()) {
+                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            }
+            txtItemDesc.setText("");
+            txtUom.setText("");
+            txtQty.setText("");
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            Theme.showError(this, ex.getMessage());
         }
     }
 
-    private void clearMovement() {
-        jTextField1.setSelectedIndex(0);
-        jTextField2.setText("");
-        if (jTextField6.getItemCount() > 0) jTextField6.setSelectedIndex(0);
-        jTextField7.setText("");
-        jTextArea1.setText("");
-        jDateChooser1.setDate(new java.util.Date());
-        updateOutFields();
-        if (!itemList.isEmpty()) { jComboBox1.setSelectedIndex(0); fillFromItem(); }
+    private void fetchQtyFromDataUsage() {
+        ComboItem it = (ComboItem) cbItem.getSelectedItem();
+        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
+        String start = txtStartDate.getText().trim();
+        String end = txtEndDate.getText().trim();
+        if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0 || start.isEmpty() || end.isEmpty()) {
+            return;
+        }
+        try {
+            Date.valueOf(start);
+            Date.valueOf(end);
+            BigDecimal total = usageDao.sumQtyByPeriod(it.getValue(), out.getValue(), start, end);
+            txtQty.setText(total.toPlainString());
+        } catch (Exception ignored) {
+        }
     }
 
-    private BigDecimal parse(String s) {
-        try { return new BigDecimal(s.trim().replace(",", "")); }
-        catch (Exception e) { return BigDecimal.ZERO; }
+    private void loadTable() {
+        try {
+            int total = dao.count(currentSearch);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+            int offset = Math.max(0, (currentPage - 1) * perPage);
+
+            currentRows = dao.findPage(currentSearch, perPage, offset);
+            tableModel.setRowCount(0);
+            for (Movement m : currentRows) {
+                tableModel.addRow(new Object[]{
+                    Fmt.date(m.getStartDate()) + " - " + Fmt.date(m.getEndDate()),
+                    m.getItemNumber(), m.getItemDesc(), Fmt.dec2(m.getQty()), m.getUomName(),
+                    m.getNote(), m.getRemark(), Fmt.rupiah2(m.getUnitCost()),
+                    Fmt.rupiah2(m.getExtendedCost()), m.getOutletName(), ""
+                });
+            }
+            lblRecordCount.setText(total + " records");
+            paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void handleAdd() {
+        ComboItem it = (ComboItem) cbItem.getSelectedItem();
+        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
+        String remark = (String) cbRemark.getSelectedItem();
+        if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0
+                || remark == null || remark.startsWith("--")) {
+            Theme.showError(this, "Item, Outlet, Start/End Date, dan Remark wajib dipilih.");
+            return;
+        }
+        try {
+            Date start = Date.valueOf(txtStartDate.getText().trim());
+            Date end = Date.valueOf(txtEndDate.getText().trim());
+            fetchQtyFromDataUsage();
+            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
+            dao.insert(it.getValue(), out.getValue(), start, end, qty, txtNote.getText().trim(), remark);
 
-        jLabel10 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
-        jLabel3 = new javax.swing.JLabel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
-        jLabel11 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JComboBox<>();
-        jLabel12 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jTextField7 = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jTextField1 = new javax.swing.JComboBox<>();
-        jTextField1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{ "IN", "OUT", "WASTE", "CONSUMPTION" }));
-        jButton2 = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField8 = new javax.swing.JTextField();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel17 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
-        jLabel9 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+            cbItem.setSelectedIndex(0);
+            cbOutlet.setSelectedIndex(0);
+            cbRemark.setSelectedIndex(0);
+            txtNote.setText("");
+            txtQty.setText("");
+            currentPage = 1;
+            loadTable();
+            Theme.showSuccess(this, "Data movement berhasil disimpan.");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, "Format tanggal harus YYYY-MM-DD.");
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
+    }
 
-        setBackground(new java.awt.Color(255, 255, 255));
-
-        jLabel10.setText("Reason / Note :");
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel1.setText("Record Stock Movement");
-
-        jLabel18.setText("");
-
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel2.setText("Movement Details");
-
-        jTextArea1.setColumns(20);
-        jTextArea1.setRows(5);
-        jTextArea1.setPreferredSize(new java.awt.Dimension(500, 84));
-        jScrollPane1.setViewportView(jTextArea1);
-
-        jLabel3.setText("Movement Date :");
-
-        jLabel11.setText("Destination Outlet :");
-
-        jLabel12.setText("Enable only for OUT");
-
-        jLabel4.setText("Item :");
-
-        jLabel13.setText("Delivery Note Number :");
-
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jLabel5.setText("Movement Type :");
-
-        jButton1.setBackground(new java.awt.Color(0, 102, 204));
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Save");
-
-        jButton2.setText("Cancel");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
-
-        jLabel6.setText("Quantity :");
-
-        jTextField8.setBackground(new java.awt.Color(204, 204, 204));
-        jTextField8.setText("Movement Type Reference");
-
-        jLabel7.setText("Unit :");
-
-        jLabel14.setText("IN                                           New stock arriving, Destination disabled.                     ");
-
-        jLabel16.setText("OUT                                       Transfer to another outlet. Destination + Delivery Note required");
-
-        jLabel8.setText("Unit Cost :");
-
-        jLabel17.setText("WASTE                                   Spoiled/damage stock. Reason required.");
-
-        jLabel9.setText("Extended Cost :");
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(16, 16, 16)
-                        .addComponent(jLabel1))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(71, 71, 71)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel2)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel3)
-                                        .addGap(31, 31, 31)
-                                        .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel5)
-                                        .addGap(31, 31, 31)
-                                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel6)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel7)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel8)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel9)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addGap(37, 37, 37)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel11)
-                                    .addComponent(jLabel13))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel12)
-                                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel4)
-                                .addGap(94, 94, 94)
-                                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 856, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(31, 31, 31)
-                                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                    .addComponent(jLabel10)
-                                    .addGap(43, 43, 43)
-                                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 617, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(6, 6, 6)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel16)
-                                    .addComponent(jLabel14)
-                                    .addComponent(jLabel17)
-                                    .addComponent(jLabel18))))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(17, 17, 17)
-                .addComponent(jLabel1)
-                .addGap(28, 28, 28)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(jDateChooser1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel11))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(15, 15, 15)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel5)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel12))
-                        .addGap(3, 3, 3)))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(21, 21, 21)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel7)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel13)
-                    .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel8)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel9)
-                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel10)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton2)
-                    .addComponent(jButton1))
-                .addGap(46, 46, 46)
-                .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel14)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel16)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel17)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel18)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        clearMovement();
-    }//GEN-LAST:event_jButton2ActionPerformed
-
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JComboBox<String> jTextField1;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JComboBox<String> jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    // End of variables declaration//GEN-END:variables
+    private void handleDelete(int row) {
+        if (row < 0 || row >= currentRows.size()) return;
+        Movement cur = currentRows.get(row);
+        if (Theme.confirmDelete(this, "Movement #" + cur.getMovementId() + " - " + cur.getItemNumber())) {
+            try {
+                dao.delete(cur.getMovementId());
+                loadTable();
+                Theme.showSuccess(this, "Data movement berhasil dihapus.");
+            } catch (RuntimeException ex) {
+                Theme.showError(this, ex.getMessage());
+            }
+        }
+    }
 }

@@ -1,238 +1,162 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package view;
-import dao.UserDAO;
-import model.User;
-import util.SessionManager;
-import javax.swing.JOptionPane;
-/**
- *
- * @author Lenovo
- */
-public class FormLoginFrame extends javax.swing.JFrame {
 
-    /**
-     * Creates new form FormLogin
-     */
+import dao.UserDAO;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.*;
+import util.SessionManager;
+import util.Theme;
+
+/**
+ * Halaman Login (meniru login.php).
+ */
+public class FormLoginFrame extends JFrame {
+
+    private final JTextField txtUsername = Theme.textField("Username");
+    private final JPasswordField txtPassword = Theme.passwordField("Password");
+    private final JCheckBox chkRemember = new JCheckBox("Remember me");
+    private final JLabel lblError = new JLabel(" ");
+
     public FormLoginFrame() {
-        initComponents();
-        setTitle("Stock Audit - Login");
-        setAlwaysOnTop(false);
-        jPanel1.setVisible(false);
-        pack();
+        setTitle("Login - AuditSystem");
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setSize(540, 600);
+        setMinimumSize(new Dimension(480, 540));
         setLocationRelativeTo(null);
-        util.Theme.unify(this);
+
+        JPanel root = new JPanel(new GridBagLayout());
+        root.setBackground(Theme.BG_SURFACE);
+
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(420, 460));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER_CARD, 1),
+                BorderFactory.createEmptyBorder(30, 32, 26, 32)));
+
+        // Header
+        JLabel title = new JLabel("AuditSystem", SwingConstants.CENTER);
+        title.setFont(Theme.font(Font.BOLD, 28));
+        title.setForeground(Theme.TEXT_PRIMARY);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel sub = new JLabel("Enterprise Compliance Portal", SwingConstants.CENTER);
+        sub.setFont(Theme.font(Font.PLAIN, 13));
+        sub.setForeground(Theme.TEXT_MUTED);
+        sub.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        lblError.setFont(Theme.font(Font.PLAIN, 12));
+        lblError.setForeground(Theme.DANGER);
+        lblError.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel formFields = new JPanel(new GridBagLayout());
+        formFields.setOpaque(false);
+        formFields.setMaximumSize(new Dimension(360, 175));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 0, 4, 0);
+        formFields.add(Theme.fieldLabel("Username"), gbc);
+
+        gbc.gridy = 1;
+        gbc.insets = new Insets(0, 0, 12, 0);
+        txtUsername.setPreferredSize(new Dimension(340, 38));
+        formFields.add(txtUsername, gbc);
+
+        gbc.gridy = 2;
+        gbc.insets = new Insets(0, 0, 4, 0);
+        formFields.add(Theme.fieldLabel("Password"), gbc);
+
+        gbc.gridy = 3;
+        gbc.insets = new Insets(0, 0, 10, 0);
+        txtPassword.setPreferredSize(new Dimension(340, 38));
+        formFields.add(txtPassword, gbc);
+
+        gbc.gridy = 4;
+        gbc.insets = new Insets(0, 0, 8, 0);
+        chkRemember.setOpaque(false);
+        chkRemember.setFont(Theme.font(Font.PLAIN, 12));
+        chkRemember.setForeground(Theme.TEXT_MUTED);
+        formFields.add(chkRemember, gbc);
+
+        JButton btnLogin = Theme.primaryButton("Sign In");
+        btnLogin.setMaximumSize(new Dimension(360, 40));
+        btnLogin.setPreferredSize(new Dimension(340, 40));
+        btnLogin.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel secureNote = new JLabel("Secure Access Only. Unauthorized entry is prohibited.", SwingConstants.CENTER);
+        secureNote.setFont(Theme.font(Font.PLAIN, 12));
+        secureNote.setForeground(Theme.TEXT_MUTED);
+        secureNote.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel regRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        regRow.setOpaque(false);
+        JLabel noAcc = new JLabel("Don't have an account?");
+        noAcc.setFont(Theme.font(Font.PLAIN, 12));
+        noAcc.setForeground(Theme.TEXT_MUTED);
+        JLabel regLink = new JLabel("Register");
+        regLink.setFont(Theme.font(Font.BOLD, 12));
+        regLink.setForeground(Theme.PRIMARY);
+        regLink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        regRow.add(noAcc);
+        regRow.add(regLink);
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(4));
+        card.add(sub);
+        card.add(Box.createVerticalStrut(14));
+        card.add(lblError);
+        card.add(Box.createVerticalStrut(8));
+        card.add(formFields);
+        card.add(Box.createVerticalStrut(6));
+        card.add(btnLogin);
+        card.add(Box.createVerticalStrut(14));
+        card.add(new JSeparator());
+        card.add(Box.createVerticalStrut(10));
+        card.add(secureNote);
+        card.add(Box.createVerticalStrut(8));
+        card.add(regRow);
+
+        root.add(card);
+        setContentPane(root);
+
+        btnLogin.addActionListener(e -> doLogin());
+        txtPassword.addActionListener(e -> doLogin());
+        txtUsername.addActionListener(e -> txtPassword.requestFocusInWindow());
+        regLink.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                new RegisterFrame().setVisible(true);
+                dispose();
+            }
+        });
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        jPanel2 = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        txtUsername = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        btnLogin = new javax.swing.JButton();
-        txtPassword = new javax.swing.JPasswordField();
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setAlwaysOnTop(true);
-        setBackground(new java.awt.Color(255, 255, 255));
-
-        jPanel2.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-
-        jPanel1.setBackground(new java.awt.Color(51, 102, 255));
-
-        jLabel1.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("Stock Audit - Login");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addComponent(jLabel1)
-                .addGap(0, 244, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 36, Short.MAX_VALUE)
-        );
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        jLabel2.setText("Inventory Login");
-
-        jLabel3.setText("Username:");
-
-        txtUsername.setMaximumSize(new java.awt.Dimension(64, 22));
-        txtUsername.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtUsernameActionPerformed(evt);
-            }
-        });
-
-        jLabel4.setText("Password:");
-
-        btnLogin.setBackground(new java.awt.Color(0, 102, 204));
-        btnLogin.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
-        btnLogin.setText("Login");
-        btnLogin.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLoginActionPerformed(evt);
-            }
-        });
-
-        txtPassword.setMaximumSize(new java.awt.Dimension(64, 22));
-        txtPassword.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtPasswordActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(65, 65, 65)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel3)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel4)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(143, 143, 143)
-                        .addComponent(jLabel2)))
-                .addContainerGap(83, Short.MAX_VALUE))
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(40, 40, 40)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3))
-                .addGap(19, 19, 19)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnLogin)
-                .addGap(0, 44, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void txtUsernameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtUsernameActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtUsernameActionPerformed
-
-    private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
+    private void doLogin() {
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword());
+        if (username.isEmpty() || password.isEmpty()) {
+            lblError.setText("Isi username dan password.");
+            return;
+        }
         try {
-            User u = new UserDAO().login(username, password);
-            if (u != null) {
-                SessionManager.get().login(u);
+            UserDAO.LoginResult res = new UserDAO().login(username, password);
+            if (res.user != null) {
+                SessionManager.get().login(res.user);
                 new MainFrame().setVisible(true);
-                this.dispose();
+                dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Username atau password salah.",
-                        "Login", JOptionPane.ERROR_MESSAGE);
+                lblError.setText(res.errorMessage);
                 txtPassword.setText("");
             }
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Login error", JOptionPane.ERROR_MESSAGE);
+            lblError.setText("Gagal terhubung ke database.");
+            Theme.showError(this, ex.getMessage());
         }
-    }//GEN-LAST:event_btnLoginActionPerformed
-
-    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtPasswordActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(FormLoginFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(FormLoginFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(FormLoginFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(FormLoginFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new FormLoginFrame().setVisible(true);
-            }
-        });
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnLogin;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPasswordField txtPassword;
-    private javax.swing.JTextField txtUsername;
-    // End of variables declaration//GEN-END:variables
 }

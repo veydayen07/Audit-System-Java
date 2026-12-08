@@ -1,6 +1,8 @@
 package util;
 
 import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
@@ -9,51 +11,88 @@ import java.util.Locale;
 
 public final class Fmt {
 
-    private static final DecimalFormat MONEY;
-    private static final DecimalFormat QTY;
+    private static final DecimalFormat MONEY_ID;
+    private static final DecimalFormat DEC2;
+    private static final DecimalFormat DEC4;
+    private static final DecimalFormat INT_FMT;
+
     static {
-        DecimalFormatSymbols s = new DecimalFormatSymbols(Locale.US);
-        s.setGroupingSeparator(',');
-        s.setDecimalSeparator('.');
-        MONEY = new DecimalFormat("#,##0", s);
-        QTY = new DecimalFormat("#,##0.####", s);
+        DecimalFormatSymbols id = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
+        id.setGroupingSeparator('.');
+        id.setDecimalSeparator(',');
+        MONEY_ID = new DecimalFormat("#,##0", id);
+        DEC2 = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
+        DEC4 = new DecimalFormat("#,##0.####", new DecimalFormatSymbols(Locale.US));
+        INT_FMT = new DecimalFormat("#,##0", new DecimalFormatSymbols(Locale.US));
     }
 
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private Fmt() {}
 
     public static String rupiah(BigDecimal v) {
         if (v == null) v = BigDecimal.ZERO;
-        return "Rp " + MONEY.format(v);
+        return "Rp " + MONEY_ID.format(v);
     }
 
-    public static String rupiah(double v) {
-        return rupiah(BigDecimal.valueOf(v));
-    }
-
-    public static String number(BigDecimal v) {
+    public static String rupiah2(BigDecimal v) {
         if (v == null) v = BigDecimal.ZERO;
-        return MONEY.format(v);
+        DecimalFormatSymbols id = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
+        id.setGroupingSeparator('.');
+        id.setDecimalSeparator(',');
+        return "Rp " + new DecimalFormat("#,##0.00", id).format(v);
     }
 
-    public static String qty(BigDecimal v) {
+    public static String intNum(long v) {
+        return INT_FMT.format(v);
+    }
+
+    public static String dec2(BigDecimal v) {
         if (v == null) v = BigDecimal.ZERO;
-        return QTY.format(v);
+        return DEC2.format(v);
+    }
+
+    public static String dec4(BigDecimal v) {
+        if (v == null) v = BigDecimal.ZERO;
+        return DEC4.format(v);
+    }
+
+    public static String plainDec(BigDecimal v) {
+        if (v == null) return "0";
+        BigDecimal stripped = v.stripTrailingZeros();
+        return stripped.scale() < 0 ? stripped.setScale(0).toPlainString() : stripped.toPlainString();
+    }
+
+    public static String date(Date d) {
+        return d == null ? "" : d.toLocalDate().format(ISO);
     }
 
     public static String date(LocalDate d) {
         return d == null ? "" : d.format(ISO);
     }
 
-    public static BigDecimal money(String text) {
-        if (text == null) return BigDecimal.ZERO;
+    public static String timestamp(Timestamp ts) {
+        return ts == null ? "—" : ts.toLocalDateTime().format(TS_FMT);
+    }
+
+    public static BigDecimal parseDecimal(String text, BigDecimal fallback) {
+        if (text == null) return fallback;
         String cleaned = text.replace(",", "").replace("Rp", "").trim();
-        if (cleaned.isEmpty()) return BigDecimal.ZERO;
+        if (cleaned.isEmpty()) return fallback;
         try {
             return new BigDecimal(cleaned);
         } catch (NumberFormatException e) {
-            return BigDecimal.ZERO;
+            return fallback;
+        }
+    }
+
+    public static int parseInt(String text, int fallback) {
+        if (text == null || text.trim().isEmpty()) return fallback;
+        try {
+            return Integer.parseInt(text.replace(",", "").trim());
+        } catch (NumberFormatException e) {
+            return fallback;
         }
     }
 }

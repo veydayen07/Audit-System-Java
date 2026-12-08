@@ -1,520 +1,472 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package view;
 
-import dao.MasterItemDAO;
-import dao.OutletDAO;
 import dao.ReceivingDAO;
-import dao.VendorDAO;
-import model.MasterItem;
-import model.Outlet;
-import model.ReceivingDetail;
-import model.ReceivingHeader;
-import model.Vendor;
-import util.Fmt;
-import util.SessionManager;
+import java.awt.*;
+import java.io.File;
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
-import javax.swing.JOptionPane;
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import model.Receiving;
+import util.*;
 
 /**
- *
- * @author wisdo
+ * Modul Receiving (meniru page/receiving.php termasuk fitur Import Excel .xlsx/.xls/.csv).
  */
-public class ReceivingPanel extends javax.swing.JPanel {
+public class ReceivingPanel extends JPanel implements Refreshable {
 
-    private List<MasterItem> itemList = new ArrayList<>();
-    private List<Outlet> outletList = new ArrayList<>();
-    private List<Vendor> vendorList = new ArrayList<>();
-    private final List<ReceivingDetail> lines = new ArrayList<>();
-    private DefaultTableModel lineModel;
+    private final ReceivingDAO dao = new ReceivingDAO();
 
-    /**
-     * Creates new form ReceivingPanel
-     */
+    private final JTextField txtPopReceipt = Theme.textField("Enter POP receipt number");
+    private final JTextField txtPopType = Theme.textField("Enter POP type");
+    private final JTextField txtReceiptDate = Theme.textField("YYYY-MM-DD");
+    private final JTextField txtPoNumber = Theme.textField("Enter PO number");
+    private final JTextField txtItemNumber = Theme.textField("Enter item number");
+    private final JTextField txtItemDesc = Theme.textField("Enter item description");
+    private final JTextField txtQtyShipped = Theme.textField("0");
+    private final JTextField txtQtyInvoiced = Theme.textField("0");
+    private final JTextField txtUom = Theme.textField("e.g. PCS, KG, BOX");
+    private final JTextField txtUnitCost = Theme.textField("0.00");
+    private final JTextField txtExtendedCost = Theme.readOnlyField("Auto-fill: qty x unit cost");
+    private final JTextField txtVendorId = Theme.textField("Enter vendor ID");
+    private final JTextField txtVendorName = Theme.textField("Enter vendor name");
+    private final JTextField txtPostingStatus = Theme.textField("Enter posting status");
+    private final JTextField txtPostedUser = Theme.textField("Enter posted user ID");
+    private final JTextField txtItemClassCode = Theme.textField("Enter item class code");
+    private final JTextField txtClassFlag = Theme.textField("Enter class flag");
+    private final JTextField txtItemCategory = Theme.textField("Enter item category");
+    private final JTextField txtQtyUom = Theme.textField("1.0000");
+    private final JTextField txtOutlet = Theme.textField("Enter outlet");
+    private final JTextField txtQtyReturn = Theme.textField("0");
+
+    private final JTextField txtSearch = Theme.textField("Search receipt / PO / item...");
+    private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
+    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final DefaultTableModel tableModel;
+    private final JTable table;
+    private final PaginationBar paginationBar;
+
+    private List<Receiving> currentRows = Collections.emptyList();
+    private int currentPage = 1;
+    private int perPage = 50;
+    private String currentSearch = "";
+
     public ReceivingPanel() {
-        initComponents();
-        initReceiving();
-    }
+        setLayout(new BorderLayout());
+        setBackground(Theme.BG_SURFACE);
 
-    private void initReceiving() {
-        lineModel = new DefaultTableModel(
-                new Object[]{"Item Code", "Description", "Qty", "Unit Cost (Rp)", "Subtotal (Rp)"}, 0);
-        jTable1.setModel(lineModel);
+        txtReceiptDate.setText(LocalDate.now().toString());
+        txtQtyUom.setText("1");
+        txtQtyReturn.setText("0");
 
-        jTextField2.setText(new ReceivingDAO().getNextReceiptNumber());
-        jTextField2.setEditable(false);
-        jTextField1.setDate(new java.util.Date());
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.BG_SURFACE);
+        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
 
-        outletList = new OutletDAO().findActive();
-        jComboBox3.removeAllItems();
-        for (Outlet o : outletList) jComboBox3.addItem(o.getOutletCode() + " - " + o.getOutletName());
+        JPanel titleBlock = new JPanel();
+        titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
+        titleBlock.setOpaque(false);
+        titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleBlock.add(Theme.pageTitle("Receiving"));
+        titleBlock.add(Box.createVerticalStrut(4));
+        titleBlock.add(Theme.pageSubtitle("Manage Receiving Records"));
+        content.add(titleBlock);
+        content.add(Box.createVerticalStrut(18));
 
-        vendorList = new VendorDAO().findActive();
-        jComboBox4.removeAllItems();
-        for (Vendor v : vendorList) jComboBox4.addItem(v.getVendorCode() + " - " + v.getVendorName());
+        // Registration Card (3-column grid, 7 rows)
+        JPanel regCard = Theme.cardPanel();
+        regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        regCard.add(Theme.cardHeader("+ New Receiving Registration", null), BorderLayout.NORTH);
 
-        itemList = new MasterItemDAO().findActive();
-        jComboBox2.removeAllItems();
-        jComboBox2.addItem("=== Pilih Item ===");
-        for (MasterItem it : itemList) jComboBox2.addItem(it.getItemCode() + " - " + it.getDescription());
-        jComboBox2.setSelectedIndex(0);
-        jComboBox2.addActionListener(e -> {
-            MasterItem it = lineItem();
-            if (it != null && it.getCurrentCost() != null)
-                jTextField5.setText(Fmt.number(it.getCurrentCost()));
-            else
-                jTextField5.setText("");
+        JPanel grid = new JPanel(new GridBagLayout());
+        grid.setBackground(Color.WHITE);
+        grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+
+        addTriple(grid, 0, "POP Receipt Number", txtPopReceipt, "POP Type", txtPopType, "Receipt Date (YYYY-MM-DD)", txtReceiptDate);
+        addTriple(grid, 1, "PO Number", txtPoNumber, "Item Number", txtItemNumber, "Item Description", txtItemDesc);
+        addTriple(grid, 2, "Qty Shipped", txtQtyShipped, "Qty Invoiced", txtQtyInvoiced, "U of M", txtUom);
+        addTriple(grid, 3, "Unit Cost", txtUnitCost, "Extended Cost", txtExtendedCost, "Vendor ID", txtVendorId);
+        addTriple(grid, 4, "Vendor Name", txtVendorName, "Posting Status", txtPostingStatus, "Posted User ID", txtPostedUser);
+        addTriple(grid, 5, "Item Class Code", txtItemClassCode, "Class Flag", txtClassFlag, "Item Category", txtItemCategory);
+        addTriple(grid, 6, "Qty UOM", txtQtyUom, "Outlet", txtOutlet, "Qty Return", txtQtyReturn);
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnRow.setOpaque(false);
+        JButton btnImport = Theme.successButton("Import Excel");
+        JButton btnAdd = Theme.primaryButton("+ Add Receiving");
+        btnRow.add(btnImport);
+        btnRow.add(btnAdd);
+
+        GridBagConstraints bg = new GridBagConstraints();
+        bg.gridx = 0; bg.gridy = 14; bg.gridwidth = 3; bg.anchor = GridBagConstraints.EAST;
+        bg.insets = new Insets(12, 6, 4, 6);
+        grid.add(btnRow, bg);
+
+        regCard.add(grid, BorderLayout.CENTER);
+        content.add(regCard);
+        content.add(Box.createVerticalStrut(18));
+
+        // Table Card
+        JPanel tableCard = Theme.cardPanel();
+        tableCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        leftTitle.setOpaque(false);
+        JLabel tblTitle = new JLabel("Receiving List");
+        tblTitle.setFont(Theme.font(Font.BOLD, 15));
+        tblTitle.setForeground(Theme.PRIMARY);
+        lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
+        lblRecordCount.setForeground(Theme.PRIMARY);
+        lblRecordCount.setOpaque(true);
+        lblRecordCount.setBackground(Theme.PRIMARY_SOFT);
+        lblRecordCount.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        leftTitle.add(tblTitle);
+        leftTitle.add(lblRecordCount);
+
+        txtSearch.setPreferredSize(new Dimension(210, 32));
+        cbPerPage.setSelectedItem(50);
+        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        JButton btnFilter = Theme.primaryButton("Filter");
+        btnFilter.setPreferredSize(new Dimension(74, 32));
+        JButton btnReset = Theme.outlineButton("Reset");
+        btnReset.setPreferredSize(new Dimension(66, 32));
+
+        JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        rightControls.setOpaque(false);
+        rightControls.add(txtSearch);
+        rightControls.add(cbPerPage);
+        rightControls.add(btnFilter);
+        rightControls.add(btnReset);
+
+        JPanel tblHeader = new JPanel(new BorderLayout(12, 0));
+        tblHeader.setBackground(Theme.BG_CARD_HEADER);
+        tblHeader.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER_CARD),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        tblHeader.add(leftTitle, BorderLayout.WEST);
+        tblHeader.add(rightControls, BorderLayout.EAST);
+        tableCard.add(tblHeader, BorderLayout.NORTH);
+
+        tableModel = new DefaultTableModel(new Object[]{
+                "POP Receipt No.", "POP Type", "Receipt Date", "PO Number", "Item Number",
+                "Item Description", "Qty Shipped", "Qty Invoiced", "U of M", "Unit Cost",
+                "Extended Cost", "Vendor ID", "Vendor Name", "Posting Status", "Posted User",
+                "Item Class", "Class Flag", "Item Category", "Qty UOM", "Outlet", "Qty Return", "Actions"
+        }, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return c == 21; }
+        };
+        table = new JTable(tableModel);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        JScrollPane sp = Theme.wrapTable(table);
+        sp.setPreferredSize(new Dimension(900, 330));
+        int[] widths = {140, 115, 95, 130, 115, 180, 90, 90, 65, 105, 115, 80, 165, 100, 105, 95, 85, 105, 75, 80, 80, 78};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        TableActionColumn.attach(table, 21, null, this::handleDelete);
+
+        paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
+        tableCard.add(sp, BorderLayout.CENTER);
+        tableCard.add(paginationBar, BorderLayout.SOUTH);
+        content.add(tableCard);
+
+        JScrollPane outer = new JScrollPane(content);
+        outer.setBorder(BorderFactory.createEmptyBorder());
+        outer.getVerticalScrollBar().setUnitIncrement(16);
+        add(outer, BorderLayout.CENTER);
+
+        // Live preview calculation
+        DocumentListener calcListener = new DocumentListener() {
+            void recalc() {
+                BigDecimal qty = Fmt.parseDecimal(txtQtyInvoiced.getText(), BigDecimal.ZERO);
+                if (qty.compareTo(BigDecimal.ZERO) == 0) {
+                    qty = Fmt.parseDecimal(txtQtyShipped.getText(), BigDecimal.ZERO);
+                }
+                BigDecimal cost = Fmt.parseDecimal(txtUnitCost.getText(), BigDecimal.ZERO);
+                txtExtendedCost.setText(qty.multiply(cost).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+            }
+            @Override public void insertUpdate(DocumentEvent e) { recalc(); }
+            @Override public void removeUpdate(DocumentEvent e) { recalc(); }
+            @Override public void changedUpdate(DocumentEvent e) { recalc(); }
+        };
+        txtQtyShipped.getDocument().addDocumentListener(calcListener);
+        txtQtyInvoiced.getDocument().addDocumentListener(calcListener);
+        txtUnitCost.getDocument().addDocumentListener(calcListener);
+
+        btnAdd.addActionListener(e -> handleAdd());
+        btnImport.addActionListener(e -> openImportDialog());
+        btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        txtSearch.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
+        btnReset.addActionListener(e -> { txtSearch.setText(""); currentSearch = ""; currentPage = 1; loadTable(); });
+        cbPerPage.addActionListener(e -> {
+            Integer sel = (Integer) cbPerPage.getSelectedItem();
+            if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
         });
 
-        jButton1.addActionListener(e -> addReceiptLine());
-        jButton3.addActionListener(e -> saveReceipt());
-        jButton2.addActionListener(e -> resetReceipt());
+        refreshData();
     }
 
-    private MasterItem lineItem() {
-        int i = jComboBox2.getSelectedIndex();
-        return (i >= 1 && i <= itemList.size()) ? itemList.get(i - 1) : null;
+    private void addTriple(JPanel grid, int row, String l1, JComponent c1,
+                           String l2, JComponent c2, String l3, JComponent c3) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.333;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(5, 6, 2, 10);
+        grid.add(Theme.fieldLabel(l1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 6, 5, 10);
+        grid.add(c1, g);
+
+        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 10);
+        grid.add(Theme.fieldLabel(l2), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 10);
+        grid.add(c2, g);
+
+        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 6);
+        grid.add(Theme.fieldLabel(l3), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 6);
+        grid.add(c3, g);
     }
 
-    private void addReceiptLine() {
-        MasterItem it = lineItem();
-        if (it == null) { JOptionPane.showMessageDialog(this, "Pilih item dulu."); return; }
-        BigDecimal qty = parse(jTextField4.getText());
-        BigDecimal cost = parse(jTextField5.getText());
-        if (qty.compareTo(BigDecimal.ZERO) <= 0) { JOptionPane.showMessageDialog(this, "Qty Received harus > 0."); return; }
-        BigDecimal subtotal = qty.multiply(cost);
-
-        ReceivingDetail d = new ReceivingDetail();
-        d.setItemId(it.getItemId());
-        d.setItemCode(it.getItemCode());
-        d.setDescription(it.getDescription());
-        d.setQtyReceived(qty);
-        d.setQtyInvoiced(qty);
-        d.setQtyReturned(BigDecimal.ZERO);
-        d.setUnit(it.getBaseUnit());
-        d.setUnitCost(cost);
-        d.setExtendedCost(subtotal);
-        lines.add(d);
-
-        lineModel.addRow(new Object[]{ it.getItemCode(), it.getDescription(),
-                Fmt.qty(qty), Fmt.number(cost), Fmt.number(subtotal) });
-        jTextField4.setText("");
+    @Override
+    public void refreshData() {
+        loadTable();
     }
 
-    private Integer selectedId(java.util.List<?> list, javax.swing.JComboBox<String> combo, boolean vendor) {
-        int i = combo.getSelectedIndex();
-        if (i < 0 || i >= list.size()) return null;
-        return vendor ? vendorList.get(i).getVendorId() : outletList.get(i).getOutletId();
-    }
-
-    private void saveReceipt() {
-        if (lines.isEmpty()) { JOptionPane.showMessageDialog(this, "Tambahkan minimal 1 line item."); return; }
-
-        ReceivingHeader h = new ReceivingHeader();
-        h.setReceiptNumber(jTextField2.getText());
-        h.setReceiptType(jComboBox1.getSelectedItem() == null ? null : jComboBox1.getSelectedItem().toString());
-        java.util.Date rd = jTextField1.getDate();
-        h.setReceiptDate(rd == null ? LocalDate.now() : new java.sql.Date(rd.getTime()).toLocalDate());
-        h.setPoNumber(jTextField3.getText().trim());
-        h.setVendorId(selectedId(vendorList, jComboBox4, true));
-        h.setOutletId(selectedId(outletList, jComboBox3, false));
-        h.setPostingStatus("Posted");
-        if (SessionManager.get().getCurrentUser() != null)
-            h.setPostedUserId(SessionManager.get().getCurrentUser().getUserId());
-
+    private void loadTable() {
         try {
-            new ReceivingDAO().insertWithDetails(h, lines);
-            JOptionPane.showMessageDialog(this, "Receipt tersimpan: " + h.getReceiptNumber());
-            resetReceipt();
+            int total = dao.count(currentSearch);
+            int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+            int offset = Math.max(0, (currentPage - 1) * perPage);
+
+            currentRows = dao.findPage(currentSearch, perPage, offset);
+            tableModel.setRowCount(0);
+            for (Receiving r : currentRows) {
+                tableModel.addRow(new Object[]{
+                    r.getPopReceiptNumber(), r.getPopType(), Fmt.date(r.getReceiptDate()), r.getPoNumber(),
+                    r.getItemNumber(), r.getItemDescription(), Fmt.plainDec(r.getQtyShipped()),
+                    Fmt.plainDec(r.getQtyInvoiced()), r.getUOfM(), Fmt.dec2(r.getUnitCost()),
+                    Fmt.dec2(r.getExtendedCost()), r.getVendorId(), r.getVendorName(),
+                    r.getPostingStatus(), r.getPostedUserId(), r.getItemClassCode(),
+                    r.getClasFlag(), r.getItemCategory(), Fmt.plainDec(r.getQtyUom()),
+                    r.getOutlet(), Fmt.plainDec(r.getQtyReturn()), ""
+                });
+            }
+            lblRecordCount.setText(total + " records");
+            paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            Theme.showError(this, ex.getMessage());
         }
     }
 
-    private void resetReceipt() {
-        lines.clear();
-        lineModel.setRowCount(0);
-        jTextField3.setText("");
-        jTextField4.setText("");
-        jTextField5.setText("");
-        jTextField2.setText(new ReceivingDAO().getNextReceiptNumber());
-        jTextField1.setDate(new java.util.Date());
+    private void handleAdd() {
+        if (txtPopReceipt.getText().trim().isEmpty() || txtPopType.getText().trim().isEmpty()
+                || txtPoNumber.getText().trim().isEmpty() || txtItemNumber.getText().trim().isEmpty()
+                || txtItemDesc.getText().trim().isEmpty() || txtUom.getText().trim().isEmpty()
+                || txtVendorId.getText().trim().isEmpty() || txtVendorName.getText().trim().isEmpty()
+                || txtPostingStatus.getText().trim().isEmpty() || txtPostedUser.getText().trim().isEmpty()
+                || txtOutlet.getText().trim().isEmpty()) {
+            Theme.showError(this, "Lengkapi semua field wajib Receiving.");
+            return;
+        }
+        try {
+            Receiving r = new Receiving();
+            r.setPopReceiptNumber(txtPopReceipt.getText().trim());
+            r.setPopType(txtPopType.getText().trim());
+            r.setReceiptDate(Date.valueOf(txtReceiptDate.getText().trim()));
+            r.setPoNumber(txtPoNumber.getText().trim());
+            r.setItemNumber(txtItemNumber.getText().trim());
+            r.setItemDescription(txtItemDesc.getText().trim());
+            r.setQtyShipped(Fmt.parseDecimal(txtQtyShipped.getText(), BigDecimal.ZERO));
+            BigDecimal qtyInvoiced = Fmt.parseDecimal(txtQtyInvoiced.getText(), BigDecimal.ZERO);
+            r.setQtyInvoiced(qtyInvoiced);
+            r.setUOfM(txtUom.getText().trim());
+            BigDecimal unitCost = Fmt.parseDecimal(txtUnitCost.getText(), BigDecimal.ZERO);
+            r.setUnitCost(unitCost);
+            r.setExtendedCost(qtyInvoiced.multiply(unitCost));
+            r.setVendorId(txtVendorId.getText().trim());
+            r.setVendorName(txtVendorName.getText().trim());
+            r.setPostingStatus(txtPostingStatus.getText().trim());
+            r.setPostedUserId(txtPostedUser.getText().trim());
+            r.setItemClassCode(txtItemClassCode.getText().trim());
+            r.setClasFlag(txtClassFlag.getText().trim());
+            r.setItemCategory(txtItemCategory.getText().trim());
+            r.setQtyUom(Fmt.parseDecimal(txtQtyUom.getText(), BigDecimal.ONE));
+            r.setOutlet(txtOutlet.getText().trim());
+            r.setQtyReturn(Fmt.parseDecimal(txtQtyReturn.getText(), BigDecimal.ZERO));
+
+            dao.insert(r);
+            clearForm();
+            currentPage = 1;
+            loadTable();
+            Theme.showSuccess(this, "Data receiving berhasil disimpan.");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, "Format Receipt Date harus YYYY-MM-DD.");
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
     }
 
-    private LocalDate parseDate(String s) {
-        try { return LocalDate.parse(s.trim()); }
-        catch (Exception e) { return LocalDate.now(); }
+    private void clearForm() {
+        txtPopReceipt.setText(""); txtPopType.setText(""); txtPoNumber.setText("");
+        txtItemNumber.setText(""); txtItemDesc.setText(""); txtQtyShipped.setText("");
+        txtQtyInvoiced.setText(""); txtUom.setText(""); txtUnitCost.setText("");
+        txtExtendedCost.setText(""); txtVendorId.setText(""); txtVendorName.setText("");
+        txtPostingStatus.setText(""); txtPostedUser.setText(""); txtItemClassCode.setText("");
+        txtClassFlag.setText(""); txtItemCategory.setText(""); txtQtyUom.setText("1");
+        txtOutlet.setText(""); txtQtyReturn.setText("0");
     }
 
-    private BigDecimal parse(String s) {
-        try { return new BigDecimal(s.trim().replace(",", "")); }
-        catch (Exception e) { return BigDecimal.ZERO; }
-    }
-
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        jLabel1 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jLabel6 = new javax.swing.JLabel();
-        jTextField1 = new com.toedter.calendar.JDateChooser();
-        jLabel7 = new javax.swing.JLabel();
-        jComboBox3 = new javax.swing.JComboBox<>();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jComboBox4 = new javax.swing.JComboBox<>();
-        jComboBox5 = new javax.swing.JComboBox<>();
-        jPanel3 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jComboBox2 = new javax.swing.JComboBox<>();
-        jLabel8 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
-        jLabel11 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jLabel12 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel13 = new javax.swing.JLabel();
-
-        setBackground(new java.awt.Color(255, 255, 255));
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel1.setText("Receiving - Goods Receipt Entry");
-
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Receipt Header", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 12))); // NOI18N
-        jPanel1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-
-        jLabel3.setText("Receipt Number:");
-
-        jTextField2.addActionListener(this::jTextField2ActionPerformed);
-
-        jLabel4.setText("PO Number:");
-
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
-
-        jLabel5.setText("Receipt Type:");
-
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Standar PO" }));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
-
-        jLabel6.setText("Destination Outlet:");
-
-        jLabel7.setText("Receipt Date:");
-
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SHLMP--SH Lippo Mall Puri", "SHLMP--SH BXchange" }));
-        jComboBox3.addActionListener(this::jComboBox3ActionPerformed);
-
-        jLabel9.setText("vendor:");
-
-        jLabel10.setText("Status:");
-
-        jComboBox4.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jComboBox5.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pending" }));
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(27, 27, 27)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(19, 19, 19)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGap(14, 14, 14)
-                                .addComponent(jLabel10))
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jComboBox5, 0, 204, Short.MAX_VALUE)
-                            .addComponent(jComboBox4, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(58, 58, 58))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(18, 18, Short.MAX_VALUE)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel3))
-                        .addGap(18, 18, 18)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel4)
-                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel7)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9)
-                            .addComponent(jComboBox4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel6)
-                            .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel10)
-                            .addComponent(jComboBox5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel5)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-        );
-
-        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Add Line Item", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 12))); // NOI18N
-
-        jLabel2.setText("Item:");
-
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jLabel8.setText("Quantity Received:");
-
-        jLabel11.setText("Unit cost:");
-
-        jButton1.setText("+ Add to Receipt");
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(17, 17, 17)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2)
-                    .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 413, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel8)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jLabel11)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(jLabel8)
-                    .addComponent(jLabel11))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1))
-                .addContainerGap(50, Short.MAX_VALUE))
-        );
-
-        jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel12.setText("Receipt  Lines");
-
-        jButton2.setText("Cancel");
-
-        jButton3.setBackground(new java.awt.Color(0, 102, 204));
-        jButton3.setForeground(new java.awt.Color(255, 255, 255));
-        jButton3.setText("Save Receipt");
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+    private void handleDelete(int row) {
+        if (row < 0 || row >= currentRows.size()) return;
+        Receiving cur = currentRows.get(row);
+        if (Theme.confirmDelete(this, "Receiving #" + cur.getReceivingId() + " - " + cur.getPopReceiptNumber())) {
+            try {
+                dao.delete(cur.getReceivingId());
+                loadTable();
+                Theme.showSuccess(this, "Data receiving berhasil dihapus.");
+            } catch (RuntimeException ex) {
+                Theme.showError(this, ex.getMessage());
             }
-        ));
-        jScrollPane1.setViewportView(jTable1);
+        }
+    }
 
-        jLabel13.setText("");
-        jLabel13.addContainerListener(new java.awt.event.ContainerAdapter() {
-            public void componentAdded(java.awt.event.ContainerEvent evt) {
-                jLabel13ComponentAdded(evt);
+    private void openImportDialog() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setPreferredSize(new Dimension(560, 320));
+
+        JPanel warn = Theme.warningBanner(
+                "<b>Perhatian:</b> Mengimpor file ini akan <b><u>menghapus secara permanen seluruh data receiving lama</u></b> dan menggantikannya dengan isi file Excel baru.");
+        warn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(warn);
+        panel.add(Box.createVerticalStrut(10));
+
+        JLabel guide = new JLabel("<html><b>Format Kolom Excel (Baris 1 = Header):</b><br>"
+                + "A: POP Receipt No | B: POP Type | C: Receipt Date | D: PO Number | E: Item Number | "
+                + "F: Item Description | G: Qty Shipped | H: Qty Invoiced | I: U of M | J: Unit Cost | "
+                + "K: Extended Cost | L: Vendor ID | M: Vendor Name | N: Posting Status | O: Posted User ID | "
+                + "P: Item Class Code | Q: Class Flag | R: Item Category | S: Qty UOM | T: Outlet | U: Qty Return</html>");
+        guide.setFont(Theme.font(Font.PLAIN, 11));
+        guide.setForeground(Theme.TEXT_MUTED);
+        guide.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER_CARD, 1),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        guide.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(guide);
+        panel.add(Box.createVerticalStrut(12));
+
+        JPanel fileRow = new JPanel(new BorderLayout(8, 0));
+        fileRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fileRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JTextField txtPath = Theme.readOnlyField("Pilih file .xlsx, .xls, atau .csv...");
+        JButton btnBrowse = Theme.outlineButton("Pilih File...");
+        final File[] chosen = {null};
+        btnBrowse.addActionListener(ev -> {
+            JFileChooser fc = new JFileChooser();
+            fc.setFileFilter(new FileNameExtensionFilter("Excel & CSV (*.xlsx, *.xls, *.csv)", "xlsx", "xls", "csv"));
+            if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                chosen[0] = fc.getSelectedFile();
+                txtPath.setText(chosen[0].getAbsolutePath());
             }
         });
+        fileRow.add(txtPath, BorderLayout.CENTER);
+        fileRow.add(btnBrowse, BorderLayout.EAST);
+        panel.add(fileRow);
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addComponent(jLabel13, javax.swing.GroupLayout.DEFAULT_SIZE, 72, Short.MAX_VALUE)
-                .addContainerGap())
-        );
+        int res = JOptionPane.showConfirmDialog(this, panel, "Import Receiving Excel", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION) return;
+        if (chosen[0] == null) {
+            Theme.showError(this, "Silakan pilih file untuk diimpor.");
+            return;
+        }
+        try {
+            Map<Integer, Map<String, Object>> rows = ExcelImportUtil.readFile(chosen[0]);
+            Map<String, List<String>> aliases = new LinkedHashMap<>();
+            aliases.put("pop_receipt_number", Arrays.asList("pop_receipt_number", "pop_receipt_no", "receipt_no"));
+            aliases.put("pop_type", List.of("pop_type"));
+            aliases.put("receipt_date", List.of("receipt_date"));
+            aliases.put("po_number", Arrays.asList("po_number", "po_no"));
+            aliases.put("item_number", Arrays.asList("item_number", "item_no"));
+            aliases.put("item_description", Arrays.asList("item_description", "item_desc", "description"));
+            aliases.put("qty_shipped", List.of("qty_shipped"));
+            aliases.put("qty_invoiced", List.of("qty_invoiced"));
+            aliases.put("u_of_m", Arrays.asList("u_of_m", "uom"));
+            aliases.put("unit_cost", List.of("unit_cost"));
+            aliases.put("extended_cost", List.of("extended_cost"));
+            aliases.put("vendor_id", List.of("vendor_id"));
+            aliases.put("vendor_name", List.of("vendor_name"));
+            aliases.put("posting_status", List.of("posting_status"));
+            aliases.put("posted_user_id", Arrays.asList("posted_user_id", "posted_user"));
+            aliases.put("item_class_code", Arrays.asList("item_class_code", "item_class"));
+            aliases.put("clas_flag", Arrays.asList("clas_flag", "class_flag"));
+            aliases.put("item_category", List.of("item_category"));
+            aliases.put("qty_uom", List.of("qty_uom"));
+            aliases.put("outlet", List.of("outlet"));
+            aliases.put("qty_return", List.of("qty_return"));
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createSequentialGroup()
-                            .addContainerGap()
-                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(layout.createSequentialGroup()
-                            .addGap(16, 16, 16)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 1047, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addGap(6, 6, 6)
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 1039, Short.MAX_VALUE)
-                                        .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jButton2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton3)))
-                .addContainerGap(17, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel1)
-                .addGap(18, 18, 18)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel12)
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 27, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
-                    .addComponent(jButton3))
-                .addGap(68, 68, 68))
-        );
-    }// </editor-fold>//GEN-END:initComponents
+            Map<String, String> defaults = new LinkedHashMap<>();
+            defaults.put("pop_receipt_number", "A"); defaults.put("pop_type", "B"); defaults.put("receipt_date", "C");
+            defaults.put("po_number", "D"); defaults.put("item_number", "E"); defaults.put("item_description", "F");
+            defaults.put("qty_shipped", "G"); defaults.put("qty_invoiced", "H"); defaults.put("u_of_m", "I");
+            defaults.put("unit_cost", "J"); defaults.put("extended_cost", "K"); defaults.put("vendor_id", "L");
+            defaults.put("vendor_name", "M"); defaults.put("posting_status", "N"); defaults.put("posted_user_id", "O");
+            defaults.put("item_class_code", "P"); defaults.put("clas_flag", "Q"); defaults.put("item_category", "R");
+            defaults.put("qty_uom", "S"); defaults.put("outlet", "T"); defaults.put("qty_return", "U");
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+            Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
+            List<Receiving> parsed = new ArrayList<>();
+            for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
+                if (entry.getKey() == 1) continue;
+                Map<String, Object> row = entry.getValue();
+                String popNo = ExcelImportUtil.getStr(row, colMap.get("pop_receipt_number"));
+                String itemNo = ExcelImportUtil.getStr(row, colMap.get("item_number"));
+                if (popNo.isEmpty() && itemNo.isEmpty()) continue;
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
+                Receiving r = new Receiving();
+                r.setPopReceiptNumber(popNo);
+                r.setPopType(ExcelImportUtil.getStr(row, colMap.get("pop_type")));
+                r.setReceiptDate(ExcelImportUtil.parseExcelDate(row.get(colMap.get("receipt_date"))));
+                r.setPoNumber(ExcelImportUtil.getStr(row, colMap.get("po_number")));
+                r.setItemNumber(itemNo);
+                r.setItemDescription(ExcelImportUtil.getStr(row, colMap.get("item_description")));
+                r.setQtyShipped(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_shipped")), BigDecimal.ZERO));
+                BigDecimal qtyInv = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_invoiced")), BigDecimal.ZERO);
+                r.setQtyInvoiced(qtyInv);
+                r.setUOfM(ExcelImportUtil.getStr(row, colMap.get("u_of_m")));
+                BigDecimal unitCost = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("unit_cost")), BigDecimal.ZERO);
+                r.setUnitCost(unitCost);
+                BigDecimal parsedExt = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("extended_cost")), BigDecimal.ZERO);
+                r.setExtendedCost(parsedExt.compareTo(BigDecimal.ZERO) > 0 ? parsedExt : qtyInv.multiply(unitCost));
+                r.setVendorId(ExcelImportUtil.getStr(row, colMap.get("vendor_id")));
+                r.setVendorName(ExcelImportUtil.getStr(row, colMap.get("vendor_name")));
+                r.setPostingStatus(ExcelImportUtil.getStr(row, colMap.get("posting_status")));
+                r.setPostedUserId(ExcelImportUtil.getStr(row, colMap.get("posted_user_id")));
+                r.setItemClassCode(ExcelImportUtil.getStr(row, colMap.get("item_class_code")));
+                r.setClasFlag(ExcelImportUtil.getStr(row, colMap.get("clas_flag")));
+                r.setItemCategory(ExcelImportUtil.getStr(row, colMap.get("item_category")));
+                r.setQtyUom(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_uom")), BigDecimal.ONE));
+                r.setOutlet(ExcelImportUtil.getStr(row, colMap.get("outlet")));
+                r.setQtyReturn(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_return")), BigDecimal.ZERO));
+                parsed.add(r);
+            }
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
-
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
-
-    private void jComboBox3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox3ActionPerformed
-
-    private void jLabel13ComponentAdded(java.awt.event.ContainerEvent evt) {//GEN-FIRST:event_jLabel13ComponentAdded
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jLabel13ComponentAdded
-
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
-    private javax.swing.JComboBox<String> jComboBox4;
-    private javax.swing.JComboBox<String> jComboBox5;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private com.toedter.calendar.JDateChooser jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    // End of variables declaration//GEN-END:variables
+            dao.replaceAllFromImport(parsed);
+            currentPage = 1;
+            loadTable();
+            Theme.showSuccess(this, "Berhasil mengimpor " + parsed.size() + " baris data receiving.");
+        } catch (Exception ex) {
+            Theme.showError(this, "Gagal impor file: " + ex.getMessage());
+        }
+    }
 }

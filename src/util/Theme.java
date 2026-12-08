@@ -1,16 +1,50 @@
 package util;
 
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Font;
-import javax.swing.AbstractButton;
-import javax.swing.UIManager;
+import java.awt.*;
+import java.util.regex.Pattern;
+import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
 
+/**
+ * Desain sistem dan palet warna yang diselaraskan dengan UI web PHP Audit-System.
+ */
 public final class Theme {
 
-    public static final Color ACCENT = new Color(0, 102, 204);
-    public static final Color DANGER = new Color(204, 0, 0);
+    // Warna utama (sesuai assets/css/style.css)
+    public static final Color PRIMARY            = new Color(0x00, 0x28, 0x8E); // #00288E
+    public static final Color PRIMARY_HOVER      = new Color(0x00, 0x1F, 0x70); // #001F70
+    public static final Color PRIMARY_SOFT       = new Color(0xE6, 0xEC, 0xFA); // primary/10
+    public static final Color SECONDARY          = new Color(0x50, 0x5F, 0x76); // #505F76
+    public static final Color BG_SURFACE         = new Color(0xF7, 0xF9, 0xFB); // #F7F9FB
+    public static final Color BG_CARD            = Color.WHITE;                 // #FFFFFF
+    public static final Color BG_SIDEBAR         = new Color(0xF2, 0xF4, 0xF6); // #F2F4F6
+    public static final Color BG_CARD_HEADER     = new Color(0xF8, 0xFA, 0xFC); // #F8FAFC
+    public static final Color BG_READONLY        = new Color(0xF2, 0xF4, 0xF6); // #F2F4F6
+    public static final Color TEXT_PRIMARY       = new Color(0x19, 0x1C, 0x1E); // #191C1E
+    public static final Color TEXT_MUTED         = new Color(0x44, 0x46, 0x53); // #444653
+    public static final Color BORDER_CARD        = new Color(0xE0, 0xE3, 0xE5); // #E0E3E5
+    public static final Color BORDER_INPUT       = new Color(0xCB, 0xD5, 0xE1); // #CBD5E1
+    public static final Color DANGER             = new Color(0xDC, 0x26, 0x26); // #DC2626
+    public static final Color DANGER_DARK        = new Color(0xBA, 0x1A, 0x1A); // #BA1A1A
+    public static final Color DANGER_SOFT        = new Color(0xFE, 0xE2, 0xE2); // red-100
+    public static final Color SUCCESS            = new Color(0x05, 0x96, 0x69); // #059669
+    public static final Color SUCCESS_SOFT       = new Color(0xEC, 0xFD, 0xF5); // green-50
+    public static final Color SUCCESS_TEXT       = new Color(0x16, 0x65, 0x34); // green-800
+    public static final Color WARNING_BG         = new Color(0xFF, 0xFB, 0xEB); // amber-50
+    public static final Color WARNING_BORDER     = new Color(0xFD, 0xE6, 0x8A); // amber-200
+    public static final Color WARNING_TEXT       = new Color(0x92, 0x40, 0x0E); // amber-800
+
+    public static final Color TABLE_GRID         = new Color(0xE2, 0xE8, 0xF0);
+    public static final Color TABLE_ALT          = new Color(0xF8, 0xFA, 0xFC);
+    public static final Color TABLE_HEADER_BG    = new Color(0xF2, 0xF4, 0xF6);
+    public static final Color TABLE_SELECT       = new Color(0xDB, 0xEA, 0xFE);
+
+    public static final String FONT_FAMILY = "Segoe UI";
+
+    private static final Pattern NUMERIC =
+            Pattern.compile("^-?\\s*(Rp\\s*)?[\\d.,]+\\s*%?$");
 
     private Theme() {}
 
@@ -18,14 +52,14 @@ public final class Theme {
         try {
             Class<?> flat = Class.forName("com.formdev.flatlaf.FlatLightLaf");
             flat.getMethod("setup").invoke(null);
-            UIManager.put("defaultFont", new Font("Segoe UI", Font.PLAIN, 13));
+            UIManager.put("defaultFont", new Font(FONT_FAMILY, Font.PLAIN, 13));
             UIManager.put("Button.arc", 8);
             UIManager.put("Component.arc", 8);
-            UIManager.put("TextComponent.arc", 6);
+            UIManager.put("TextComponent.arc", 8);
             UIManager.put("ScrollBar.thumbArc", 8);
-            UIManager.put("ScrollBar.width", 12);
-            UIManager.put("Table.rowHeight", 24);
-            UIManager.put("TableHeader.height", 26);
+            UIManager.put("ScrollBar.width", 10);
+            UIManager.put("Table.rowHeight", 32);
+            UIManager.put("TableHeader.height", 36);
             return;
         } catch (Throwable ignore) {
         }
@@ -40,80 +74,232 @@ public final class Theme {
         }
     }
 
-    public static final String FONT_FAMILY = "Segoe UI";
-
-    private static final Color TABLE_GRID   = new Color(224, 224, 224);
-    private static final Color TABLE_ALT    = new Color(248, 248, 248);
-    private static final Color TABLE_HEADER = new Color(232, 232, 232);
-    private static final Color TABLE_SELECT = new Color(204, 228, 247);
-    private static final Color FIELD_BORDER = new Color(160, 160, 160);
-
-    public static void unify(Component c) {
-        Font f = c.getFont();
-        if (f != null && !FONT_FAMILY.equalsIgnoreCase(f.getFamily())) {
-            c.setFont(new Font(FONT_FAMILY, f.getStyle(), f.getSize()));
-        }
-        if (c instanceof AbstractButton) {
-            AbstractButton b = (AbstractButton) c;
-            if (b.isContentAreaFilled() && b.getBackground() != null) {
-                Color bg = b.getBackground();
-                int r = bg.getRed(), g = bg.getGreen(), bl = bg.getBlue();
-                int max = Math.max(r, Math.max(g, bl)), min = Math.min(r, Math.min(g, bl));
-                boolean saturated = (max - min) > 40;
-                if (saturated && r > 150 && g < 140 && bl < 140) {
-                    b.setBackground(DANGER);
-                    b.setForeground(Color.WHITE);
-                } else if (saturated && bl >= r && bl >= g - 30) {
-                    b.setBackground(ACCENT);
-                    b.setForeground(Color.WHITE);
-                }
-            }
-        }
-        if (c instanceof javax.swing.JTable) {
-            styleTable((javax.swing.JTable) c);
-        }
-        if (c instanceof javax.swing.JScrollPane) {
-            ((javax.swing.JScrollPane) c).setBorder(
-                    javax.swing.BorderFactory.createLineBorder(FIELD_BORDER));
-        }
-        if (c instanceof Container) {
-            for (Component child : ((Container) c).getComponents()) unify(child);
-        }
+    public static Font font(int style, int size) {
+        return new Font(FONT_FAMILY, style, size);
     }
 
-    public static void styleTable(javax.swing.JTable t) {
-        t.setRowHeight(24);
+    public static JLabel pageTitle(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(font(Font.BOLD, 24));
+        l.setForeground(PRIMARY);
+        return l;
+    }
+
+    public static JLabel pageSubtitle(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(font(Font.PLAIN, 13));
+        l.setForeground(TEXT_MUTED);
+        return l;
+    }
+
+    public static JLabel fieldLabel(String text) {
+        JLabel l = new JLabel(text.toUpperCase());
+        l.setFont(font(Font.BOLD, 11));
+        l.setForeground(TEXT_MUTED);
+        return l;
+    }
+
+    public static JTextField textField(String placeholder) {
+        JTextField tf = new JTextField();
+        tf.setFont(font(Font.PLAIN, 13));
+        tf.setPreferredSize(new Dimension(180, 36));
+        tf.setBackground(Color.WHITE);
+        tf.setForeground(TEXT_PRIMARY);
+        tf.putClientProperty("JTextField.placeholderText", placeholder);
+        tf.setBorder(inputBorder());
+        return tf;
+    }
+
+    public static JTextField readOnlyField(String placeholder) {
+        JTextField tf = textField(placeholder);
+        tf.setEditable(false);
+        tf.setBackground(BG_READONLY);
+        tf.setForeground(TEXT_MUTED);
+        return tf;
+    }
+
+    public static JPasswordField passwordField(String placeholder) {
+        JPasswordField pf = new JPasswordField();
+        pf.setFont(font(Font.PLAIN, 13));
+        pf.setPreferredSize(new Dimension(180, 36));
+        pf.setBackground(Color.WHITE);
+        pf.setForeground(TEXT_PRIMARY);
+        pf.putClientProperty("JTextField.placeholderText", placeholder);
+        pf.setBorder(inputBorder());
+        return pf;
+    }
+
+    public static <T> JComboBox<T> comboBox() {
+        JComboBox<T> cb = new JComboBox<>();
+        cb.setFont(font(Font.PLAIN, 13));
+        cb.setPreferredSize(new Dimension(180, 36));
+        cb.setBackground(Color.WHITE);
+        cb.setForeground(TEXT_PRIMARY);
+        return cb;
+    }
+
+    public static Border inputBorder() {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_INPUT, 1),
+                BorderFactory.createEmptyBorder(4, 10, 4, 10));
+    }
+
+    public static JButton primaryButton(String text) {
+        JButton b = new JButton(text);
+        b.setFont(font(Font.BOLD, 13));
+        b.setBackground(PRIMARY);
+        b.setForeground(Color.WHITE);
+        b.setFocusPainted(false);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
+        b.setPreferredSize(new Dimension(b.getPreferredSize().width, 36));
+        return b;
+    }
+
+    public static JButton successButton(String text) {
+        JButton b = primaryButton(text);
+        b.setBackground(SUCCESS);
+        return b;
+    }
+
+    public static JButton dangerButton(String text) {
+        JButton b = primaryButton(text);
+        b.setBackground(DANGER);
+        return b;
+    }
+
+    public static JButton outlineButton(String text) {
+        JButton b = new JButton(text);
+        b.setFont(font(Font.BOLD, 12));
+        b.setBackground(Color.WHITE);
+        b.setForeground(TEXT_MUTED);
+        b.setFocusPainted(false);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        b.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_INPUT, 1),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)));
+        return b;
+    }
+
+    public static JPanel cardPanel() {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBackground(BG_CARD);
+        p.setBorder(BorderFactory.createLineBorder(BORDER_CARD, 1));
+        return p;
+    }
+
+    public static JPanel cardHeader(String title, JComponent rightControls) {
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setBackground(BG_CARD_HEADER);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_CARD),
+                BorderFactory.createEmptyBorder(12, 18, 12, 18)));
+        JLabel lbl = new JLabel(title);
+        lbl.setFont(font(Font.BOLD, 15));
+        lbl.setForeground(PRIMARY);
+        header.add(lbl, BorderLayout.WEST);
+        if (rightControls != null) {
+            header.add(rightControls, BorderLayout.EAST);
+        }
+        return header;
+    }
+
+    public static JPanel warningBanner(String htmlText) {
+        JPanel p = new JPanel(new BorderLayout(10, 0));
+        p.setBackground(WARNING_BG);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(WARNING_BORDER, 1),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        JLabel lbl = new JLabel("<html><body style='width:100%;'>" + htmlText + "</body></html>");
+        lbl.setFont(font(Font.PLAIN, 12));
+        lbl.setForeground(WARNING_TEXT);
+        p.add(lbl, BorderLayout.CENTER);
+        return p;
+    }
+
+    public static JPanel infoGrid(String[][] items) {
+        JPanel grid = new JPanel(new GridLayout(1, items.length, 16, 0));
+        grid.setOpaque(false);
+        for (int i = 0; i < items.length; i++) {
+            JPanel card = new JPanel();
+            card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+            card.setBackground(i == 0 ? PRIMARY_SOFT : (i == 1 ? new Color(0xF1, 0xF5, 0xF9) : new Color(0xEF, 0xF6, 0xFF)));
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(BORDER_CARD, 1),
+                    BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+            JLabel title = new JLabel(items[i][0]);
+            title.setFont(font(Font.BOLD, 13));
+            title.setForeground(i == 1 ? SECONDARY : PRIMARY);
+            JLabel body = new JLabel("<html><body style='width:260px'>" + items[i][1] + "</body></html>");
+            body.setFont(font(Font.PLAIN, 12));
+            body.setForeground(TEXT_MUTED);
+            body.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+            card.add(title);
+            card.add(body);
+            grid.add(card);
+        }
+        return grid;
+    }
+
+    public static void styleTable(JTable t) {
+        t.setRowHeight(34);
         t.setShowGrid(true);
         t.setGridColor(TABLE_GRID);
-        t.setIntercellSpacing(new java.awt.Dimension(1, 1));
+        t.setIntercellSpacing(new Dimension(1, 1));
         t.setSelectionBackground(TABLE_SELECT);
-        t.setSelectionForeground(Color.BLACK);
+        t.setSelectionForeground(TEXT_PRIMARY);
         t.setFillsViewportHeight(true);
-        t.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
-        t.setFont(new Font(FONT_FAMILY, Font.PLAIN, 12));
+        t.setFont(font(Font.PLAIN, 12));
 
-        javax.swing.table.JTableHeader h = t.getTableHeader();
+        JTableHeader h = t.getTableHeader();
         if (h != null) {
-            h.setFont(new Font(FONT_FAMILY, Font.BOLD, 12));
+            h.setFont(font(Font.BOLD, 11));
             h.setReorderingAllowed(false);
-            h.setBackground(TABLE_HEADER);
-            h.setPreferredSize(new java.awt.Dimension(h.getPreferredSize().width, 26));
+            h.setBackground(TABLE_HEADER_BG);
+            h.setForeground(TEXT_MUTED);
+            h.setPreferredSize(new Dimension(h.getPreferredSize().width, 36));
         }
         t.setDefaultRenderer(Object.class, new StripeRenderer());
     }
 
-    private static final java.util.regex.Pattern NUMERIC =
-            java.util.regex.Pattern.compile("^-?\\s*(Rp\\s*)?[\\d.,]+\\s*%?$");
+    public static JScrollPane wrapTable(JTable t) {
+        styleTable(t);
+        JScrollPane sp = new JScrollPane(t);
+        sp.setBorder(BorderFactory.createEmptyBorder());
+        sp.getViewport().setBackground(Color.WHITE);
+        return sp;
+    }
 
-    private static class StripeRenderer extends javax.swing.table.DefaultTableCellRenderer {
+    public static void showSuccess(Component parent, String msg) {
+        JOptionPane.showMessageDialog(parent, msg, "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public static void showError(Component parent, String msg) {
+        JOptionPane.showMessageDialog(parent, msg, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    public static boolean confirmDelete(Component parent, String label) {
+        int res = JOptionPane.showConfirmDialog(
+                parent,
+                "Apakah Anda yakin ingin menghapus " + label + "?\nTindakan ini tidak dapat dibatalkan.",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        return res == JOptionPane.YES_OPTION;
+    }
+
+    private static class StripeRenderer extends DefaultTableCellRenderer {
         @Override
-        public Component getTableCellRendererComponent(javax.swing.JTable t, Object v,
+        public Component getTableCellRendererComponent(JTable t, Object v,
                 boolean sel, boolean foc, int row, int col) {
             Component c = super.getTableCellRendererComponent(t, v, sel, foc, row, col);
-            if (!sel) c.setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT);
+            if (!sel) {
+                c.setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT);
+                c.setForeground(TEXT_PRIMARY);
+            }
             String s = v == null ? "" : v.toString().trim();
             setHorizontalAlignment(NUMERIC.matcher(s).matches() ? RIGHT : LEFT);
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
+            setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
             return c;
         }
     }

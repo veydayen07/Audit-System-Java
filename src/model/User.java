@@ -1,20 +1,14 @@
 package model;
 
-import java.time.LocalDateTime;
-
 public class User {
     private int userId;
     private String username;
-    private String passwordHash;
-    private String role;
+    private String password;
+    private String fullName;
+    private int roleId;
+    private String roleName;
     private Integer outletId;
     private String status;
-    private LocalDateTime createdAt;
-    private LocalDateTime lastLoginAt;
-
-    private String outletName;
-
-    public User() {}
 
     public int getUserId() { return userId; }
     public void setUserId(int userId) { this.userId = userId; }
@@ -22,24 +16,21 @@ public class User {
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+
+    public int getRoleId() { return roleId; }
+    public void setRoleId(int roleId) { this.roleId = roleId; }
+
+    public String getRoleName() { return roleName; }
+    public void setRoleName(String roleName) { this.roleName = roleName; }
 
     public Integer getOutletId() { return outletId; }
     public void setOutletId(Integer outletId) { this.outletId = outletId; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    public LocalDateTime getLastLoginAt() { return lastLoginAt; }
-    public void setLastLoginAt(LocalDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }
-
-    public String getOutletName() { return outletName; }
-    public void setOutletName(String outletName) { this.outletName = outletName; }
 }

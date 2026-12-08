@@ -1,0 +1,137 @@
+package dao;
+
+import db.DBConnection;
+import java.math.BigDecimal;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import model.StockOnHand;
+
+public class StockOnHandDAO {
+
+    private static final String WHERE_SEARCH =
+            "WHERE m.item_number LIKE ? OR m.item_desc LIKE ? OR o.outlet_name LIKE ? OR s.soh_id LIKE ?";
+
+    public int count(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT COUNT(*) AS total FROM soh s "
+                + "LEFT JOIN master_item m ON s.item_id = m.item_id "
+                + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id "
+                + (hasSearch ? WHERE_SEARCH : "");
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            if (hasSearch) {
+                bindSearch(ps, search.trim());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("total") : 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public List<StockOnHand> findPage(String search, int limit, int offset) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT s.soh_id, s.item_id, s.outlet_id, m.item_number, m.item_desc, o.outlet_name, s.qty, s.date_soh "
+                + "FROM soh s "
+                + "LEFT JOIN master_item m ON s.item_id = m.item_id "
+                + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id "
+                + (hasSearch ? WHERE_SEARCH + " " : "")
+                + "ORDER BY s.soh_id DESC LIMIT ? OFFSET ?";
+        List<StockOnHand> list = new ArrayList<>();
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            int idx = 1;
+            if (hasSearch) {
+                idx = bindSearch(ps, search.trim());
+            }
+            ps.setInt(idx++, limit);
+            ps.setInt(idx, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public Integer findDuplicateSohId(int itemId, int outletId, Integer excludeSohId) {
+        String sql = "SELECT soh_id FROM soh WHERE item_id = ? AND outlet_id = ?"
+                + (excludeSohId != null ? " AND soh_id != ?" : "") + " LIMIT 1";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, outletId);
+            if (excludeSohId != null) {
+                ps.setInt(3, excludeSohId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("soh_id") : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public void insert(int itemId, int outletId, BigDecimal qty) {
+        String sql = "INSERT INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, ?, CURDATE())";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, outletId);
+            ps.setBigDecimal(3, qty);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menambah Stock on Hand: " + e.getMessage(), e);
+        }
+    }
+
+    public void update(int sohId, int itemId, int outletId, BigDecimal qty) {
+        String sql = "UPDATE soh SET item_id=?, outlet_id=?, qty=? WHERE soh_id=?";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, outletId);
+            ps.setBigDecimal(3, qty);
+            ps.setInt(4, sohId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah Stock on Hand: " + e.getMessage(), e);
+        }
+    }
+
+    public void delete(int sohId) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM soh WHERE soh_id=?")) {
+            ps.setInt(1, sohId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Stock on Hand: " + e.getMessage(), e);
+        }
+    }
+
+    private int bindSearch(PreparedStatement ps, String search) throws SQLException {
+        String pat = "%" + search + "%";
+        for (int i = 1; i <= 4; i++) {
+            ps.setString(i, pat);
+        }
+        return 5;
+    }
+
+    private StockOnHand map(ResultSet rs) throws SQLException {
+        StockOnHand s = new StockOnHand();
+        s.setSohId(rs.getInt("soh_id"));
+        s.setItemId(rs.getInt("item_id"));
+        s.setOutletId(rs.getInt("outlet_id"));
+        s.setItemNumber(rs.getString("item_number"));
+        s.setItemDesc(rs.getString("item_desc"));
+        s.setOutletName(rs.getString("outlet_name"));
+        s.setQty(rs.getBigDecimal("qty"));
+        s.setDateSoh(rs.getDate("date_soh"));
+        return s;
+    }
+}

@@ -1,128 +1,100 @@
 package dao;
 
 import db.DBConnection;
+import java.sql.*;
 import model.User;
 import org.mindrot.jbcrypt.BCrypt;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * DAO untuk autentikasi (login.php) dan registrasi (register.php) pada tabel users & roles.
+ */
 public class UserDAO {
 
-    public User login(String username, String password) {
-        String sql = "SELECT * FROM `user` WHERE username = ? AND status = 'Active'";
+    public static class LoginResult {
+        public final User user;
+        public final String errorMessage;
+
+        public LoginResult(User user, String errorMessage) {
+            this.user = user;
+            this.errorMessage = errorMessage;
+        }
+    }
+
+    public LoginResult login(String username, String password) {
+        String sql = "SELECT u.user_id, u.username, u.password, u.full_name, u.role_id, r.role_name, u.outlet_id, u.status "
+                + "FROM users u LEFT JOIN roles r ON u.role_id = r.role_id "
+                + "WHERE u.username = ? LIMIT 1";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    String hash = rs.getString("password_hash");
-                    if (hash != null && BCrypt.checkpw(password, hash)) {
-                        User u = map(rs);
-                        updateLastLogin(u.getUserId());
-                        return u;
+                    String status = rs.getString("status");
+                    if (!"Active".equalsIgnoreCase(status)) {
+                        return new LoginResult(null, "Akun tidak aktif. Hubungi administrator.");
+                    }
+                    String hash = rs.getString("password");
+                    if (verifyPhpCompatibleBcrypt(password, hash)) {
+                        User u = new User();
+                        u.setUserId(rs.getInt("user_id"));
+                        u.setUsername(rs.getString("username"));
+                        u.setPassword(hash);
+                        u.setFullName(rs.getString("full_name"));
+                        u.setRoleId(rs.getInt("role_id"));
+                        u.setRoleName(rs.getString("role_name"));
+                        int oid = rs.getInt("outlet_id");
+                        u.setOutletId(rs.wasNull() ? null : oid);
+                        u.setStatus(status);
+                        return new LoginResult(u, null);
                     }
                 }
             }
-            return null;
+            return new LoginResult(null, "Username atau password salah.");
         } catch (SQLException e) {
-            throw new RuntimeException("Login query failed: " + e.getMessage(), e);
+            throw new RuntimeException("Login gagal: " + e.getMessage(), e);
         }
     }
 
-    public List<User> findAll() {
-        String sql = "SELECT u.*, o.outlet_name FROM `user` u "
-                   + "LEFT JOIN outlet o ON o.outlet_id = u.outlet_id ORDER BY u.username";
-        List<User> list = new ArrayList<>();
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                User u = map(rs);
-                u.setOutletName(rs.getString("outlet_name"));
-                list.add(u);
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new RuntimeException("findAll users failed: " + e.getMessage(), e);
-        }
-    }
-
-    public int insert(User u, String plainPassword) {
-        String sql = "INSERT INTO `user`(username, password_hash, role, outlet_id, status) VALUES (?,?,?,?,?)";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, u.getUsername());
-            ps.setString(2, BCrypt.hashpw(plainPassword, BCrypt.gensalt()));
-            ps.setString(3, u.getRole());
-            setIntOrNull(ps, 4, u.getOutletId());
-            ps.setString(5, u.getStatus() == null ? "Active" : u.getStatus());
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                return keys.next() ? keys.getInt(1) : 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Insert user failed: " + e.getMessage(), e);
-        }
-    }
-
-    public boolean update(User u, String plainPassword) {
-        boolean changePw = plainPassword != null && !plainPassword.trim().isEmpty();
-        String sql = "UPDATE `user` SET username=?, role=?, outlet_id=?, status=?"
-                   + (changePw ? ", password_hash=?" : "") + " WHERE user_id=?";
+    public boolean usernameExists(String username) {
+        String sql = "SELECT user_id FROM users WHERE username = ? LIMIT 1";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            int i = 1;
-            ps.setString(i++, u.getUsername());
-            ps.setString(i++, u.getRole());
-            setIntOrNull(ps, i++, u.getOutletId());
-            ps.setString(i++, u.getStatus());
-            if (changePw) ps.setString(i++, BCrypt.hashpw(plainPassword, BCrypt.gensalt()));
-            ps.setInt(i, u.getUserId());
-            return ps.executeUpdate() > 0;
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Update user failed: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memeriksa username: " + e.getMessage(), e);
         }
     }
 
-    public boolean delete(int userId) {
+    /**
+     * Registrasi akun baru dengan role Superadmin (role_id = 1) dan status Active,
+     * persis seperti register.php.
+     */
+    public void registerSuperadmin(String fullName, String username, String plainPassword) {
+        String hash = BCrypt.hashpw(plainPassword, BCrypt.gensalt(10));
+        String sql = "INSERT INTO users (username, password, full_name, role_id, outlet_id, status) VALUES (?, ?, ?, 1, NULL, 'Active')";
         try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement("DELETE FROM `user` WHERE user_id=?")) {
-            ps.setInt(1, userId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Delete user failed: " + e.getMessage(), e);
-        }
-    }
-
-    private void updateLastLogin(int userId) {
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement("UPDATE `user` SET last_login_at = NOW() WHERE user_id=?")) {
-            ps.setInt(1, userId);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setString(2, hash);
+            ps.setString(3, fullName);
             ps.executeUpdate();
-        } catch (SQLException ignored) {
+        } catch (SQLException e) {
+            throw new RuntimeException("Terjadi kesalahan saat menyimpan data: " + e.getMessage(), e);
         }
     }
 
-    private User map(ResultSet rs) throws SQLException {
-        User u = new User();
-        u.setUserId(rs.getInt("user_id"));
-        u.setUsername(rs.getString("username"));
-        u.setPasswordHash(rs.getString("password_hash"));
-        u.setRole(rs.getString("role"));
-        int outlet = rs.getInt("outlet_id");
-        u.setOutletId(rs.wasNull() ? null : outlet);
-        u.setStatus(rs.getString("status"));
-        return u;
-    }
-
-    private void setIntOrNull(PreparedStatement ps, int idx, Integer v) throws SQLException {
-        if (v == null) ps.setNull(idx, java.sql.Types.INTEGER);
-        else ps.setInt(idx, v);
+    private boolean verifyPhpCompatibleBcrypt(String plain, String hash) {
+        if (plain == null || hash == null || hash.isEmpty()) return false;
+        // PHP password_hash() memakai prefix $2y$, jBCrypt memakai $2a$
+        String normalized = hash.startsWith("$2y$") ? "$2a$" + hash.substring(4)
+                : (hash.startsWith("$2b$") ? "$2a$" + hash.substring(4) : hash);
+        try {
+            return BCrypt.checkpw(plain, normalized);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 }

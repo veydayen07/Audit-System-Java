@@ -1,131 +1,196 @@
 package dao;
 
 import db.DBConnection;
-import model.MasterItem;
-
-import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import model.MasterItem;
 
 public class MasterItemDAO {
 
-    private static final String SELECT =
-        "SELECT mi.*, c.category_name, o.outlet_name FROM master_item mi "
-      + "LEFT JOIN category c ON c.category_id = mi.category_id "
-      + "LEFT JOIN outlet o ON o.outlet_id = mi.outlet_id ";
+    private static final String BASE_SELECT =
+            "SELECT m.item_id, m.item_number, m.item_desc, "
+            + "m.itemclass_id, c.itemclass_name, "
+            + "m.base_uom_id, bu.uom_name AS base_uom_name, "
+            + "m.purch_uom_id, pu.uom_name AS purch_uom_name, "
+            + "m.qty_purch_uom, m.standart_cost, m.current_cost, m.price_list, "
+            + "m.item_category_id, cat.item_category_name, "
+            + "m.outlet_id, o.outlet_name "
+            + "FROM master_item m "
+            + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
+            + "LEFT JOIN uom bu ON m.base_uom_id = bu.uom_id "
+            + "LEFT JOIN uom pu ON m.purch_uom_id = pu.uom_id "
+            + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
+            + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id ";
 
-    public List<MasterItem> findAll() {
-        return query(SELECT + "ORDER BY mi.item_code", null);
-    }
+    private static final String WHERE_SEARCH =
+            "WHERE m.item_number LIKE ? OR m.item_desc LIKE ? OR c.itemclass_name LIKE ? "
+            + "OR cat.item_category_name LIKE ? OR o.outlet_name LIKE ? ";
 
-    public List<MasterItem> findActive() {
-        return query(SELECT + "WHERE mi.status = 'Active' ORDER BY mi.item_code", null);
-    }
-
-    public List<MasterItem> search(String keyword) {
-        String like = "%" + keyword + "%";
-        return query(SELECT + "WHERE mi.item_code LIKE ? OR mi.description LIKE ? ORDER BY mi.item_code",
-                new String[]{like, like});
-    }
-
-    public MasterItem findById(int id) {
-        List<MasterItem> l = query(SELECT + "WHERE mi.item_id = ?", new String[]{String.valueOf(id)});
-        return l.isEmpty() ? null : l.get(0);
-    }
-
-    public int insert(MasterItem it) {
-        String sql = "INSERT INTO master_item(item_code, description, item_class, category_id, outlet_id, "
-                   + "base_unit, purchase_unit, qty_per_purchase_unit, current_cost, selling_price, status) "
-                   + "VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            bind(ps, it);
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                return keys.next() ? keys.getInt(1) : 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Insert item failed: " + e.getMessage(), e);
-        }
-    }
-
-    public boolean update(MasterItem it) {
-        String sql = "UPDATE master_item SET item_code=?, description=?, item_class=?, category_id=?, outlet_id=?, "
-                   + "base_unit=?, purchase_unit=?, qty_per_purchase_unit=?, current_cost=?, selling_price=?, status=? "
-                   + "WHERE item_id=?";
+    public int count(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = "SELECT COUNT(*) AS total FROM master_item m "
+                + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
+                + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
+                + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id "
+                + (hasSearch ? WHERE_SEARCH : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            bind(ps, it);
-            ps.setInt(12, it.getItemId());
-            return ps.executeUpdate() > 0;
+            if (hasSearch) {
+                bindSearch(ps, search.trim());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("total") : 0;
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Update item failed: " + e.getMessage(), e);
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
 
-    public boolean delete(int id) {
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement("DELETE FROM master_item WHERE item_id=?")) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Delete item failed: " + e.getMessage(), e);
-        }
-    }
-
-    private void bind(PreparedStatement ps, MasterItem it) throws SQLException {
-        ps.setString(1, it.getItemCode());
-        ps.setString(2, it.getDescription());
-        ps.setString(3, it.getItemClass());
-        if (it.getCategoryId() == null) ps.setNull(4, java.sql.Types.INTEGER); else ps.setInt(4, it.getCategoryId());
-        if (it.getOutletId() == null) ps.setNull(5, java.sql.Types.INTEGER); else ps.setInt(5, it.getOutletId());
-        ps.setString(6, it.getBaseUnit());
-        ps.setString(7, it.getPurchaseUnit());
-        ps.setBigDecimal(8, nz(it.getQtyPerPurchaseUnit(), BigDecimal.ONE));
-        ps.setBigDecimal(9, nz(it.getCurrentCost(), BigDecimal.ZERO));
-        ps.setBigDecimal(10, nz(it.getSellingPrice(), BigDecimal.ZERO));
-        ps.setString(11, it.getStatus() == null ? "Active" : it.getStatus());
-    }
-
-    private BigDecimal nz(BigDecimal v, BigDecimal def) { return v == null ? def : v; }
-
-    private List<MasterItem> query(String sql, String[] params) {
+    public List<MasterItem> findPage(String search, int limit, int offset) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC LIMIT ? OFFSET ?";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            if (params != null) {
-                for (int i = 0; i < params.length; i++) ps.setString(i + 1, params[i]);
+            int idx = 1;
+            if (hasSearch) {
+                idx = bindSearch(ps, search.trim());
             }
+            ps.setInt(idx++, limit);
+            ps.setInt(idx, offset);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) list.add(map(rs));
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
             }
             return list;
         } catch (SQLException e) {
-            throw new RuntimeException("Query item failed: " + e.getMessage(), e);
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
 
+    public List<MasterItem> findAllForExport(String search) {
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC";
+        List<MasterItem> list = new ArrayList<>();
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            if (hasSearch) {
+                bindSearch(ps, search.trim());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public List<MasterItem> findAllOrderByNumber() {
+        String sql = BASE_SELECT + "ORDER BY m.item_number";
+        List<MasterItem> list = new ArrayList<>();
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(map(rs));
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
+    }
+
+    public void insert(MasterItem m) {
+        String sql = "INSERT INTO master_item ("
+                + "item_number, item_desc, itemclass_id, base_uom_id, purch_uom_id, "
+                + "standart_cost, current_cost, qty_purch_uom, price_list, item_category_id, outlet_id"
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, m.getItemNumber());
+            ps.setString(2, m.getItemDesc());
+            ps.setInt(3, m.getItemClassId());
+            ps.setInt(4, m.getBaseUomId());
+            ps.setInt(5, m.getPurchUomId());
+            ps.setBigDecimal(6, m.getStandartCost());
+            ps.setBigDecimal(7, m.getCurrentCost());
+            ps.setInt(8, m.getQtyPurchUom());
+            ps.setBigDecimal(9, m.getPriceList());
+            ps.setInt(10, m.getItemCategoryId());
+            ps.setInt(11, m.getOutletId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menambah Master Item: " + e.getMessage(), e);
+        }
+    }
+
+    public void update(MasterItem m) {
+        String sql = "UPDATE master_item SET "
+                + "item_number=?, item_desc=?, itemclass_id=?, base_uom_id=?, purch_uom_id=?, "
+                + "qty_purch_uom=?, standart_cost=?, current_cost=?, price_list=?, "
+                + "item_category_id=?, outlet_id=? WHERE item_id=?";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, m.getItemNumber());
+            ps.setString(2, m.getItemDesc());
+            ps.setInt(3, m.getItemClassId());
+            ps.setInt(4, m.getBaseUomId());
+            ps.setInt(5, m.getPurchUomId());
+            ps.setInt(6, m.getQtyPurchUom());
+            ps.setBigDecimal(7, m.getStandartCost());
+            ps.setBigDecimal(8, m.getCurrentCost());
+            ps.setBigDecimal(9, m.getPriceList());
+            ps.setInt(10, m.getItemCategoryId());
+            ps.setInt(11, m.getOutletId());
+            ps.setInt(12, m.getItemId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah Master Item: " + e.getMessage(), e);
+        }
+    }
+
+    public void delete(int itemId) {
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM master_item WHERE item_id=?")) {
+            ps.setInt(1, itemId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Master Item: " + e.getMessage(), e);
+        }
+    }
+
+    private int bindSearch(PreparedStatement ps, String search) throws SQLException {
+        String pat = "%" + search + "%";
+        for (int i = 1; i <= 5; i++) {
+            ps.setString(i, pat);
+        }
+        return 6;
+    }
+
     private MasterItem map(ResultSet rs) throws SQLException {
-        MasterItem it = new MasterItem();
-        it.setItemId(rs.getInt("item_id"));
-        it.setItemCode(rs.getString("item_code"));
-        it.setDescription(rs.getString("description"));
-        it.setItemClass(rs.getString("item_class"));
-        int cat = rs.getInt("category_id"); it.setCategoryId(rs.wasNull() ? null : cat);
-        int out = rs.getInt("outlet_id");   it.setOutletId(rs.wasNull() ? null : out);
-        it.setBaseUnit(rs.getString("base_unit"));
-        it.setPurchaseUnit(rs.getString("purchase_unit"));
-        it.setQtyPerPurchaseUnit(rs.getBigDecimal("qty_per_purchase_unit"));
-        it.setCurrentCost(rs.getBigDecimal("current_cost"));
-        it.setSellingPrice(rs.getBigDecimal("selling_price"));
-        it.setStatus(rs.getString("status"));
-        it.setCategoryName(rs.getString("category_name"));
-        it.setOutletName(rs.getString("outlet_name"));
-        return it;
+        MasterItem m = new MasterItem();
+        m.setItemId(rs.getInt("item_id"));
+        m.setItemNumber(rs.getString("item_number"));
+        m.setItemDesc(rs.getString("item_desc"));
+        m.setItemClassId(rs.getInt("itemclass_id"));
+        m.setItemClassName(rs.getString("itemclass_name"));
+        m.setBaseUomId(rs.getInt("base_uom_id"));
+        m.setBaseUomName(rs.getString("base_uom_name"));
+        m.setPurchUomId(rs.getInt("purch_uom_id"));
+        m.setPurchUomName(rs.getString("purch_uom_name"));
+        m.setQtyPurchUom(rs.getInt("qty_purch_uom"));
+        m.setStandartCost(rs.getBigDecimal("standart_cost"));
+        m.setCurrentCost(rs.getBigDecimal("current_cost"));
+        m.setPriceList(rs.getBigDecimal("price_list"));
+        m.setItemCategoryId(rs.getInt("item_category_id"));
+        m.setItemCategoryName(rs.getString("item_category_name"));
+        m.setOutletId(rs.getInt("outlet_id"));
+        m.setOutletName(rs.getString("outlet_name"));
+        return m;
     }
 }

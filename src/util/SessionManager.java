@@ -17,15 +17,11 @@ public final class SessionManager {
     public User getCurrentUser() { return currentUser; }
     public boolean isLoggedIn() { return currentUser != null; }
 
-    public String getRole() {
-        return currentUser == null ? null : currentUser.getRole();
+    public String getRoleName() {
+        return currentUser == null ? "" : currentUser.getRoleName();
     }
 
-    public Integer getOutletId() {
-        return currentUser == null ? null : currentUser.getOutletId();
+    public String getFullName() {
+        return currentUser == null ? "" : currentUser.getFullName();
     }
-
-    public boolean isAdministrator() { return "Administrator".equals(getRole()); }
-    public boolean isManager()       { return "Manager".equals(getRole()); }
-    public boolean isStaff()         { return "Staff".equals(getRole()); }
 }
