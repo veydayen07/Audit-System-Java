@@ -11,7 +11,12 @@ import util.Fmt;
  */
 public class UomPanel extends AbstractSimpleMasterPanel {
 
-    private final UomDAO dao = new UomDAO();
+    private UomDAO dao;
+
+    private UomDAO dao() {
+        if (dao == null) dao = new UomDAO();
+        return dao;
+    }
 
     public UomPanel() {
         super(
@@ -33,19 +38,20 @@ public class UomPanel extends AbstractSimpleMasterPanel {
             },
             false
         );
+        loadData();
     }
 
-    @Override protected int countRows(String search) { return dao.count(search); }
+    @Override protected int countRows(String search) { return dao().count(search); }
 
     @Override protected List<Object[]> fetchPage(String search, int limit, int offset) {
         List<Object[]> out = new ArrayList<>();
-        for (Uom u : dao.findPage(search, limit, offset)) {
+        for (Uom u : dao().findPage(search, limit, offset)) {
             out.add(new Object[]{u.getUomId(), u.getUomName(), Fmt.timestamp(u.getCreatedAt())});
         }
         return out;
     }
 
-    @Override protected void insertRow(String name) { dao.insert(name); }
-    @Override protected void updateRow(int id, String name) { dao.update(id, name); }
-    @Override protected void deleteRow(int id) { dao.delete(id); }
+    @Override protected void insertRow(String name) { dao().insert(name); }
+    @Override protected void updateRow(int id, String name) { dao().update(id, name); }
+    @Override protected void deleteRow(int id) { dao().delete(id); }
 }

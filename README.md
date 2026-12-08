@@ -1,100 +1,48 @@
-# Stock Audit System
+# Stock Audit System (NetBeans Java Desktop)
 
-Java Swing + MySQL inventory & audit system for an F&B chain.
-Login + role-based access, master data CRUD, transactions (Receiving / Sales / Movement / Recipes),
-real-time Stock on Hand, Audit (stock opname), End Balance snapshot, Reports (JasperReports),
-and Charts (XChart). Designed for offline/desktop use.
+Aplikasi desktop Java Swing (Apache NetBeans Ant Project) yang diselaraskan penuh dengan aplikasi web **Audit System (PHP)** baik dari sisi **skema database (`audit_db`)**, **alur kerja (flow)**, **fitur**, maupun **tampilan antarmuka**.
 
 ## Prasyarat
 
-- **XAMPP** (Apache + MySQL): https://www.apachefriends.org/
-- **NetBeans 21+** dengan **JDK 25**: https://netbeans.apache.org/
-- **Git**
+- **Laragon / XAMPP (MySQL/MariaDB)**: database `audit_db` aktif di `localhost:3306`
+- **Apache NetBeans 21+** dengan **JDK 21**
+- Semua library sudah tersedia di folder `lib/`:
+  - `mysql-connector-j-9.7.0.jar`
+  - `flatlaf-3.6.2.jar`
+  - `jbcrypt-0.4.jar.zip` (kompatibel dengan hash `$2y$` PHP dan `$2a$` Java)
+  - `itextpdf-5.5.13.3.jar` (ekspor PDF Master Item, Outlet, dan Dashboard Report)
+  - `poi-5.3.0.jar` & `poi-ooxml-5.3.0.jar` beserta dependensinya (impor Excel `.xlsx`, `.xls`, dan `.csv`)
 
-Semua library (MySQL Connector, JasperReports, XChart, JCalendar, BCrypt, dll) sudah ada di folder `lib/`.
+## Koneksi Database
 
-## Setup
+Konfigurasi koneksi berada di `src/db/DBConnection.java` dan terhubung ke database yang sama dengan aplikasi PHP:
+- URL: `jdbc:mysql://localhost:3306/audit_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta`
+- User: `root`
+- Password: *(kosong)*
 
-### 1. Clone
+Jika database `audit_db` belum dibuat, impor berkas `db/audit_db.sql`.
 
-```bash
-git clone https://github.com/danish-deepskill/stock-audit-system.git
-cd stock-audit-system
-```
+## Menjalankan di Apache NetBeans
 
-### 2. Import database
+1. **File > Open Project** > pilih folder `Project-Netbeans/stock-audit-system`.
+2. Klik **Clean and Build** (`Shift+F11`).
+3. Klik **Run** (`F6`).
+4. Login menggunakan akun yang terdaftar di tabel `users` pada `audit_db` (misalnya `dayendels`), atau klik **Register** pada form login untuk mendaftarkan akun baru sebagai `Superadmin`.
 
-1. Start **MySQL** di XAMPP.
-2. Buka http://localhost/phpmyadmin
-3. Tab **Import**, pilih `db/schema.sql`, klik **Go**. Ini membuat database `stock_audit_db` (14 tabel + 4 views).
-4. Tab **Import** lagi, pilih `db/seed_real.sql`, klik **Go**. Ini mengisi data demo (19 item, 1 receiving, 3 sales, beberapa movement, dll).
+## Modul & Fitur
 
-Konfigurasi MySQL yang diasumsikan:
-- Host: `localhost`, Port: `3306`, User: `root`, Password: *(kosong)*
-
-Kalau setting beda, edit `src/db/DBConnection.java`.
-
-### 3. Buka project di NetBeans
-
-1. **File > Open Project** > pilih folder repo.
-2. Tunggu NetBeans selesai resolve dependency.
-3. Cek **Libraries** di Projects panel: harus muncul semua jar di `lib/`.
-
-### 4. Run
-
-1. Klik **Clean and Build** (palu + sapu).
-2. Klik **Run** (▶).
-3. Login dengan salah satu kredensial berikut:
-
-| Username | Password | Role |
-|---|---|---|
-| `admin` | `admin123` | Administrator (akses penuh) |
-| `manager` | `admin123` | Manager (tanpa Users) |
-| `staff` | `admin123` | Staff (tanpa Users & End Balance) |
-
-## Fitur
-
-| Modul | Isi |
-|---|---|
-| **Dashboard** | KPI hari ini, recent transactions, low-stock alerts |
-| **Master Data** | Items, Categories, Outlets, Vendors, Users (CRUD + soft-delete via Inactive) |
-| **Receiving** | Catat barang masuk dari vendor (header + detail, atomic save) |
-| **Sales** | Catat invoice penjualan dengan auto-number |
-| **Movement** | IN / OUT / WASTE / CONSUMPTION, OUT membutuhkan destination outlet |
-| **Recipes** | Resep menu dengan persentase waste per bahan |
-| **Stock on Hand** | Stok real-time dihitung otomatis lewat `v_stock_on_hand` |
-| **Audit** | Stock opname: bandingkan fisik vs sistem, hitung variance + nilai rupiah |
-| **End Balance** | Snapshot saldo akhir periode |
-| **Reports** | Stock / Sales / Receiving / Audit Variance lewat JasperViewer (Print + Export PDF/Excel) |
-| **Charts** | Top sellers, daily sales, sales by category, top waste (XChart) |
-
-## Struktur
-
-```
-stock-audit-system/
-├── db/
-│   ├── schema.sql          # Schema (14 tabel + 4 views + admin seed)
-│   └── seed_real.sql       # Data demo (19 item + transaksi)
-├── lib/                    # Semua dependency (mysql, jasper, xchart, jcalendar, bcrypt, dll)
-├── nbproject/              # NetBeans project files
-├── src/
-│   ├── app/                # Main.java (entry point)
-│   ├── db/                 # DBConnection
-│   ├── model/              # POJO untuk 14 tabel + view DTOs
-│   ├── dao/                # 12 DAO (UserDAO, SalesDAO, ReportDAO, dll)
-│   ├── util/               # Theme, Fmt, SessionManager, JasperReportUtil
-│   ├── view/               # 17 panel/frame (FormLoginFrame, MainFrame, + 15 panel)
-│   └── reports/            # 4 template JasperReports (.jrxml)
-└── README.md
-```
-
-## Troubleshooting
-
-| Error | Penyebab | Solusi |
-|---|---|---|
-| `Unknown database 'stock_audit_db'` | Schema belum di-import | Ulangi step 2 (import schema.sql) |
-| `Communications link failure` | MySQL belum start | Start MySQL di XAMPP |
-| `Access denied for user 'root'` | Password MySQL bukan kosong | Edit `src/db/DBConnection.java`, set password |
-| Login gagal | seed_real.sql belum di-import / data user terhapus | Ulangi import seed_real.sql |
-| Report buka di text dialog, bukan JasperViewer | Library Jasper tidak ke-load | Cek **Libraries** di NetBeans, semua jar di `lib/` harus terdaftar |
-| Charts kosong | Belum ada transaksi di seed | Pastikan `seed_real.sql` sudah di-import |
+- **Autentikasi (`FormLoginFrame`, `RegisterFrame`)**: Login dengan verifikasi BCrypt yang kompatibel dengan PHP (`$2y$` / `$2a$`), cek status `Active`, serta registrasi akun baru.
+- **Dashboard (`DashboardPanel`)**: 4 kartu ringkasan KPI (`Total Sales Amount`, `Total Receiving Value`, `Stock Movements`, `Stock On Hand Qty`), filter modul laporan + rentang tanggal, paginasi, serta **Print / Export Report** ke PDF.
+- **Master Data (Dropdown Sidebar)**:
+  - **Master Items (`MasterItemPanel`)**: CRUD lengkap + pencarian + paginasi + **Export PDF**.
+  - **Item Category (`ItemCategoryPanel`)**: CRUD + pencarian + paginasi.
+  - **Item Class (`ItemClassPanel`)**: CRUD + pencarian + paginasi.
+  - **Outlets (`OutletsPanel`)**: CRUD + pencarian + paginasi + **Export PDF**.
+  - **Unit of Measure (`UomPanel`)**: CRUD + pencarian + paginasi.
+- **Receiving (`ReceivingPanel`)**: Pencatatan penerimaan PO (21 atribut), kalkulasi otomatis *Extended Cost*, pencarian, paginasi, dan **Import Excel/CSV** transaksional.
+- **Movement (`MovementPanel`)**: Pencatatan pergerakan barang (`Waste` / `Pemakaian`), auto-fill deskripsi & UOM, serta penarikan total `qty` otomatis dari tabel `data_usage` sesuai item, outlet, dan rentang tanggal.
+- **Stock on Hand (`StockOnHandPanel`)**: Pencatatan stok per kombinasi unik `(item_id, outlet_id)` dengan validasi anti-duplikasi dan modal Edit.
+- **Recipe (`RecipePanel`)**: Menghubungkan kode menu pada `sales` dengan bahan baku di `master_item`, menghitung otomatis `Waste (%) = (Initial - Final) / 100`, `Qty Sold`, dan `Ext Qty`.
+- **Sales (`SalesPanel`)**: Pencatatan penjualan per faktur, kalkulasi otomatis `Extended Price`, pencarian, paginasi, dan **Import Excel/CSV** transaksional.
+- **Data Usage (`DataUsagePanel`)**: Pencatatan pemakaian harian per item, outlet, dan tanggal.
+- **About Us (`AboutUsPanel`)**: Informasi profil tim pengembang.

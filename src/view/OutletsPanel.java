@@ -18,7 +18,12 @@ import util.Theme;
  */
 public class OutletsPanel extends AbstractSimpleMasterPanel {
 
-    private final OutletDAO dao = new OutletDAO();
+    private OutletDAO dao;
+
+    private OutletDAO dao() {
+        if (dao == null) dao = new OutletDAO();
+        return dao;
+    }
 
     public OutletsPanel() {
         super(
@@ -40,21 +45,22 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
             },
             true
         );
+        loadData();
     }
 
-    @Override protected int countRows(String search) { return dao.count(search); }
+    @Override protected int countRows(String search) { return dao().count(search); }
 
     @Override protected List<Object[]> fetchPage(String search, int limit, int offset) {
         List<Object[]> out = new ArrayList<>();
-        for (Outlet o : dao.findPage(search, limit, offset)) {
+        for (Outlet o : dao().findPage(search, limit, offset)) {
             out.add(new Object[]{o.getOutletId(), o.getOutletName(), Fmt.timestamp(o.getCreatedAt())});
         }
         return out;
     }
 
-    @Override protected void insertRow(String name) { dao.insert(name); }
-    @Override protected void updateRow(int id, String name) { dao.update(id, name); }
-    @Override protected void deleteRow(int id) { dao.delete(id); }
+    @Override protected void insertRow(String name) { dao().insert(name); }
+    @Override protected void updateRow(int id, String name) { dao().update(id, name); }
+    @Override protected void deleteRow(int id) { dao().delete(id); }
 
     @Override
     protected void onExportPdf(String search) {
@@ -68,7 +74,7 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
             if (!out.getName().toLowerCase().endsWith(".pdf")) {
                 out = new File(out.getAbsolutePath() + ".pdf");
             }
-            List<Outlet> rows = dao.findAllForExport(search);
+            List<Outlet> rows = dao().findAllForExport(search);
             PdfExportUtil.exportOutlets(rows, search, out);
             Theme.showSuccess(this, "PDF berhasil diekspor ke:\n" + out.getAbsolutePath());
         } catch (Exception ex) {

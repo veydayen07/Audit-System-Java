@@ -203,8 +203,6 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
                 loadData();
             }
         });
-
-        loadData();
     }
 
     @Override

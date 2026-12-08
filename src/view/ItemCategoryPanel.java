@@ -11,7 +11,12 @@ import util.Fmt;
  */
 public class ItemCategoryPanel extends AbstractSimpleMasterPanel {
 
-    private final ItemCategoryDAO dao = new ItemCategoryDAO();
+    private ItemCategoryDAO dao;
+
+    private ItemCategoryDAO dao() {
+        if (dao == null) dao = new ItemCategoryDAO();
+        return dao;
+    }
 
     public ItemCategoryPanel() {
         super(
@@ -33,19 +38,20 @@ public class ItemCategoryPanel extends AbstractSimpleMasterPanel {
             },
             false
         );
+        loadData();
     }
 
-    @Override protected int countRows(String search) { return dao.count(search); }
+    @Override protected int countRows(String search) { return dao().count(search); }
 
     @Override protected List<Object[]> fetchPage(String search, int limit, int offset) {
         List<Object[]> out = new ArrayList<>();
-        for (ItemCategory c : dao.findPage(search, limit, offset)) {
+        for (ItemCategory c : dao().findPage(search, limit, offset)) {
             out.add(new Object[]{c.getItemCategoryId(), c.getItemCategoryName(), Fmt.timestamp(c.getCreatedAt())});
         }
         return out;
     }
 
-    @Override protected void insertRow(String name) { dao.insert(name); }
-    @Override protected void updateRow(int id, String name) { dao.update(id, name); }
-    @Override protected void deleteRow(int id) { dao.delete(id); }
+    @Override protected void insertRow(String name) { dao().insert(name); }
+    @Override protected void updateRow(int id, String name) { dao().update(id, name); }
+    @Override protected void deleteRow(int id) { dao().delete(id); }
 }
