@@ -25,7 +25,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
 
     private final JTextField txtPopReceipt = Theme.textField("Enter POP receipt number");
     private final JTextField txtPopType = Theme.textField("Enter POP type");
-    private final JTextField txtReceiptDate = Theme.textField("YYYY-MM-DD");
+    private final DatePickerField dpReceiptDate = new DatePickerField(LocalDate.now(), false);
     private final JTextField txtPoNumber = Theme.textField("Enter PO number");
     private final JTextField txtItemNumber = Theme.textField("Enter item number");
     private final JTextField txtItemDesc = Theme.textField("Enter item description");
@@ -61,7 +61,6 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        txtReceiptDate.setText(LocalDate.now().toString());
         txtQtyUom.setText("1");
         txtQtyReturn.setText("0");
 
@@ -89,7 +88,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         grid.setBackground(Color.WHITE);
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addTriple(grid, 0, "POP Receipt Number", txtPopReceipt, "POP Type", txtPopType, "Receipt Date (YYYY-MM-DD)", txtReceiptDate);
+        addTriple(grid, 0, "POP Receipt Number", txtPopReceipt, "POP Type", txtPopType, "Receipt Date", dpReceiptDate);
         addTriple(grid, 1, "PO Number", txtPoNumber, "Item Number", txtItemNumber, "Item Description", txtItemDesc);
         addTriple(grid, 2, "Qty Shipped", txtQtyShipped, "Qty Invoiced", txtQtyInvoiced, "U of M", txtUom);
         addTriple(grid, 3, "Unit Cost", txtUnitCost, "Extended Cost", txtExtendedCost, "Vendor ID", txtVendorId);
@@ -283,11 +282,16 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             Theme.showError(this, "Lengkapi semua field wajib Receiving.");
             return;
         }
+        Date receiptDate = dpReceiptDate.getSqlDate();
+        if (receiptDate == null) {
+            Theme.showError(this, "Receipt Date wajib dipilih.");
+            return;
+        }
         try {
             Receiving r = new Receiving();
             r.setPopReceiptNumber(txtPopReceipt.getText().trim());
             r.setPopType(txtPopType.getText().trim());
-            r.setReceiptDate(Date.valueOf(txtReceiptDate.getText().trim()));
+            r.setReceiptDate(receiptDate);
             r.setPoNumber(txtPoNumber.getText().trim());
             r.setItemNumber(txtItemNumber.getText().trim());
             r.setItemDescription(txtItemDesc.getText().trim());
@@ -314,15 +318,13 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             currentPage = 1;
             loadTable();
             Theme.showSuccess(this, "Data receiving berhasil disimpan.");
-        } catch (IllegalArgumentException ex) {
-            Theme.showError(this, "Format Receipt Date harus YYYY-MM-DD.");
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
         }
     }
 
     private void clearForm() {
-        txtPopReceipt.setText(""); txtPopType.setText(""); txtPoNumber.setText("");
+        txtPopReceipt.setText(""); txtPopType.setText(""); dpReceiptDate.setLocalDate(LocalDate.now()); txtPoNumber.setText("");
         txtItemNumber.setText(""); txtItemDesc.setText(""); txtQtyShipped.setText("");
         txtQtyInvoiced.setText(""); txtUom.setText(""); txtUnitCost.setText("");
         txtExtendedCost.setText(""); txtVendorId.setText(""); txtVendorName.setText("");

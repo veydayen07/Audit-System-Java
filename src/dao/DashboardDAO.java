@@ -132,12 +132,12 @@ public class DashboardDAO {
                             Fmt.dec2(rs.getBigDecimal("quantity")),
                             Fmt.rupiah2(rs.getBigDecimal("unit_price")),
                             Fmt.rupiah2(rs.getBigDecimal("extended_price")),
-                            String.valueOf(rs.getDate("tanggal"))
+                            Fmt.date(rs.getDate("tanggal"))
                         });
                     } else if ("receiving".equals(type)) {
                         rows.add(new String[]{
                             nvl(rs.getString("pop_receipt_number")),
-                            String.valueOf(rs.getDate("receipt_date")),
+                            Fmt.date(rs.getDate("receipt_date")),
                             nvl(rs.getString("po_number")),
                             nvl(rs.getString("item_number")),
                             nvl(rs.getString("item_description")),
@@ -147,7 +147,7 @@ public class DashboardDAO {
                         });
                     } else if ("movement".equals(type)) {
                         rows.add(new String[]{
-                            rs.getDate("start_date") + " - " + rs.getDate("end_date"),
+                            Fmt.date(rs.getDate("start_date")) + " - " + Fmt.date(rs.getDate("end_date")),
                             nvl(rs.getString("item_number")),
                             nvl(rs.getString("item_desc")),
                             Fmt.dec2(rs.getBigDecimal("qty")),

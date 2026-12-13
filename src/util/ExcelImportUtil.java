@@ -249,12 +249,14 @@ public final class ExcelImportUtil {
         if (rawDate == null) return Date.valueOf(LocalDate.now());
         if (rawDate instanceof java.util.Date) {
             LocalDate ld = ((java.util.Date) rawDate).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            return Date.valueOf(ld);
+            return safeSqlDate(ld);
         }
         if (rawDate instanceof Number) {
-            java.util.Date d = DateUtil.getJavaDate(((Number) rawDate).doubleValue());
+            double serial = ((Number) rawDate).doubleValue();
+            if (serial <= 0) return Date.valueOf(LocalDate.now());
+            java.util.Date d = DateUtil.getJavaDate(serial);
             LocalDate ld = d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            return Date.valueOf(ld);
+            return safeSqlDate(ld);
         }
         String rawStr = rawDate.toString().trim();
         if (rawStr.isEmpty()) return Date.valueOf(LocalDate.now());
@@ -265,16 +267,18 @@ public final class ExcelImportUtil {
                 int y = Integer.parseInt(m.group(1));
                 int mo = Integer.parseInt(m.group(2));
                 int d = Integer.parseInt(m.group(3));
-                return Date.valueOf(LocalDate.of(y, mo, d));
+                return safeSqlDate(LocalDate.of(y, mo, d));
             } catch (Exception ignored) {
             }
         }
 
         try {
             double serial = Double.parseDouble(rawStr);
-            java.util.Date d = DateUtil.getJavaDate(serial);
-            LocalDate ld = d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            return Date.valueOf(ld);
+            if (serial > 0) {
+                java.util.Date d = DateUtil.getJavaDate(serial);
+                LocalDate ld = d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                return safeSqlDate(ld);
+            }
         } catch (NumberFormatException ignored) {
         }
 
@@ -283,10 +287,17 @@ public final class ExcelImportUtil {
         };
         for (String p : patterns) {
             try {
-                return Date.valueOf(LocalDate.parse(rawStr, DateTimeFormatter.ofPattern(p)));
+                return safeSqlDate(LocalDate.parse(rawStr, DateTimeFormatter.ofPattern(p)));
             } catch (Exception ignored) {
             }
         }
         return Date.valueOf(LocalDate.now());
+    }
+
+    private static Date safeSqlDate(LocalDate ld) {
+        if (ld == null || ld.getYear() < 1900) {
+            return Date.valueOf(LocalDate.now());
+        }
+        return Date.valueOf(ld);
     }
 }

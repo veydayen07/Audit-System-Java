@@ -9,6 +9,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import util.DatePickerField;
 import util.Fmt;
 import util.PaginationBar;
 import util.PdfExportUtil;
@@ -32,8 +33,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final JLabel subSoh = new JLabel("Total active items in stock");
 
     private final JComboBox<ReportTypeOption> cbType = Theme.comboBox();
-    private final JTextField txtStartDate = Theme.textField("YYYY-MM-DD");
-    private final JTextField txtEndDate = Theme.textField("YYYY-MM-DD");
+    private final DatePickerField dpStartDate = new DatePickerField(null, true);
+    private final DatePickerField dpEndDate = new DatePickerField(null, true);
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
 
     private final JLabel lblTableTitle = new JLabel("Sales Detailed Report");
@@ -112,9 +113,9 @@ public class DashboardPanel extends JPanel implements Refreshable {
         g.gridx = 0; g.gridy = 0; g.weightx = 0.30; g.insets = new Insets(0, 4, 4, 8);
         filterBody.add(Theme.fieldLabel("Report Module"), g);
         g.gridx = 1; g.weightx = 0.22;
-        filterBody.add(Theme.fieldLabel("Start Date (YYYY-MM-DD)"), g);
+        filterBody.add(Theme.fieldLabel("Start Date"), g);
         g.gridx = 2; g.weightx = 0.22;
-        filterBody.add(Theme.fieldLabel("End Date (YYYY-MM-DD)"), g);
+        filterBody.add(Theme.fieldLabel("End Date"), g);
         g.gridx = 3; g.weightx = 0.12;
         filterBody.add(Theme.fieldLabel("Per Page"), g);
         g.gridx = 4; g.weightx = 0.14;
@@ -122,8 +123,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
         g.gridy = 1; g.insets = new Insets(0, 4, 0, 8);
         g.gridx = 0; filterBody.add(cbType, g);
-        g.gridx = 1; filterBody.add(txtStartDate, g);
-        g.gridx = 2; filterBody.add(txtEndDate, g);
+        g.gridx = 1; filterBody.add(dpStartDate, g);
+        g.gridx = 2; filterBody.add(dpEndDate, g);
         g.gridx = 3; filterBody.add(cbPerPage, g);
         JButton btnGen = Theme.primaryButton("Generate Report");
         g.gridx = 4; g.insets = new Insets(0, 4, 0, 4);
@@ -242,8 +243,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
         ReportTypeOption opt = (ReportTypeOption) cbType.getSelectedItem();
         if (opt == null) return;
         String type = opt.key;
-        String start = txtStartDate.getText().trim();
-        String end = txtEndDate.getText().trim();
+        String start = dpStartDate.getDateString();
+        String end = dpEndDate.getDateString();
 
         lblTableTitle.setText(opt.label.replace(" Report", "") + " Detailed Report");
         String[] cols = columnsFor(type);
@@ -281,7 +282,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 out = new File(out.getAbsolutePath() + ".pdf");
             }
 
-            List<String[]> rows = dao.findReportRows(opt.key, txtStartDate.getText().trim(), txtEndDate.getText().trim(), 5000, 0);
+            List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), 5000, 0);
             String[] kpiTitles = {"TOTAL SALES AMOUNT", "TOTAL RECEIVING VALUE", "STOCK MOVEMENTS", "STOCK ON HAND QTY"};
             String[] kpiValues = {valSales.getText(), valRecv.getText(), valMove.getText(), valSoh.getText()};
             PdfExportUtil.exportDashboardReport(opt.label, columnsFor(opt.key), rows, kpiTitles, kpiValues, out);

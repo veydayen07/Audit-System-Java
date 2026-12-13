@@ -29,7 +29,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
     private final JTextField txtUom = Theme.readOnlyField("Auto-fill UoM based on item");
     private final JTextField txtQty = Theme.textField("Qty");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
-    private final JTextField txtUsageDate = Theme.textField("YYYY-MM-DD");
+    private final DatePickerField dpUsageDate = new DatePickerField(LocalDate.now(), false);
 
     private final JTextField txtSearch = Theme.textField("Search item, outlet...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
@@ -46,7 +46,6 @@ public class DataUsagePanel extends JPanel implements Refreshable {
     public DataUsagePanel() {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
-        txtUsageDate.setText(LocalDate.now().toString());
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -73,7 +72,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
         addPair(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc);
         addPair(grid, 1, "UoM", txtUom, "Qty", txtQty);
-        addPair(grid, 2, "Outlet", cbOutlet, "Usage Date (YYYY-MM-DD)", txtUsageDate);
+        addPair(grid, 2, "Outlet", cbOutlet, "Usage Date", dpUsageDate);
 
         JButton btnAdd = Theme.primaryButton("+ Add Data Usage");
         GridBagConstraints bg = new GridBagConstraints();
@@ -237,18 +236,21 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             Theme.showError(this, "Lengkapi Item, Qty, Outlet, dan Usage Date.");
             return;
         }
+        Date usageDate = dpUsageDate.getSqlDate();
+        if (usageDate == null) {
+            Theme.showError(this, "Usage Date wajib dipilih.");
+            return;
+        }
         try {
-            Date usageDate = Date.valueOf(txtUsageDate.getText().trim());
             BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
             dao.insert(it.getValue(), out.getValue(), qty, usageDate);
             cbItem.setSelectedIndex(0);
             cbOutlet.setSelectedIndex(0);
             txtQty.setText("");
+            dpUsageDate.setLocalDate(LocalDate.now());
             currentPage = 1;
             loadTable();
             Theme.showSuccess(this, "Data Usage berhasil disimpan.");
-        } catch (IllegalArgumentException ex) {
-            Theme.showError(this, "Format Usage Date harus YYYY-MM-DD.");
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
         }
@@ -281,13 +283,14 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
         }
         JTextField eQty = Theme.textField("Qty"); eQty.setText(cur.getQty().toPlainString());
-        JTextField eDate = Theme.textField("YYYY-MM-DD"); eDate.setText(Fmt.date(cur.getUsageDate()));
+        DatePickerField eDate = new DatePickerField(
+                cur.getUsageDate() != null ? cur.getUsageDate().toLocalDate() : LocalDate.now(), false);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(560, 230));
         addPair(grid, 0, "Item Number", eItem, "Item Description", eDesc);
         addPair(grid, 1, "UoM", eUom, "Qty", eQty);
-        addPair(grid, 2, "Outlet", eOutlet, "Usage Date (YYYY-MM-DD)", eDate);
+        addPair(grid, 2, "Outlet", eOutlet, "Usage Date", eDate);
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Data Usage", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
@@ -297,13 +300,15 @@ public class DataUsagePanel extends JPanel implements Refreshable {
                 Theme.showError(this, "Pilih Item dan Outlet yang valid.");
                 return;
             }
+            Date d = eDate.getSqlDate();
+            if (d == null) {
+                Theme.showError(this, "Usage Date wajib dipilih.");
+                return;
+            }
             try {
-                Date d = Date.valueOf(eDate.getText().trim());
                 dao.update(cur.getDuId(), it.getValue(), out.getValue(), Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
                 loadTable();
                 Theme.showSuccess(this, "Data Usage berhasil diperbarui.");
-            } catch (IllegalArgumentException ex) {
-                Theme.showError(this, "Format Usage Date harus YYYY-MM-DD.");
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
             }

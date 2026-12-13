@@ -5,8 +5,6 @@ import dao.MasterItemDAO;
 import dao.MovementDAO;
 import dao.OutletDAO;
 import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -31,8 +29,8 @@ public class MovementPanel extends JPanel implements Refreshable {
     private final JComboBox<ComboItem> cbItem = Theme.comboBox();
     private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill berdasarkan Item Number");
     private final JTextField txtUom = Theme.readOnlyField("Auto-fill UoM");
-    private final JTextField txtStartDate = Theme.textField("YYYY-MM-DD");
-    private final JTextField txtEndDate = Theme.textField("YYYY-MM-DD");
+    private final DatePickerField dpStartDate = new DatePickerField(LocalDate.now().withDayOfMonth(1), false);
+    private final DatePickerField dpEndDate = new DatePickerField(LocalDate.now(), false);
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JTextField txtQty = Theme.readOnlyField("Auto-fill dari Data Usage");
     private final JTextField txtNote = Theme.textField("Keterangan tambahan");
@@ -53,9 +51,6 @@ public class MovementPanel extends JPanel implements Refreshable {
     public MovementPanel() {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
-
-        txtStartDate.setText(LocalDate.now().withDayOfMonth(1).toString());
-        txtEndDate.setText(LocalDate.now().toString());
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -89,7 +84,7 @@ public class MovementPanel extends JPanel implements Refreshable {
         qtyWrap.add(btnFetchQty, BorderLayout.EAST);
 
         addTriple(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc, "UoM", txtUom);
-        addTriple(grid, 1, "Start Date (YYYY-MM-DD)", txtStartDate, "End Date (YYYY-MM-DD)", txtEndDate, "Outlet", cbOutlet);
+        addTriple(grid, 1, "Start Date", dpStartDate, "End Date", dpEndDate, "Outlet", cbOutlet);
         addTriple(grid, 2, "Qty (Auto-fill Data Usage)", qtyWrap, "Note / Keterangan", txtNote, "Remark", cbRemark);
 
         JButton btnAdd = Theme.primaryButton("+ Add Movement");
@@ -192,13 +187,8 @@ public class MovementPanel extends JPanel implements Refreshable {
         });
         cbOutlet.addActionListener(e -> fetchQtyFromDataUsage());
         btnFetchQty.addActionListener(e -> fetchQtyFromDataUsage());
-        FocusAdapter dateFocus = new FocusAdapter() {
-            @Override public void focusLost(FocusEvent e) { fetchQtyFromDataUsage(); }
-        };
-        txtStartDate.addFocusListener(dateFocus);
-        txtEndDate.addFocusListener(dateFocus);
-        txtStartDate.addActionListener(e -> fetchQtyFromDataUsage());
-        txtEndDate.addActionListener(e -> fetchQtyFromDataUsage());
+        dpStartDate.addDateChangeListener(this::fetchQtyFromDataUsage);
+        dpEndDate.addDateChangeListener(this::fetchQtyFromDataUsage);
 
         btnAdd.addActionListener(e -> handleAdd());
         btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
@@ -265,14 +255,12 @@ public class MovementPanel extends JPanel implements Refreshable {
     private void fetchQtyFromDataUsage() {
         ComboItem it = (ComboItem) cbItem.getSelectedItem();
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
-        String start = txtStartDate.getText().trim();
-        String end = txtEndDate.getText().trim();
+        String start = dpStartDate.getDateString();
+        String end = dpEndDate.getDateString();
         if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0 || start.isEmpty() || end.isEmpty()) {
             return;
         }
         try {
-            Date.valueOf(start);
-            Date.valueOf(end);
             BigDecimal total = usageDao.sumQtyByPeriod(it.getValue(), out.getValue(), start, end);
             txtQty.setText(total.toPlainString());
         } catch (Exception ignored) {
@@ -312,9 +300,17 @@ public class MovementPanel extends JPanel implements Refreshable {
             Theme.showError(this, "Item, Outlet, Start/End Date, dan Remark wajib dipilih.");
             return;
         }
+        Date start = dpStartDate.getSqlDate();
+        Date end = dpEndDate.getSqlDate();
+        if (start == null || end == null) {
+            Theme.showError(this, "Start Date dan End Date wajib dipilih.");
+            return;
+        }
+        if (start.after(end)) {
+            Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
+            return;
+        }
         try {
-            Date start = Date.valueOf(txtStartDate.getText().trim());
-            Date end = Date.valueOf(txtEndDate.getText().trim());
             fetchQtyFromDataUsage();
             BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
             dao.insert(it.getValue(), out.getValue(), start, end, qty, txtNote.getText().trim(), remark);
@@ -327,8 +323,6 @@ public class MovementPanel extends JPanel implements Refreshable {
             currentPage = 1;
             loadTable();
             Theme.showSuccess(this, "Data movement berhasil disimpan.");
-        } catch (IllegalArgumentException ex) {
-            Theme.showError(this, "Format tanggal harus YYYY-MM-DD.");
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
         }
