@@ -288,6 +288,17 @@ public final class Theme {
         return res == JOptionPane.YES_OPTION;
     }
 
+    public static boolean confirmDeleteAll(Component parent, String label, int totalRows) {
+        int res = JOptionPane.showConfirmDialog(
+                parent,
+                "Apakah Anda yakin ingin menghapus seluruh data " + label
+                        + " (" + Fmt.intNum(totalRows) + " baris)?\nTindakan ini tidak dapat dibatalkan.",
+                "Konfirmasi Hapus Semua",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        return res == JOptionPane.YES_OPTION;
+    }
+
     private static class StripeRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object v,

@@ -137,6 +137,8 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
         btnReset.setPreferredSize(new Dimension(66, 32));
+        JButton btnDeleteAll = Theme.dangerButton("Delete All");
+        btnDeleteAll.setPreferredSize(new Dimension(Math.max(108, btnDeleteAll.getPreferredSize().width), 32));
 
         JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         rightControls.setOpaque(false);
@@ -144,6 +146,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         rightControls.add(cbPerPage);
         rightControls.add(btnFilter);
         rightControls.add(btnReset);
+        rightControls.add(btnDeleteAll);
 
         JPanel tblHeader = new JPanel(new BorderLayout(12, 0));
         tblHeader.setBackground(Theme.BG_CARD_HEADER);
@@ -205,6 +208,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
         txtSearch.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
         btnReset.addActionListener(e -> { txtSearch.setText(""); currentSearch = ""; currentPage = 1; loadTable(); });
+        btnDeleteAll.addActionListener(e -> handleDeleteAll());
         cbPerPage.addActionListener(e -> {
             Integer sel = (Integer) cbPerPage.getSelectedItem();
             if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
@@ -338,6 +342,26 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
             }
+        }
+    }
+
+    private void handleDeleteAll() {
+        try {
+            int total = dao.count("");
+            if (total <= 0) {
+                Theme.showError(this, "Tidak ada data receiving untuk dihapus.");
+                return;
+            }
+            if (Theme.confirmDeleteAll(this, "receiving", total)) {
+                int deleted = dao.deleteAll();
+                txtSearch.setText("");
+                currentSearch = "";
+                currentPage = 1;
+                loadTable();
+                Theme.showSuccess(this, "Seluruh data receiving (" + Fmt.intNum(deleted) + " baris) berhasil dihapus.");
+            }
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
         }
     }
 

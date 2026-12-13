@@ -79,6 +79,15 @@ public class ReceivingDAO {
         }
     }
 
+    public int deleteAll() {
+        try (Connection c = DBConnection.connect();
+             Statement st = c.createStatement()) {
+            return st.executeUpdate("DELETE FROM receiving");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus semua data Receiving: " + e.getMessage(), e);
+        }
+    }
+
     /**
      * Mengganti seluruh data receiving di dalam 1 transaksi SQL (persis seperti importReceiving di receiving.php).
      */

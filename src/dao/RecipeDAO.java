@@ -111,6 +111,15 @@ public class RecipeDAO {
         }
     }
 
+    public int deleteAll() {
+        try (Connection c = DBConnection.connect();
+             Statement st = c.createStatement()) {
+            return st.executeUpdate("DELETE FROM resep");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus semua data Recipe: " + e.getMessage(), e);
+        }
+    }
+
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {
         String pat = "%" + search + "%";
         for (int i = 1; i <= 5; i++) {

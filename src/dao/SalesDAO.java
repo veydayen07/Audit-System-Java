@@ -97,6 +97,15 @@ public class SalesDAO {
         }
     }
 
+    public int deleteAll() {
+        try (Connection c = DBConnection.connect();
+             Statement st = c.createStatement()) {
+            return st.executeUpdate("DELETE FROM sales");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus semua data Sales: " + e.getMessage(), e);
+        }
+    }
+
     /**
      * Mengganti seluruh data sales di dalam 1 transaksi SQL (persis seperti importSales di sales.php).
      */
