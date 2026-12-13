@@ -52,10 +52,7 @@ public class MovementPanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         JPanel titleBlock = new JPanel();
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
@@ -113,9 +110,9 @@ public class MovementPanel extends JPanel implements Refreshable {
         leftTitle.add(tblTitle);
         leftTitle.add(lblRecordCount);
 
-        txtSearch.setPreferredSize(new Dimension(200, 32));
+        txtSearch.setPreferredSize(new Dimension(180, 32));
         cbPerPage.setSelectedItem(50);
-        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        cbPerPage.setPreferredSize(new Dimension(88, 32));
         JButton btnFilter = Theme.primaryButton("Filter");
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
@@ -146,11 +143,8 @@ public class MovementPanel extends JPanel implements Refreshable {
         table = new JTable(tableModel);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(900, 320));
-        int[] widths = {175, 110, 175, 85, 70, 180, 95, 105, 120, 140, 78};
-        for (int i = 0; i < widths.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        }
+        sp.setPreferredSize(new Dimension(800, 290));
+        Theme.applyColumnWidths(table, new int[]{175, 110, 175, 85, 70, 180, 95, 105, 120, 140, 78});
         TableActionColumn.attach(table, 10, null, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
@@ -165,13 +159,10 @@ public class MovementPanel extends JPanel implements Refreshable {
             {"Extended Cost", "Extended Cost dihitung otomatis dari Current Cost x Qty untuk analisis biaya movement."}
         });
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         content.add(info);
 
-        JScrollPane outer = new JScrollPane(content);
-        outer.setBorder(BorderFactory.createEmptyBorder());
-        outer.getVerticalScrollBar().setUnitIncrement(16);
-        add(outer, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         // Events
         cbItem.addActionListener(e -> {

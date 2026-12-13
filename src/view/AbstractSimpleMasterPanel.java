@@ -47,14 +47,11 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
 
         txtNewName = Theme.textField(fieldPlaceholder);
         txtSearch = Theme.textField(searchPlaceholder);
-        txtSearch.setPreferredSize(new Dimension(200, 32));
+        txtSearch.setPreferredSize(new Dimension(175, 32));
         cbPerPage.setSelectedItem(50);
-        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        cbPerPage.setPreferredSize(new Dimension(88, 32));
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         // Title block
         JPanel titleBlock = new JPanel();
@@ -72,30 +69,43 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         regCard.add(Theme.cardHeader("+ " + regCardTitle, null), BorderLayout.NORTH);
 
-        JPanel regBody = new JPanel(new BorderLayout(0, 8));
+        JPanel regBody = new JPanel(new GridBagLayout());
         regBody.setBackground(Color.WHITE);
-        regBody.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        regBody.setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
-        JPanel inputRow = new JPanel(new BorderLayout(12, 6));
-        inputRow.setOpaque(false);
-        inputRow.add(Theme.fieldLabel(fieldLabel), BorderLayout.NORTH);
-        txtNewName.setPreferredSize(new Dimension(380, 38));
+        txtNewName.setPreferredSize(new Dimension(360, 36));
         JButton btnAdd = Theme.primaryButton("+ " + addBtnLabel);
-        btnAdd.setPreferredSize(new Dimension(160, 38));
+        btnAdd.setPreferredSize(new Dimension(160, 36));
 
-        JPanel leftInput = new JPanel(new BorderLayout(12, 0));
-        leftInput.setOpaque(false);
-        leftInput.add(txtNewName, BorderLayout.CENTER);
-        leftInput.add(btnAdd, BorderLayout.EAST);
-        leftInput.setMaximumSize(new Dimension(620, 38));
-        inputRow.add(leftInput, BorderLayout.CENTER);
+        GridBagConstraints rg = new GridBagConstraints();
+        rg.gridx = 0; rg.gridy = 0; rg.gridwidth = 2;
+        rg.anchor = GridBagConstraints.WEST;
+        rg.insets = new Insets(0, 0, 4, 0);
+        regBody.add(Theme.fieldLabel(fieldLabel), rg);
+
+        rg.gridy = 1; rg.gridwidth = 1;
+        rg.fill = GridBagConstraints.HORIZONTAL;
+        rg.weightx = 0.45;
+        rg.insets = new Insets(0, 0, 8, 12);
+        regBody.add(txtNewName, rg);
+
+        rg.gridx = 1; rg.fill = GridBagConstraints.NONE;
+        rg.weightx = 0.0;
+        rg.insets = new Insets(0, 0, 8, 0);
+        regBody.add(btnAdd, rg);
+
+        rg.gridx = 2; rg.weightx = 0.55;
+        rg.fill = GridBagConstraints.HORIZONTAL;
+        regBody.add(Box.createHorizontalGlue(), rg);
 
         JLabel helper = new JLabel("Helper Text: Use standardized industry naming conventions for audit clarity.");
         helper.setFont(Theme.font(Font.PLAIN, 11));
         helper.setForeground(Theme.TEXT_MUTED);
+        rg.gridx = 0; rg.gridy = 2; rg.gridwidth = 3;
+        rg.weightx = 1.0;
+        rg.insets = new Insets(0, 0, 0, 0);
+        regBody.add(helper, rg);
 
-        regBody.add(inputRow, BorderLayout.CENTER);
-        regBody.add(helper, BorderLayout.SOUTH);
         regCard.add(regBody, BorderLayout.CENTER);
         regCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 165));
         content.add(regCard);
@@ -149,7 +159,8 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         };
         table = new JTable(tableModel);
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(800, 320));
+        sp.setPreferredSize(new Dimension(800, 290));
+        Theme.applyColumnWidths(table, new int[]{110, 440, 280, 150});
         TableActionColumn.attach(table, 3,
                 row -> openEditDialog(row, editModalTitle, nameColHeader),
                 row -> handleDelete(row));
@@ -167,14 +178,11 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         if (infoCards != null && infoCards.length > 0) {
             JPanel info = Theme.infoGrid(infoCards);
             info.setAlignmentX(Component.LEFT_ALIGNMENT);
-            info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
+            info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
             content.add(info);
         }
 
-        JScrollPane outerScroll = new JScrollPane(content);
-        outerScroll.setBorder(BorderFactory.createEmptyBorder());
-        outerScroll.getVerticalScrollBar().setUnitIncrement(16);
-        add(outerScroll, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         // Events
         btnAdd.addActionListener(e -> handleAdd());

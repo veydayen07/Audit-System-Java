@@ -26,10 +26,7 @@ public class AboutUsPanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(28, 28, 28, 28));
+        JPanel content = Theme.scrollableContentPanel();
 
         JLabel title = new JLabel("Meet Our Team", SwingConstants.CENTER);
         title.setFont(Theme.font(Font.BOLD, 28));
@@ -55,10 +52,7 @@ public class AboutUsPanel extends JPanel implements Refreshable {
         }
         content.add(grid);
 
-        JScrollPane outer = new JScrollPane(content);
-        outer.setBorder(BorderFactory.createEmptyBorder());
-        outer.getVerticalScrollBar().setUnitIncrement(16);
-        add(outer, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
     }
 
     private JPanel memberCard(String name, String role, String nim, String photoFile) {

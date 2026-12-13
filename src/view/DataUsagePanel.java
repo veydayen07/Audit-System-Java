@@ -47,10 +47,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         JPanel titleBlock = new JPanel();
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
@@ -100,9 +97,9 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         leftTitle.add(tblTitle);
         leftTitle.add(lblRecordCount);
 
-        txtSearch.setPreferredSize(new Dimension(200, 32));
+        txtSearch.setPreferredSize(new Dimension(180, 32));
         cbPerPage.setSelectedItem(50);
-        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        cbPerPage.setPreferredSize(new Dimension(88, 32));
         JButton btnFilter = Theme.primaryButton("Filter");
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
@@ -131,7 +128,8 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         };
         table = new JTable(tableModel);
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(850, 320));
+        sp.setPreferredSize(new Dimension(800, 290));
+        Theme.applyColumnWidths(table, new int[]{80, 130, 240, 90, 110, 180, 120, 140});
         TableActionColumn.attach(table, 7, this::openEditModal, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
@@ -139,10 +137,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
 
-        JScrollPane outer = new JScrollPane(content);
-        outer.setBorder(BorderFactory.createEmptyBorder());
-        outer.getVerticalScrollBar().setUnitIncrement(16);
-        add(outer, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         cbItem.addActionListener(e -> {
             ComboItem sel = (ComboItem) cbItem.getSelectedItem();

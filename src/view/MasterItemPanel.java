@@ -52,10 +52,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         // Page title
         JPanel titleBlock = new JPanel();
@@ -112,9 +109,9 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         leftTitle.add(tblTitle);
         leftTitle.add(lblRecordCount);
 
-        txtSearch.setPreferredSize(new Dimension(210, 32));
+        txtSearch.setPreferredSize(new Dimension(175, 32));
         cbPerPage.setSelectedItem(50);
-        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        cbPerPage.setPreferredSize(new Dimension(88, 32));
         JButton btnFilter = Theme.primaryButton("Filter");
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
@@ -148,11 +145,9 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         table = new JTable(tableModel);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(900, 340));
+        sp.setPreferredSize(new Dimension(800, 300));
         int[] colWidths = {110, 180, 120, 90, 110, 110, 110, 110, 110, 130, 150, 136};
-        for (int i = 0; i < colWidths.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(colWidths[i]);
-        }
+        Theme.applyColumnWidths(table, colWidths);
         TableActionColumn.attach(table, 11, this::openEditModal, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> {
@@ -171,13 +166,10 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             {"Downstream Impact", "Master items defined here are referenced across SOH, Data Usage, Movement, and Recipe logs."}
         });
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
+        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
         content.add(info);
 
-        JScrollPane outerScroll = new JScrollPane(content);
-        outerScroll.setBorder(BorderFactory.createEmptyBorder());
-        outerScroll.getVerticalScrollBar().setUnitIncrement(16);
-        add(outerScroll, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         // Events
         btnAdd.addActionListener(e -> handleAdd());

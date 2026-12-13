@@ -59,10 +59,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         // Top Header + Print / Export Button
         JPanel topRow = new JPanel(new BorderLayout());
@@ -102,7 +99,11 @@ public class DashboardPanel extends JPanel implements Refreshable {
         cbType.addItem(new ReportTypeOption("receiving", "Receiving Report"));
         cbType.addItem(new ReportTypeOption("movement", "Stock Movement Report"));
         cbType.addItem(new ReportTypeOption("soh", "Stock on Hand Report"));
+        cbType.setPreferredSize(new Dimension(160, 36));
+        dpStartDate.setPreferredSize(new Dimension(150, 36));
+        dpEndDate.setPreferredSize(new Dimension(150, 36));
         cbPerPage.setSelectedItem(50);
+        cbPerPage.setPreferredSize(new Dimension(80, 36));
 
         JPanel filterBody = new JPanel(new GridBagLayout());
         filterBody.setBackground(Color.WHITE);
@@ -110,7 +111,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.HORIZONTAL;
 
-        g.gridx = 0; g.gridy = 0; g.weightx = 0.30; g.insets = new Insets(0, 4, 4, 8);
+        g.gridx = 0; g.gridy = 0; g.weightx = 0.26; g.insets = new Insets(0, 4, 4, 8);
         filterBody.add(Theme.fieldLabel("Report Module"), g);
         g.gridx = 1; g.weightx = 0.22;
         filterBody.add(Theme.fieldLabel("Start Date"), g);
@@ -118,7 +119,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         filterBody.add(Theme.fieldLabel("End Date"), g);
         g.gridx = 3; g.weightx = 0.12;
         filterBody.add(Theme.fieldLabel("Per Page"), g);
-        g.gridx = 4; g.weightx = 0.14;
+        g.gridx = 4; g.weightx = 0.18;
         filterBody.add(new JLabel(""), g);
 
         g.gridy = 1; g.insets = new Insets(0, 4, 0, 8);
@@ -159,7 +160,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(900, 360));
+        sp.setPreferredSize(new Dimension(800, 300));
         paginationBar = new PaginationBar(p -> {
             currentPage = p;
             loadReportTable();
@@ -168,10 +169,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
 
-        JScrollPane outerScroll = new JScrollPane(content);
-        outerScroll.setBorder(BorderFactory.createEmptyBorder());
-        outerScroll.getVerticalScrollBar().setUnitIncrement(16);
-        add(outerScroll, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         btnGen.addActionListener(e -> { currentPage = 1; loadReportTable(); });
         cbType.addActionListener(e -> { currentPage = 1; loadReportTable(); });
@@ -239,6 +237,19 @@ public class DashboardPanel extends JPanel implements Refreshable {
         }
     }
 
+    private int[] columnWidthsFor(String type) {
+        switch (type) {
+            case "sales":
+                return new int[]{150, 120, 260, 100, 130, 140, 110};
+            case "receiving":
+                return new int[]{150, 105, 140, 120, 230, 110, 140, 180};
+            case "movement":
+                return new int[]{190, 125, 240, 100, 120, 180};
+            default:
+                return new int[]{100, 150, 300, 240, 140};
+        }
+    }
+
     private void loadReportTable() {
         ReportTypeOption opt = (ReportTypeOption) cbType.getSelectedItem();
         if (opt == null) return;
@@ -249,6 +260,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         lblTableTitle.setText(opt.label.replace(" Report", "") + " Detailed Report");
         String[] cols = columnsFor(type);
         tableModel.setColumnIdentifiers(cols);
+        Theme.applyColumnWidths(table, columnWidthsFor(type));
 
         try {
             int total = dao.countReport(type, start, end);

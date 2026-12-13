@@ -230,15 +230,74 @@ public final class Theme {
             JLabel title = new JLabel(items[i][0]);
             title.setFont(font(Font.BOLD, 13));
             title.setForeground(i == 1 ? SECONDARY : PRIMARY);
-            JLabel body = new JLabel("<html><body style='width:260px'>" + items[i][1] + "</body></html>");
+            title.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JTextArea body = new JTextArea(items[i][1]);
             body.setFont(font(Font.PLAIN, 12));
             body.setForeground(TEXT_MUTED);
+            body.setLineWrap(true);
+            body.setWrapStyleWord(true);
+            body.setEditable(false);
+            body.setFocusable(false);
+            body.setOpaque(false);
             body.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+            body.setAlignmentX(Component.LEFT_ALIGNMENT);
+
             card.add(title);
             card.add(body);
             grid.add(card);
         }
         return grid;
+    }
+
+    public static JPanel scrollableContentPanel() {
+        JPanel p = new ScrollableContentPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBackground(BG_SURFACE);
+        p.setBorder(BorderFactory.createEmptyBorder(18, 22, 22, 22));
+        return p;
+    }
+
+    public static JScrollPane outerScrollPane(JComponent content) {
+        JScrollPane sp = new JScrollPane(content);
+        sp.setBorder(BorderFactory.createEmptyBorder());
+        sp.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        sp.getVerticalScrollBar().setUnitIncrement(16);
+        return sp;
+    }
+
+    public static void applyColumnWidths(JTable t, int[] widths) {
+        t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        for (int i = 0; i < widths.length && i < t.getColumnModel().getColumnCount(); i++) {
+            t.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+    }
+
+    private static class ScrollableContentPanel extends JPanel implements Scrollable {
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return 64;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 
     public static void styleTable(JTable t) {

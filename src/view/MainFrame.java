@@ -29,8 +29,8 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         setTitle("Audit System");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setSize(1340, 840);
-        setMinimumSize(new Dimension(1120, 720));
+        setSize(1280, 720);
+        setMinimumSize(new Dimension(1024, 640));
         setLocationRelativeTo(null);
 
         setLayout(new BorderLayout());
@@ -49,7 +49,7 @@ public class MainFrame extends JFrame {
 
     private JPanel buildSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setPreferredSize(new Dimension(245, 800));
+        sidebar.setPreferredSize(new Dimension(235, 670));
         sidebar.setBackground(Theme.BG_SIDEBAR);
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER_CARD));
 
@@ -144,7 +144,7 @@ public class MainFrame extends JFrame {
 
     private JPanel buildTopHeader() {
         JPanel header = new JPanel(new BorderLayout());
-        header.setPreferredSize(new Dimension(1000, 54));
+        header.setPreferredSize(new Dimension(1000, 50));
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER_CARD),

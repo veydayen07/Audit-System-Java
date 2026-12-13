@@ -64,10 +64,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         txtQtyUom.setText("1");
         txtQtyReturn.setText("0");
 
-        JPanel content = new JPanel();
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setBackground(Theme.BG_SURFACE);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        JPanel content = Theme.scrollableContentPanel();
 
         JPanel titleBlock = new JPanel();
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
@@ -129,9 +126,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         leftTitle.add(tblTitle);
         leftTitle.add(lblRecordCount);
 
-        txtSearch.setPreferredSize(new Dimension(210, 32));
+        txtSearch.setPreferredSize(new Dimension(180, 32));
         cbPerPage.setSelectedItem(50);
-        cbPerPage.setPreferredSize(new Dimension(95, 32));
+        cbPerPage.setPreferredSize(new Dimension(88, 32));
         JButton btnFilter = Theme.primaryButton("Filter");
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
@@ -167,11 +164,8 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         table = new JTable(tableModel);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         JScrollPane sp = Theme.wrapTable(table);
-        sp.setPreferredSize(new Dimension(900, 330));
-        int[] widths = {140, 115, 95, 130, 115, 180, 90, 90, 65, 105, 115, 80, 165, 100, 105, 95, 85, 105, 75, 80, 80, 78};
-        for (int i = 0; i < widths.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        }
+        sp.setPreferredSize(new Dimension(800, 290));
+        Theme.applyColumnWidths(table, new int[]{140, 115, 95, 130, 115, 180, 90, 90, 65, 105, 115, 80, 165, 100, 105, 95, 85, 105, 75, 80, 80, 78});
         TableActionColumn.attach(table, 21, null, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
@@ -179,10 +173,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
 
-        JScrollPane outer = new JScrollPane(content);
-        outer.setBorder(BorderFactory.createEmptyBorder());
-        outer.getVerticalScrollBar().setUnitIncrement(16);
-        add(outer, BorderLayout.CENTER);
+        add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         // Live preview calculation
         DocumentListener calcListener = new DocumentListener() {
