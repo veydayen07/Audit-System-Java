@@ -106,6 +106,7 @@ public class MainFrame extends JFrame {
         addNavItem(menu, "recipe", "Recipe", false);
         addNavItem(menu, "sales", "Sales", false);
         addNavItem(menu, "dataUsage", "Data Usage", false);
+        addNavItem(menu, "audit", "Audit", false);
         addNavItem(menu, "about", "About us", false);
 
         JScrollPane menuScroll = new JScrollPane(menu);
@@ -182,6 +183,7 @@ public class MainFrame extends JFrame {
         addModule("recipe", new RecipePanel());
         addModule("sales", new SalesPanel());
         addModule("dataUsage", new DataUsagePanel());
+        addModule("audit", new AuditPanel());
         addModule("about", new AboutUsPanel());
     }
 

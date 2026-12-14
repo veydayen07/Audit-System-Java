@@ -152,7 +152,7 @@ public final class Theme {
         b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
-        b.setPreferredSize(new Dimension(b.getPreferredSize().width, 36));
+        b.setPreferredSize(new Dimension(b.getPreferredSize().width + 12, 36));
         return b;
     }
 
