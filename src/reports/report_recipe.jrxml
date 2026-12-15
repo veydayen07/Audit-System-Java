@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="report_recipe" pageWidth="842" pageHeight="595" orientation="Landscape"
+    columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+    whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="REPORT_TITLE" class="java.lang.String"/>
+    <parameter name="REPORT_SUBTITLE" class="java.lang.String"/>
+
+    <field name="item_resep_code" class="java.lang.String"/>
+    <field name="resep_desc" class="java.lang.String"/>
+    <field name="item_number" class="java.lang.String"/>
+    <field name="item_desc" class="java.lang.String"/>
+    <field name="initial_weight" class="java.lang.String"/>
+    <field name="final_weight" class="java.lang.String"/>
+    <field name="waste" class="java.lang.String"/>
+    <field name="uom_name" class="java.lang.String"/>
+    <field name="qty_sold" class="java.lang.String"/>
+    <field name="ext_qty" class="java.lang.String"/>
+
+    <title>
+        <band height="56">
+            <textField>
+                <reportElement x="0" y="4" width="802" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="16" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="30" width="802" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_SUBTITLE}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="24" backcolor="#E5E7EB"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText><reportElement x="4" y="0" width="76" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Resep Code]]></text></staticText>
+            <staticText><reportElement x="82" y="0" width="136" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Resep Desc]]></text></staticText>
+            <staticText><reportElement x="220" y="0" width="74" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item No]]></text></staticText>
+            <staticText><reportElement x="296" y="0" width="142" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item Description]]></text></staticText>
+            <staticText><reportElement x="440" y="0" width="66" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Init Wt]]></text></staticText>
+            <staticText><reportElement x="508" y="0" width="66" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Final Wt]]></text></staticText>
+            <staticText><reportElement x="576" y="0" width="54" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Waste %]]></text></staticText>
+            <staticText><reportElement x="634" y="0" width="44" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[UOM]]></text></staticText>
+            <staticText><reportElement x="680" y="0" width="52" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Qty Sold]]></text></staticText>
+            <staticText><reportElement x="734" y="0" width="64" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Ext Qty]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField textAdjust="StretchHeight"><reportElement x="4" y="2" width="76" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_resep_code}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="82" y="2" width="136" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{resep_desc}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="220" y="2" width="74" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="296" y="2" width="142" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_desc}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="440" y="2" width="66" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{initial_weight}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="508" y="2" width="66" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{final_weight}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="576" y="2" width="54" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{waste}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="634" y="2" width="44" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{uom_name}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="680" y="2" width="52" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{qty_sold}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="734" y="2" width="64" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{ext_qty}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <textField>
+                <reportElement x="680" y="4" width="122" height="16"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="report_sales" pageWidth="842" pageHeight="595" orientation="Landscape"
+    columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+    whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="REPORT_TITLE" class="java.lang.String"/>
+    <parameter name="REPORT_SUBTITLE" class="java.lang.String"/>
+
+    <field name="tanggal" class="java.lang.String"/>
+    <field name="no_invoice" class="java.lang.String"/>
+    <field name="item_number" class="java.lang.String"/>
+    <field name="item_description" class="java.lang.String"/>
+    <field name="quantity" class="java.lang.String"/>
+    <field name="unit_price" class="java.lang.String"/>
+    <field name="extended_price" class="java.lang.String"/>
+
+    <title>
+        <band height="56">
+            <textField>
+                <reportElement x="0" y="4" width="802" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="16" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="30" width="802" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_SUBTITLE}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="24" backcolor="#E5E7EB"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText><reportElement x="4" y="0" width="76" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Tanggal]]></text></staticText>
+            <staticText><reportElement x="82" y="0" width="114" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[No Invoice]]></text></staticText>
+            <staticText><reportElement x="198" y="0" width="84" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item Number]]></text></staticText>
+            <staticText><reportElement x="284" y="0" width="224" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item Description]]></text></staticText>
+            <staticText><reportElement x="510" y="0" width="60" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Qty]]></text></staticText>
+            <staticText><reportElement x="572" y="0" width="108" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Unit Price]]></text></staticText>
+            <staticText><reportElement x="682" y="0" width="116" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Extended Price]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField textAdjust="StretchHeight"><reportElement x="4" y="2" width="76" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{tanggal}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="82" y="2" width="114" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{no_invoice}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="198" y="2" width="84" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="284" y="2" width="224" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_description}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="510" y="2" width="60" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{quantity}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="572" y="2" width="108" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="682" y="2" width="116" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{extended_price}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <textField>
+                <reportElement x="680" y="4" width="122" height="16"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="report_receiving" pageWidth="842" pageHeight="595" orientation="Landscape"
+    columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+    whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="REPORT_TITLE" class="java.lang.String"/>
+    <parameter name="REPORT_SUBTITLE" class="java.lang.String"/>
+
+    <field name="receipt_date" class="java.lang.String"/>
+    <field name="pop_receipt_number" class="java.lang.String"/>
+    <field name="po_number" class="java.lang.String"/>
+    <field name="item_number" class="java.lang.String"/>
+    <field name="item_description" class="java.lang.String"/>
+    <field name="qty_shipped" class="java.lang.String"/>
+    <field name="u_of_m" class="java.lang.String"/>
+    <field name="extended_cost" class="java.lang.String"/>
+    <field name="vendor_name" class="java.lang.String"/>
+
+    <title>
+        <band height="56">
+            <textField>
+                <reportElement x="0" y="4" width="802" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="16" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="30" width="802" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_SUBTITLE}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="24" backcolor="#E5E7EB"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText><reportElement x="4" y="0" width="66" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Tanggal]]></text></staticText>
+            <staticText><reportElement x="72" y="0" width="96" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[POP Receipt]]></text></staticText>
+            <staticText><reportElement x="170" y="0" width="86" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[PO Number]]></text></staticText>
+            <staticText><reportElement x="258" y="0" width="78" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item No]]></text></staticText>
+            <staticText><reportElement x="338" y="0" width="136" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item Description]]></text></staticText>
+            <staticText><reportElement x="476" y="0" width="56" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Qty Ship]]></text></staticText>
+            <staticText><reportElement x="536" y="0" width="40" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[UOM]]></text></staticText>
+            <staticText><reportElement x="578" y="0" width="90" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Extended Cost]]></text></staticText>
+            <staticText><reportElement x="672" y="0" width="126" height="24"/><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Vendor]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField textAdjust="StretchHeight"><reportElement x="4" y="2" width="66" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{receipt_date}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="72" y="2" width="96" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{pop_receipt_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="170" y="2" width="86" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{po_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="258" y="2" width="78" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="338" y="2" width="136" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{item_description}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="476" y="2" width="56" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{qty_shipped}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="536" y="2" width="40" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{u_of_m}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="578" y="2" width="90" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{extended_cost}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="672" y="2" width="126" height="16"/><textElement verticalAlignment="Middle"><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{vendor_name}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <textField>
+                <reportElement x="680" y="4" width="122" height="16"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>
