@@ -10,18 +10,32 @@ import model.StockOnHand;
 public class StockOnHandDAO {
 
     private static final String WHERE_SEARCH =
-            "WHERE m.item_number LIKE ? OR m.item_desc LIKE ? OR o.outlet_name LIKE ? OR s.soh_id LIKE ?";
+            "(m.item_number LIKE ? OR m.item_desc LIKE ? OR o.outlet_name LIKE ? OR s.soh_id LIKE ?)";
 
     public int count(String search) {
+        return count(search, null);
+    }
+
+    public int countForOutlet(String search, int outletId) {
+        requireOutletId(outletId);
+        return count(search, outletId);
+    }
+
+    private int count(String search, Integer outletId) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
         String sql = "SELECT COUNT(*) AS total FROM soh s "
                 + "LEFT JOIN master_item m ON s.item_id = m.item_id "
                 + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id "
-                + (hasSearch ? WHERE_SEARCH : "");
+                + (outletId != null ? "WHERE s.outlet_id = ? " : "")
+                + (hasSearch ? (outletId != null ? "AND " : "WHERE ") + WHERE_SEARCH : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
+            int idx = 1;
+            if (outletId != null) {
+                ps.setInt(idx++, outletId);
+            }
             if (hasSearch) {
-                bindSearch(ps, search.trim());
+                bindSearch(ps, search.trim(), idx);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("total") : 0;
@@ -32,19 +46,32 @@ public class StockOnHandDAO {
     }
 
     public List<StockOnHand> findPage(String search, int limit, int offset) {
+        return findPage(search, limit, offset, null);
+    }
+
+    public List<StockOnHand> findPageForOutlet(String search, int limit, int offset, int outletId) {
+        requireOutletId(outletId);
+        return findPage(search, limit, offset, outletId);
+    }
+
+    private List<StockOnHand> findPage(String search, int limit, int offset, Integer outletId) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
         String sql = "SELECT s.soh_id, s.item_id, s.outlet_id, m.item_number, m.item_desc, o.outlet_name, s.qty, s.date_soh "
                 + "FROM soh s "
                 + "LEFT JOIN master_item m ON s.item_id = m.item_id "
                 + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id "
-                + (hasSearch ? WHERE_SEARCH + " " : "")
+                + (outletId != null ? "WHERE s.outlet_id = ? " : "")
+                + (hasSearch ? (outletId != null ? "AND " : "WHERE ") + WHERE_SEARCH + " " : "")
                 + "ORDER BY s.soh_id DESC LIMIT ? OFFSET ?";
         List<StockOnHand> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             int idx = 1;
+            if (outletId != null) {
+                ps.setInt(idx++, outletId);
+            }
             if (hasSearch) {
-                idx = bindSearch(ps, search.trim());
+                idx = bindSearch(ps, search.trim(), idx);
             }
             ps.setInt(idx++, limit);
             ps.setInt(idx, offset);
@@ -77,6 +104,11 @@ public class StockOnHandDAO {
         }
     }
 
+    public Integer findDuplicateSohIdForOutlet(int itemId, int outletId, Integer excludeSohId) {
+        requireOutletId(outletId);
+        return findDuplicateSohId(itemId, outletId, excludeSohId);
+    }
+
     public void insert(int itemId, int outletId, BigDecimal qty) {
         String sql = "INSERT INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, ?, CURDATE())";
         try (Connection c = DBConnection.connect();
@@ -88,6 +120,11 @@ public class StockOnHandDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah Stock on Hand: " + e.getMessage(), e);
         }
+    }
+
+    public void insertForOutlet(int itemId, int outletId, BigDecimal qty) {
+        requireOutletId(outletId);
+        insert(itemId, outletId, qty);
     }
 
     public void update(int sohId, int itemId, int outletId, BigDecimal qty) {
@@ -104,6 +141,21 @@ public class StockOnHandDAO {
         }
     }
 
+    public void updateForOutlet(int sohId, int itemId, int outletId, BigDecimal qty) {
+        requireOutletId(outletId);
+        String sql = "UPDATE soh SET item_id=?, qty=? WHERE soh_id=? AND outlet_id=?";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setBigDecimal(2, qty);
+            ps.setInt(3, sohId);
+            ps.setInt(4, outletId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah Stock on Hand: " + e.getMessage(), e);
+        }
+    }
+
     public void delete(int sohId) {
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement("DELETE FROM soh WHERE soh_id=?")) {
@@ -114,12 +166,30 @@ public class StockOnHandDAO {
         }
     }
 
-    private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
-        for (int i = 1; i <= 4; i++) {
-            ps.setString(i, pat);
+    public void deleteForOutlet(int sohId, int outletId) {
+        requireOutletId(outletId);
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM soh WHERE soh_id=? AND outlet_id=?")) {
+            ps.setInt(1, sohId);
+            ps.setInt(2, outletId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Stock on Hand: " + e.getMessage(), e);
         }
-        return 5;
+    }
+
+    private int bindSearch(PreparedStatement ps, String search, int startIndex) throws SQLException {
+        String pat = "%" + search + "%";
+        for (int i = 0; i < 4; i++) {
+            ps.setString(startIndex + i, pat);
+        }
+        return startIndex + 4;
+    }
+
+    private void requireOutletId(int outletId) {
+        if (outletId <= 0) {
+            throw new IllegalArgumentException("Outlet staff tidak valid.");
+        }
     }
 
     private StockOnHand map(ResultSet rs) throws SQLException {

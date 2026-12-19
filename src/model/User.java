@@ -8,6 +8,7 @@ public class User {
     private int roleId;
     private String roleName;
     private Integer outletId;
+    private String outletName;
     private String status;
 
     public int getUserId() { return userId; }
@@ -30,6 +31,9 @@ public class User {
 
     public Integer getOutletId() { return outletId; }
     public void setOutletId(Integer outletId) { this.outletId = outletId; }
+
+    public String getOutletName() { return outletName; }
+    public void setOutletName(String outletName) { this.outletName = outletName; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

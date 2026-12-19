@@ -2,8 +2,6 @@ package view;
 
 import dao.UserDAO;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.swing.*;
 import util.SessionManager;
 import util.Theme;
@@ -25,13 +23,21 @@ public class FormLoginFrame extends JFrame {
         setMinimumSize(new Dimension(480, 540));
         setLocationRelativeTo(null);
 
+        boolean canRegisterInitialUser = false;
+        try {
+            canRegisterInitialUser = !new UserDAO().hasAnyUsers();
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
+        final boolean showInitialRegistration = canRegisterInitialUser;
+
         JPanel root = new JPanel(new GridBagLayout());
         root.setBackground(Theme.BG_SURFACE);
 
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Color.WHITE);
-        card.setPreferredSize(new Dimension(420, 460));
+        card.setPreferredSize(new Dimension(420, showInitialRegistration ? 460 : 420));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.BORDER_CARD, 1),
                 BorderFactory.createEmptyBorder(30, 32, 26, 32)));
@@ -96,10 +102,10 @@ public class FormLoginFrame extends JFrame {
 
         JPanel regRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
         regRow.setOpaque(false);
-        JLabel noAcc = new JLabel("Don't have an account?");
+        JLabel noAcc = new JLabel("No administrator account?");
         noAcc.setFont(Theme.font(Font.PLAIN, 12));
         noAcc.setForeground(Theme.TEXT_MUTED);
-        JLabel regLink = new JLabel("Register");
+        JLabel regLink = new JLabel("Register first admin");
         regLink.setFont(Theme.font(Font.BOLD, 12));
         regLink.setForeground(Theme.PRIMARY);
         regLink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -119,8 +125,10 @@ public class FormLoginFrame extends JFrame {
         card.add(new JSeparator());
         card.add(Box.createVerticalStrut(10));
         card.add(secureNote);
-        card.add(Box.createVerticalStrut(8));
-        card.add(regRow);
+        if (showInitialRegistration) {
+            card.add(Box.createVerticalStrut(8));
+            card.add(regRow);
+        }
 
         root.add(card);
         setContentPane(root);
@@ -128,13 +136,15 @@ public class FormLoginFrame extends JFrame {
         btnLogin.addActionListener(e -> doLogin());
         txtPassword.addActionListener(e -> doLogin());
         txtUsername.addActionListener(e -> txtPassword.requestFocusInWindow());
-        regLink.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                new RegisterFrame().setVisible(true);
-                dispose();
-            }
-        });
+        if (showInitialRegistration) {
+            regLink.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    new RegisterFrame().setVisible(true);
+                    dispose();
+                }
+            });
+        }
     }
 
     private void doLogin() {

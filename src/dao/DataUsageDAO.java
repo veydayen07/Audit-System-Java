@@ -10,20 +10,34 @@ import model.DataUsage;
 public class DataUsageDAO {
 
     private static final String WHERE_SEARCH =
-            "WHERE mi.item_number LIKE ? OR mi.item_desc LIKE ? OR o.outlet_name LIKE ? "
-            + "OR u.uom_name LIKE ? OR du.du_id LIKE ?";
+            "(mi.item_number LIKE ? OR mi.item_desc LIKE ? OR o.outlet_name LIKE ? "
+            + "OR u.uom_name LIKE ? OR du.du_id LIKE ?)";
 
     public int count(String search) {
+        return count(search, null);
+    }
+
+    public int countForOutlet(String search, int outletId) {
+        requireOutletId(outletId);
+        return count(search, outletId);
+    }
+
+    private int count(String search, Integer outletId) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
         String sql = "SELECT COUNT(*) AS total FROM data_usage du "
                 + "LEFT JOIN master_item mi ON du.item_id = mi.item_id "
                 + "LEFT JOIN uom u ON mi.base_uom_id = u.uom_id "
                 + "LEFT JOIN outlet o ON du.outlet_id = o.outlet_id "
-                + (hasSearch ? WHERE_SEARCH : "");
+                + (outletId != null ? "WHERE du.outlet_id = ? " : "")
+                + (hasSearch ? (outletId != null ? "AND " : "WHERE ") + WHERE_SEARCH : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
+            int idx = 1;
+            if (outletId != null) {
+                ps.setInt(idx++, outletId);
+            }
             if (hasSearch) {
-                bindSearch(ps, search.trim());
+                bindSearch(ps, search.trim(), idx);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("total") : 0;
@@ -34,6 +48,15 @@ public class DataUsageDAO {
     }
 
     public List<DataUsage> findPage(String search, int limit, int offset) {
+        return findPage(search, limit, offset, null);
+    }
+
+    public List<DataUsage> findPageForOutlet(String search, int limit, int offset, int outletId) {
+        requireOutletId(outletId);
+        return findPage(search, limit, offset, outletId);
+    }
+
+    private List<DataUsage> findPage(String search, int limit, int offset, Integer outletId) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
         String sql = "SELECT du.du_id, du.item_id, du.outlet_id, mi.item_number, mi.item_desc, "
                 + "u.uom_name, du.qty, o.outlet_name, du.usage_date "
@@ -41,14 +64,18 @@ public class DataUsageDAO {
                 + "LEFT JOIN master_item mi ON du.item_id = mi.item_id "
                 + "LEFT JOIN uom u ON mi.base_uom_id = u.uom_id "
                 + "LEFT JOIN outlet o ON du.outlet_id = o.outlet_id "
-                + (hasSearch ? WHERE_SEARCH + " " : "")
+                + (outletId != null ? "WHERE du.outlet_id = ? " : "")
+                + (hasSearch ? (outletId != null ? "AND " : "WHERE ") + WHERE_SEARCH + " " : "")
                 + "ORDER BY du.du_id DESC LIMIT ? OFFSET ?";
         List<DataUsage> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             int idx = 1;
+            if (outletId != null) {
+                ps.setInt(idx++, outletId);
+            }
             if (hasSearch) {
-                idx = bindSearch(ps, search.trim());
+                idx = bindSearch(ps, search.trim(), idx);
             }
             ps.setInt(idx++, limit);
             ps.setInt(idx, offset);
@@ -97,6 +124,11 @@ public class DataUsageDAO {
         }
     }
 
+    public void insertForOutlet(int itemId, int outletId, BigDecimal qty, Date usageDate) {
+        requireOutletId(outletId);
+        insert(itemId, outletId, qty, usageDate);
+    }
+
     public void update(int duId, int itemId, int outletId, BigDecimal qty, Date usageDate) {
         String sql = "UPDATE data_usage SET item_id=?, outlet_id=?, qty=?, usage_date=? WHERE du_id=?";
         try (Connection c = DBConnection.connect();
@@ -106,6 +138,22 @@ public class DataUsageDAO {
             ps.setBigDecimal(3, qty);
             ps.setDate(4, usageDate);
             ps.setInt(5, duId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah Data Usage: " + e.getMessage(), e);
+        }
+    }
+
+    public void updateForOutlet(int duId, int itemId, int outletId, BigDecimal qty, Date usageDate) {
+        requireOutletId(outletId);
+        String sql = "UPDATE data_usage SET item_id=?, qty=?, usage_date=? WHERE du_id=? AND outlet_id=?";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setBigDecimal(2, qty);
+            ps.setDate(3, usageDate);
+            ps.setInt(4, duId);
+            ps.setInt(5, outletId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mengubah Data Usage: " + e.getMessage(), e);
@@ -122,12 +170,31 @@ public class DataUsageDAO {
         }
     }
 
-    private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
-        for (int i = 1; i <= 5; i++) {
-            ps.setString(i, pat);
+    public void deleteForOutlet(int duId, int outletId) {
+        requireOutletId(outletId);
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(
+                     "DELETE FROM data_usage WHERE du_id=? AND outlet_id=?")) {
+            ps.setInt(1, duId);
+            ps.setInt(2, outletId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menghapus Data Usage: " + e.getMessage(), e);
         }
-        return 6;
+    }
+
+    private int bindSearch(PreparedStatement ps, String search, int startIndex) throws SQLException {
+        String pat = "%" + search + "%";
+        for (int i = 0; i < 5; i++) {
+            ps.setString(startIndex + i, pat);
+        }
+        return startIndex + 5;
+    }
+
+    private void requireOutletId(int outletId) {
+        if (outletId <= 0) {
+            throw new IllegalArgumentException("Outlet staff tidak valid.");
+        }
     }
 
     private DataUsage map(ResultSet rs) throws SQLException {

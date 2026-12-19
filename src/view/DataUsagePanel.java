@@ -30,6 +30,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
     private final JTextField txtQty = Theme.textField("Qty");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final DatePickerField dpUsageDate = new DatePickerField(LocalDate.now(), false);
+    private final boolean staffOutlet = SessionManager.get().isStaffOutlet();
 
     private final JTextField txtSearch = Theme.textField("Search item, outlet...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
@@ -69,7 +70,11 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
         addPair(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc);
         addPair(grid, 1, "UoM", txtUom, "Qty", txtQty);
-        addPair(grid, 2, "Outlet", cbOutlet, "Usage Date", dpUsageDate);
+        if (staffOutlet) {
+            addSingle(grid, 2, "Usage Date", dpUsageDate);
+        } else {
+            addPair(grid, 2, "Outlet", cbOutlet, "Usage Date", dpUsageDate);
+        }
 
         JButton btnAdd = Theme.primaryButton("+ Add Data Usage");
         GridBagConstraints bg = new GridBagConstraints();
@@ -177,6 +182,19 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         grid.add(c2, g);
     }
 
+    private void addSingle(JPanel grid, int row, String label, JComponent field) {
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = row * 2;
+        g.gridwidth = 2;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.insets = new Insets(6, 8, 2, 8);
+        grid.add(Theme.fieldLabel(label), g);
+        g.gridy++;
+        g.insets = new Insets(0, 8, 6, 8);
+        grid.add(field, g);
+    }
+
     @Override
     public void refreshData() {
         loadDropdowns();
@@ -190,10 +208,12 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             for (MasterItem m : itemDao.findAllOrderByNumber()) {
                 cbItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc(), m.getBaseUomName()));
             }
-            cbOutlet.removeAllItems();
-            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
-            for (Outlet o : outletDao.findAllOrderByName()) {
-                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            if (!staffOutlet) {
+                cbOutlet.removeAllItems();
+                cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+                for (Outlet o : outletDao.findAllOrderByName()) {
+                    cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+                }
             }
             txtItemDesc.setText("");
             txtUom.setText("");
@@ -204,12 +224,14 @@ public class DataUsagePanel extends JPanel implements Refreshable {
 
     private void loadTable() {
         try {
-            int total = dao.count(currentSearch);
+            int total = staffOutlet ? dao.countForOutlet(currentSearch, requiredOutletId()) : dao.count(currentSearch);
             int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
             if (currentPage > totalPages) currentPage = totalPages;
             int offset = Math.max(0, (currentPage - 1) * perPage);
 
-            currentRows = dao.findPage(currentSearch, perPage, offset);
+            currentRows = staffOutlet
+                    ? dao.findPageForOutlet(currentSearch, perPage, offset, requiredOutletId())
+                    : dao.findPage(currentSearch, perPage, offset);
             tableModel.setRowCount(0);
             for (DataUsage d : currentRows) {
                 tableModel.addRow(new Object[]{
@@ -227,8 +249,12 @@ public class DataUsagePanel extends JPanel implements Refreshable {
     private void handleAdd() {
         ComboItem it = (ComboItem) cbItem.getSelectedItem();
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
-        if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0 || txtQty.getText().trim().isEmpty()) {
-            Theme.showError(this, "Lengkapi Item, Qty, Outlet, dan Usage Date.");
+        if (it == null || it.getValue() <= 0
+                || (!staffOutlet && (out == null || out.getValue() <= 0))
+                || txtQty.getText().trim().isEmpty()) {
+            Theme.showError(this, staffOutlet
+                    ? "Lengkapi Item dan Qty."
+                    : "Lengkapi Item, Qty, Outlet, dan Usage Date.");
             return;
         }
         Date usageDate = dpUsageDate.getSqlDate();
@@ -238,9 +264,13 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         }
         try {
             BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
-            dao.insert(it.getValue(), out.getValue(), qty, usageDate);
+            if (staffOutlet) {
+                dao.insertForOutlet(it.getValue(), requiredOutletId(), qty, usageDate);
+            } else {
+                dao.insert(it.getValue(), out.getValue(), qty, usageDate);
+            }
             cbItem.setSelectedIndex(0);
-            cbOutlet.setSelectedIndex(0);
+            if (!staffOutlet) cbOutlet.setSelectedIndex(0);
             txtQty.setText("");
             dpUsageDate.setLocalDate(LocalDate.now());
             currentPage = 1;
@@ -271,11 +301,14 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             }
         });
 
-        JComboBox<ComboItem> eOutlet = Theme.comboBox();
-        for (int i = 0; i < cbOutlet.getItemCount(); i++) {
-            ComboItem ci = cbOutlet.getItemAt(i);
-            eOutlet.addItem(ci);
-            if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
+        JComboBox<ComboItem> eOutlet = null;
+        if (!staffOutlet) {
+            eOutlet = Theme.comboBox();
+            for (int i = 0; i < cbOutlet.getItemCount(); i++) {
+                ComboItem ci = cbOutlet.getItemAt(i);
+                eOutlet.addItem(ci);
+                if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
+            }
         }
         JTextField eQty = Theme.textField("Qty"); eQty.setText(cur.getQty().toPlainString());
         DatePickerField eDate = new DatePickerField(
@@ -285,13 +318,18 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         grid.setPreferredSize(new Dimension(560, 230));
         addPair(grid, 0, "Item Number", eItem, "Item Description", eDesc);
         addPair(grid, 1, "UoM", eUom, "Qty", eQty);
-        addPair(grid, 2, "Outlet", eOutlet, "Usage Date", eDate);
+        if (staffOutlet) {
+            addSingle(grid, 2, "Usage Date", eDate);
+        } else {
+            addPair(grid, 2, "Outlet", eOutlet, "Usage Date", eDate);
+        }
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Data Usage", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
             ComboItem it = (ComboItem) eItem.getSelectedItem();
-            ComboItem out = (ComboItem) eOutlet.getSelectedItem();
-            if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0) {
+            ComboItem out = staffOutlet ? null : (ComboItem) eOutlet.getSelectedItem();
+            if (it == null || it.getValue() <= 0
+                    || (!staffOutlet && (out == null || out.getValue() <= 0))) {
                 Theme.showError(this, "Pilih Item dan Outlet yang valid.");
                 return;
             }
@@ -301,7 +339,13 @@ public class DataUsagePanel extends JPanel implements Refreshable {
                 return;
             }
             try {
-                dao.update(cur.getDuId(), it.getValue(), out.getValue(), Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
+                if (staffOutlet) {
+                    dao.updateForOutlet(cur.getDuId(), it.getValue(), requiredOutletId(),
+                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
+                } else {
+                    dao.update(cur.getDuId(), it.getValue(), out.getValue(),
+                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
+                }
                 loadTable();
                 Theme.showSuccess(this, "Data Usage berhasil diperbarui.");
             } catch (RuntimeException ex) {
@@ -315,12 +359,24 @@ public class DataUsagePanel extends JPanel implements Refreshable {
         DataUsage cur = currentRows.get(row);
         if (Theme.confirmDelete(this, "Data Usage #" + cur.getDuId() + " (" + cur.getItemNumber() + ")")) {
             try {
-                dao.delete(cur.getDuId());
+                if (staffOutlet) {
+                    dao.deleteForOutlet(cur.getDuId(), requiredOutletId());
+                } else {
+                    dao.delete(cur.getDuId());
+                }
                 loadTable();
                 Theme.showSuccess(this, "Data Usage berhasil dihapus.");
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
             }
         }
+    }
+
+    private int requiredOutletId() {
+        Integer outletId = SessionManager.get().getOutletId();
+        if (outletId == null || outletId <= 0) {
+            throw new IllegalStateException("Akun Staff Outlet belum memiliki outlet yang valid.");
+        }
+        return outletId;
     }
 }

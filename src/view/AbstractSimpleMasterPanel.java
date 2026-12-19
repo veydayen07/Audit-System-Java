@@ -22,6 +22,7 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
     protected final DefaultTableModel tableModel;
     protected final JTable table;
     protected final PaginationBar paginationBar;
+    private final boolean showCreatedDate;
 
     protected int currentPage = 1;
     protected int perPage = 50;
@@ -41,7 +42,28 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
             String editModalTitle,
             String[][] infoCards,
             boolean showPdfExport) {
+        this(pageTitle, pageSubtitle, regCardTitle, fieldLabel, fieldPlaceholder, addBtnLabel,
+                tableCardTitle, searchPlaceholder, idColHeader, nameColHeader, editModalTitle,
+                infoCards, showPdfExport, true);
+    }
 
+    protected AbstractSimpleMasterPanel(
+            String pageTitle,
+            String pageSubtitle,
+            String regCardTitle,
+            String fieldLabel,
+            String fieldPlaceholder,
+            String addBtnLabel,
+            String tableCardTitle,
+            String searchPlaceholder,
+            String idColHeader,
+            String nameColHeader,
+            String editModalTitle,
+            String[][] infoCards,
+            boolean showPdfExport,
+            boolean showCreatedDate) {
+
+        this.showCreatedDate = showCreatedDate;
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
@@ -154,14 +176,20 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         tblHeader.add(rightFilter, BorderLayout.EAST);
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
-        tableModel = new DefaultTableModel(new Object[]{idColHeader, nameColHeader, "Created Date", "Actions"}, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return c == 3; }
+        tableModel = new DefaultTableModel(showCreatedDate
+                ? new Object[]{idColHeader, nameColHeader, "Created Date", "Actions"}
+                : new Object[]{idColHeader, nameColHeader, "Actions"}, 0) {
+            @Override public boolean isCellEditable(int r, int c) {
+                return c == (showCreatedDate ? 3 : 2);
+            }
         };
         table = new JTable(tableModel);
         JScrollPane sp = Theme.wrapTable(table);
         sp.setPreferredSize(new Dimension(800, 290));
-        Theme.applyColumnWidths(table, new int[]{110, 440, 280, 150});
-        TableActionColumn.attach(table, 3,
+        Theme.applyColumnWidths(table, showCreatedDate
+                ? new int[]{110, 440, 280, 150}
+                : new int[]{110, 590, 150});
+        TableActionColumn.attach(table, showCreatedDate ? 3 : 2,
                 row -> openEditDialog(row, editModalTitle, nameColHeader),
                 row -> handleDelete(row));
 
@@ -228,7 +256,9 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
             List<Object[]> rows = fetchPage(currentSearch, perPage, offset);
             tableModel.setRowCount(0);
             for (Object[] r : rows) {
-                tableModel.addRow(new Object[]{r[0], r[1], r[2], ""});
+                tableModel.addRow(showCreatedDate
+                        ? new Object[]{r[0], r[1], r[2], ""}
+                        : new Object[]{r[0], r[1], ""});
             }
             lblRecordCount.setText(total + " records");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());

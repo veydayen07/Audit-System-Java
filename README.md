@@ -27,11 +27,12 @@ Jika database `audit_db` belum dibuat, impor berkas `db/audit_db.sql`.
 1. **File > Open Project** > pilih folder `Project-Netbeans/stock-audit-system`.
 2. Klik **Clean and Build** (`Shift+F11`).
 3. Klik **Run** (`F6`).
-4. Login menggunakan akun yang terdaftar di tabel `users` pada `audit_db` (misalnya `dayendels`), atau klik **Register** pada form login untuk mendaftarkan akun baru sebagai `Superadmin`.
+4. Login menggunakan akun yang terdaftar di tabel `users` pada `audit_db` (misalnya `dayendels`). Pembuatan akun baru dilakukan oleh **Superadmin** melalui menu **User Management**. Registrasi awal hanya tersedia selama belum ada akun di tabel `users`.
 
 ## Modul & Fitur
 
-- **Autentikasi (`FormLoginFrame`, `RegisterFrame`)**: Login dengan verifikasi BCrypt yang kompatibel dengan PHP (`$2y$` / `$2a$`), cek status `Active`, serta registrasi akun baru.
+- **Autentikasi (`FormLoginFrame`, `RegisterFrame`)**: Login dengan verifikasi BCrypt yang kompatibel dengan PHP (`$2y$` / `$2a$`) dan cek status `Active`. Registrasi awal hanya dapat membuat superadmin pertama.
+- **Manajemen User dan Role**: Superadmin mengelola akun dengan role/outlet/status; Auditor mendapat akses aplikasi selain manajemen user. Staff Outlet hanya dapat mengelola Data Usage dan Stock on Hand pada outlet akunnya.
 - **Dashboard (`DashboardPanel`)**: 4 kartu ringkasan KPI (`Total Sales Amount`, `Total Receiving Value`, `Stock Movements`, `Stock On Hand Qty`), filter modul laporan + rentang tanggal, paginasi, serta **Print / Export Report** ke PDF.
 - **Master Data (Dropdown Sidebar)**:
   - **Master Items (`MasterItemPanel`)**: CRUD lengkap + pencarian + paginasi + **Export PDF**.

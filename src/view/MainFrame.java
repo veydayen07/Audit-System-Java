@@ -43,8 +43,9 @@ public class MainFrame extends JFrame {
         rightArea.add(contentPanel, BorderLayout.CENTER);
         add(rightArea, BorderLayout.CENTER);
 
+        applyAuthorization();
         updateUserBadge();
-        showModule("dashboard");
+        showModule(SessionManager.get().isStaffOutlet() ? "dataUsage" : "dashboard");
     }
 
     private JPanel buildSidebar() {
@@ -98,6 +99,8 @@ public class MainFrame extends JFrame {
         addNavItem(masterSubMenu, "itemClass", "Item Class", true);
         addNavItem(masterSubMenu, "outlets", "Outlets", true);
         addNavItem(masterSubMenu, "uom", "Unit of Measure", true);
+        addNavItem(masterSubMenu, "userManagement", "User Management", true);
+        addNavItem(masterSubMenu, "roleManagement", "Role Management", true);
         menu.add(masterSubMenu);
 
         addNavItem(menu, "receiving", "Receiving", false);
@@ -172,12 +175,24 @@ public class MainFrame extends JFrame {
     }
 
     private void registerModules() {
+        SessionManager session = SessionManager.get();
+        if (session.isStaffOutlet()) {
+            addModule("soh", new StockOnHandPanel());
+            addModule("dataUsage", new DataUsagePanel());
+            return;
+        }
+        if (!session.isSuperadmin() && !session.isAuditor()) return;
+
         addModule("dashboard", new DashboardPanel());
         addModule("masterItem", new MasterItemPanel());
         addModule("itemCategory", new ItemCategoryPanel());
         addModule("itemClass", new ItemClassPanel());
         addModule("outlets", new OutletsPanel());
         addModule("uom", new UomPanel());
+        if (session.isSuperadmin()) {
+            addModule("userManagement", new UserManagementPanel());
+        }
+        addModule("roleManagement", new RoleManagementPanel());
         addModule("receiving", new ReceivingPanel());
         addModule("movement", new MovementPanel());
         addModule("soh", new StockOnHandPanel());
@@ -230,6 +245,7 @@ public class MainFrame extends JFrame {
     }
 
     public void showModule(String key) {
+        if (!isModuleAllowed(key)) return;
         JPanel p = panels.get(key);
         if (p == null) return;
 
@@ -240,7 +256,8 @@ public class MainFrame extends JFrame {
 
         // Auto-expand Master Data dropdown jika salah satu submenu dipilih
         if ("masterItem".equals(key) || "itemCategory".equals(key) || "itemClass".equals(key)
-                || "outlets".equals(key) || "uom".equals(key)) {
+                || "outlets".equals(key) || "uom".equals(key)
+                || "userManagement".equals(key) || "roleManagement".equals(key)) {
             masterExpanded = true;
             masterSubMenu.setVisible(true);
             btnMasterToggle.setText("Master Data   ▾");
@@ -285,5 +302,28 @@ public class MainFrame extends JFrame {
         } else {
             lblUser.setText("Guest");
         }
+    }
+
+    private void applyAuthorization() {
+        SessionManager session = SessionManager.get();
+        for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
+            entry.getValue().setVisible(isModuleAllowed(entry.getKey()));
+        }
+        boolean canManageMasterData = session.isSuperadmin() || session.isAuditor();
+        btnMasterToggle.setVisible(canManageMasterData);
+        masterSubMenu.setVisible(canManageMasterData);
+        hdrDashboard.setVisible(canManageMasterData);
+        hdrAbout.setVisible(canManageMasterData);
+    }
+
+    private boolean isModuleAllowed(String key) {
+        SessionManager session = SessionManager.get();
+        if (!session.isLoggedIn()) return false;
+        if (session.isStaffOutlet()) {
+            return "dataUsage".equals(key) || "soh".equals(key);
+        }
+        if (!session.isSuperadmin() && !session.isAuditor()) return false;
+        if ("userManagement".equals(key)) return session.isSuperadmin();
+        return true;
     }
 }
