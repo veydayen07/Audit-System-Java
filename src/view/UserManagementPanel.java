@@ -26,7 +26,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private final JPasswordField txtPassword = Theme.passwordField("Password");
     private final JComboBox<ComboItem> cbRole = Theme.comboBox();
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
-    private final JComboBox<String> cbStatus = new JComboBox<>(new String[]{"Active", "Inactive"});
+    private final JComboBox<String> cbStatus = Theme.comboBox();
     private final JTextField txtSearch = Theme.textField("Search name, username, role...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
     private final JLabel lblRecordCount = new JLabel("0 records");
@@ -39,6 +39,8 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private String currentSearch = "";
 
     public UserManagementPanel() {
+        cbStatus.addItem("Active");
+        cbStatus.addItem("Inactive");
         setLayout(new BorderLayout());
         setBackground(Theme.BG_SURFACE);
 
@@ -275,7 +277,9 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JPasswordField password = Theme.passwordField("Leave blank to keep current password");
         JComboBox<ComboItem> role = Theme.comboBox();
         JComboBox<ComboItem> outlet = Theme.comboBox();
-        JComboBox<String> status = new JComboBox<>(new String[]{"Active", "Inactive"});
+        JComboBox<String> status = Theme.comboBox();
+        status.addItem("Active");
+        status.addItem("Inactive");
         status.setSelectedItem(current.getStatus());
         try {
             fillRoleDropdown(role, current.getRoleId());
