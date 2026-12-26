@@ -124,7 +124,7 @@ public class ReportDAO {
                 outletVariance.merge(key, auditQty.abs(), BigDecimal::add);
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Audit: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report Audit: " + DBConnection.pesanError(e), e);
         }
 
         outletVariance.forEach((k, v) -> {
@@ -200,7 +200,7 @@ public class ReportDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report Recipe: " + DBConnection.pesanError(e), e);
         }
 
         extByItem.entrySet().stream().limit(10).forEach(e -> {
@@ -279,7 +279,7 @@ public class ReportDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Movement: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report Movement: " + DBConnection.pesanError(e), e);
         }
 
         itemCost.entrySet().stream().limit(10).forEach(e -> {
@@ -361,7 +361,7 @@ public class ReportDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report Receiving: " + DBConnection.pesanError(e), e);
         }
 
         itemQty.entrySet().stream().limit(10).forEach(e -> {
@@ -451,7 +451,7 @@ public class ReportDAO {
                 outletVal.merge(key, val, BigDecimal::add);
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report SOH & Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report SOH & Data Usage: " + DBConnection.pesanError(e), e);
         }
 
         outletVal.forEach((k, v) -> {
@@ -523,7 +523,7 @@ public class ReportDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Sales: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat Report Sales: " + DBConnection.pesanError(e), e);
         }
 
         qtyByItem.entrySet().stream()

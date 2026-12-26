@@ -51,7 +51,7 @@ public class DashboardDAO {
             }
             return s;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat summary dashboard: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memuat summary dashboard: " + DBConnection.pesanError(e), e);
         }
     }
 

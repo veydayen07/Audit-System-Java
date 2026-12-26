@@ -75,7 +75,7 @@ public class ItemCategoryDAO {
             ps.setString(1, name.trim());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Item Category: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Item Category: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -86,7 +86,7 @@ public class ItemCategoryDAO {
             ps.setInt(2, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Item Category: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Item Category: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -96,7 +96,7 @@ public class ItemCategoryDAO {
             ps.setInt(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Item Category: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Item Category: " + DBConnection.pesanError(e), e);
         }
     }
 

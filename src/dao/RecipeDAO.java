@@ -78,7 +78,7 @@ public class RecipeDAO {
             ps.setInt(7, r.getUomId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -97,7 +97,7 @@ public class RecipeDAO {
             ps.setInt(8, r.getResepId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -107,7 +107,7 @@ public class RecipeDAO {
             ps.setInt(1, resepId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -116,7 +116,7 @@ public class RecipeDAO {
              Statement st = c.createStatement()) {
             return st.executeUpdate("DELETE FROM resep");
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus semua data Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus semua data Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 

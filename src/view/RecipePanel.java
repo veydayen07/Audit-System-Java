@@ -34,7 +34,7 @@ public class RecipePanel extends JPanel implements Refreshable {
     private final JTextField txtMasterItemDesc = Theme.readOnlyField("Item Description");
     private final JTextField txtInitialWeight = Theme.textField("0.00");
     private final JTextField txtFinalWeight = Theme.textField("0.00");
-    private final JTextField txtWaste = Theme.readOnlyField("Auto-fill: (Initial - Final) / 100");
+    private final JTextField txtWaste = Theme.readOnlyField("Auto-fill: (Initial - Final) / Initial x 100");
     private final JComboBox<ComboItem> cbUom = Theme.comboBox();
 
     private final JTextField txtSearch = Theme.textField("Search resep, item...");
@@ -90,7 +90,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         itemPair.add(txtMasterItemDesc);
 
         addTriple(grid, 0, "Item Resep Code (Sales)", cbResepCode, "Item Description", txtResepDesc, "Item (Master Item)", itemPair);
-        addTriple(grid, 1, "Initial Weight", txtInitialWeight, "Final Weight", txtFinalWeight, "Waste (%) = (Initial-Final)/100", txtWaste);
+        addTriple(grid, 1, "Initial Weight", txtInitialWeight, "Final Weight", txtFinalWeight, "Waste (%)", txtWaste);
 
         GridBagConstraints gUom = new GridBagConstraints();
         gUom.fill = GridBagConstraints.HORIZONTAL;
@@ -229,7 +229,7 @@ public class RecipePanel extends JPanel implements Refreshable {
                 try {
                     double i = Double.parseDouble(initF.getText().trim());
                     double f = Double.parseDouble(finalF.getText().trim());
-                    BigDecimal w = BigDecimal.valueOf((i - f) / 100.0).setScale(2, RoundingMode.HALF_UP);
+                    BigDecimal w = BigDecimal.valueOf((i - f) / i * 100).setScale(2, RoundingMode.HALF_UP);
                     wasteF.setText(w.toPlainString());
                 } catch (NumberFormatException ex) {
                     wasteF.setText("");

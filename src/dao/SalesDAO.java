@@ -85,7 +85,7 @@ public class SalesDAO {
             ps.setObject(8, s.getOutletId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Sales: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Sales: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -95,7 +95,7 @@ public class SalesDAO {
             ps.setInt(1, salesId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Sales: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Sales: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -104,7 +104,7 @@ public class SalesDAO {
              Statement st = c.createStatement()) {
             return st.executeUpdate("DELETE FROM sales");
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus semua data Sales: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus semua data Sales: " + DBConnection.pesanError(e), e);
         }
     }
 

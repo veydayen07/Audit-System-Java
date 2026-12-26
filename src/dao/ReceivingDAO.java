@@ -65,7 +65,7 @@ public class ReceivingDAO {
             bindInsert(ps, r);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Receiving: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -75,7 +75,7 @@ public class ReceivingDAO {
             ps.setInt(1, receivingId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Receiving: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -84,7 +84,7 @@ public class ReceivingDAO {
              Statement st = c.createStatement()) {
             return st.executeUpdate("DELETE FROM receiving");
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus semua data Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus semua data Receiving: " + DBConnection.pesanError(e), e);
         }
     }
 

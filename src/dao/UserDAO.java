@@ -62,7 +62,7 @@ public class UserDAO {
             }
             return new LoginResult(null, "Username atau password salah.");
         } catch (SQLException e) {
-            throw new RuntimeException("Login gagal: " + e.getMessage(), e);
+            throw new RuntimeException("Login gagal: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -75,7 +75,7 @@ public class UserDAO {
                 return rs.next();
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memeriksa username: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memeriksa username: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -85,7 +85,7 @@ public class UserDAO {
              ResultSet rs = ps.executeQuery()) {
             return rs.next();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memeriksa akun awal: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal memeriksa akun awal: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -105,7 +105,7 @@ public class UserDAO {
                 return rs.next() ? rs.getInt("total") : 0;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung user: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung user: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -131,7 +131,7 @@ public class UserDAO {
             }
             return users;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil daftar user: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil daftar user: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -150,7 +150,7 @@ public class UserDAO {
             ps.setString(6, status);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah user: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah user: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -173,7 +173,7 @@ public class UserDAO {
             ps.setInt(idx, userId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah user: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah user: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -183,7 +183,7 @@ public class UserDAO {
             ps.setInt(1, userId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus user: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus user: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -206,7 +206,7 @@ public class UserDAO {
                         "A superadmin account already exists. Ask a superadmin to create your account.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Terjadi kesalahan saat menyimpan data: " + e.getMessage(), e);
+            throw new RuntimeException("Terjadi kesalahan saat menyimpan data: " + DBConnection.pesanError(e), e);
         }
     }
 

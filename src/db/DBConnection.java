@@ -25,6 +25,15 @@ public class DBConnection {
         }
     }
 
+    public static String pesanError(SQLException e) {
+        switch (e.getErrorCode()) {
+            case 1062: return "data ini sudah ada.";
+            case 1451: return "data ini masih dipakai di menu lain.";
+            case 1406: return "isian terlalu panjang.";
+            default: return e.getMessage();
+        }
+    }
+
     public static void main(String[] args) {
         try (Connection c = connect()) {
             System.out.println("DB connected: audit_db (" + c.getCatalog() + ")");

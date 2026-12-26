@@ -78,7 +78,7 @@ public class MovementDAO {
             ps.setString(7, remark);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Movement: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Movement: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -88,7 +88,7 @@ public class MovementDAO {
             ps.setInt(1, movementId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Movement: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Movement: " + DBConnection.pesanError(e), e);
         }
     }
 

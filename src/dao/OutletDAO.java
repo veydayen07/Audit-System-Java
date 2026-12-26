@@ -109,7 +109,7 @@ public class OutletDAO {
             ps.setString(1, name.trim());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Outlet: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Outlet: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -120,7 +120,7 @@ public class OutletDAO {
             ps.setInt(2, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Outlet: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Outlet: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -130,7 +130,7 @@ public class OutletDAO {
             ps.setInt(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Outlet: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Outlet: " + DBConnection.pesanError(e), e);
         }
     }
 

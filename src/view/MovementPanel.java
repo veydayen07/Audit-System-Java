@@ -177,6 +177,13 @@ public class MovementPanel extends JPanel implements Refreshable {
             fetchQtyFromDataUsage();
         });
         cbOutlet.addActionListener(e -> fetchQtyFromDataUsage());
+        cbRemark.addActionListener(e -> {
+            boolean waste = "Waste".equals(cbRemark.getSelectedItem());
+            txtQty.setEditable(waste);
+            txtQty.setBackground(waste ? Color.WHITE : Theme.BG_READONLY);
+            txtQty.setText("");
+            fetchQtyFromDataUsage();
+        });
         btnFetchQty.addActionListener(e -> fetchQtyFromDataUsage());
         dpStartDate.addDateChangeListener(this::fetchQtyFromDataUsage);
         dpEndDate.addDateChangeListener(this::fetchQtyFromDataUsage);
@@ -244,6 +251,7 @@ public class MovementPanel extends JPanel implements Refreshable {
     }
 
     private void fetchQtyFromDataUsage() {
+        if ("Waste".equals(cbRemark.getSelectedItem())) return;
         ComboItem it = (ComboItem) cbItem.getSelectedItem();
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
         String start = dpStartDate.getDateString();

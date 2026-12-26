@@ -75,7 +75,7 @@ public class UomDAO {
             ps.setString(1, name.trim());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah UOM: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah UOM: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -86,7 +86,7 @@ public class UomDAO {
             ps.setInt(2, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah UOM: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah UOM: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -96,7 +96,7 @@ public class UomDAO {
             ps.setInt(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus UOM (kemungkinan masih dipakai di Master Item / Resep): " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus UOM (kemungkinan masih dipakai di Master Item / Resep): " + DBConnection.pesanError(e), e);
         }
     }
 

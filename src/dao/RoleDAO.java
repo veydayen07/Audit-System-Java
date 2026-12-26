@@ -23,7 +23,7 @@ public class RoleDAO {
                 return rs.next() ? rs.getInt("total") : 0;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung role: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -50,7 +50,7 @@ public class RoleDAO {
             }
             return roles;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil daftar role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil daftar role: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -65,7 +65,7 @@ public class RoleDAO {
             }
             return roles;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil role: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -76,7 +76,7 @@ public class RoleDAO {
             ps.setString(1, roleName.trim());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah role: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -88,7 +88,7 @@ public class RoleDAO {
             ps.setInt(2, roleId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah role: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -98,7 +98,7 @@ public class RoleDAO {
             ps.setInt(1, roleId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus role: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus role: " + DBConnection.pesanError(e), e);
         }
     }
 

@@ -118,7 +118,7 @@ public class StockOnHandDAO {
             ps.setBigDecimal(3, qty);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Stock on Hand: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Stock on Hand: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -137,7 +137,7 @@ public class StockOnHandDAO {
             ps.setInt(4, sohId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Stock on Hand: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Stock on Hand: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -152,7 +152,7 @@ public class StockOnHandDAO {
             ps.setInt(4, outletId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Stock on Hand: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Stock on Hand: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -162,7 +162,7 @@ public class StockOnHandDAO {
             ps.setInt(1, sohId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Stock on Hand: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Stock on Hand: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -174,7 +174,7 @@ public class StockOnHandDAO {
             ps.setInt(2, outletId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Stock on Hand: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Stock on Hand: " + DBConnection.pesanError(e), e);
         }
     }
 

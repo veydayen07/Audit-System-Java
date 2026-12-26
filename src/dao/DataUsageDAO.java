@@ -120,7 +120,7 @@ public class DataUsageDAO {
             ps.setDate(4, usageDate);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Data Usage: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -140,7 +140,7 @@ public class DataUsageDAO {
             ps.setInt(5, duId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Data Usage: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -156,7 +156,7 @@ public class DataUsageDAO {
             ps.setInt(5, outletId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Data Usage: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -166,7 +166,7 @@ public class DataUsageDAO {
             ps.setInt(1, duId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Data Usage: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -179,7 +179,7 @@ public class DataUsageDAO {
             ps.setInt(2, outletId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Data Usage: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Data Usage: " + DBConnection.pesanError(e), e);
         }
     }
 

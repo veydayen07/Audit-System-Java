@@ -88,7 +88,7 @@ public class AuditDAO {
             }
             return null;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil End Balance sebelumnya: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil End Balance sebelumnya: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -105,7 +105,7 @@ public class AuditDAO {
                 return rs.next() ? nonNull(rs.getBigDecimal("total")) : BigDecimal.ZERO;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung Receiving: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -127,7 +127,7 @@ public class AuditDAO {
                 return rs.next() ? nonNull(rs.getBigDecimal("total_ext_qty")) : BigDecimal.ZERO;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Sales dari Recipe: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung Sales dari Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -147,7 +147,7 @@ public class AuditDAO {
                 return rs.next() ? nonNull(rs.getBigDecimal("total")) : BigDecimal.ZERO;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Movement (" + remark + "): " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung Movement (" + remark + "): " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -173,7 +173,7 @@ public class AuditDAO {
             }
             return null;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil qty SOH: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil qty SOH: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -198,7 +198,7 @@ public class AuditDAO {
             ps.setBigDecimal(12, a.getAuditQty());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menyimpan Audit: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menyimpan Audit: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -208,7 +208,7 @@ public class AuditDAO {
             ps.setInt(1, auditId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Audit: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Audit: " + DBConnection.pesanError(e), e);
         }
     }
 

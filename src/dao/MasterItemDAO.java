@@ -125,7 +125,7 @@ public class MasterItemDAO {
             ps.setInt(11, m.getOutletId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Master Item: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -158,7 +158,7 @@ public class MasterItemDAO {
             ps.setInt(12, m.getItemId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Master Item: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -168,7 +168,7 @@ public class MasterItemDAO {
             ps.setInt(1, itemId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Master Item: " + DBConnection.pesanError(e), e);
         }
     }
 
