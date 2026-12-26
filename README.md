@@ -22,6 +22,8 @@ Konfigurasi koneksi berada di `src/db/DBConnection.java` dan terhubung ke databa
 
 Jika database `audit_db` belum dibuat, impor berkas `db/audit_db.sql`.
 
+Jika database `audit_db` sudah ada dari versi sebelumnya, backup dulu, lalu jalankan `db/perbaikan.sql` satu kali. Data Receiving dan Sales yang lama perlu diisi `outlet_id`, supaya ikut terhitung di audit. Contohnya ada di bagian akhir berkas itu.
+
 ## Menjalankan di Apache NetBeans
 
 1. **File > Open Project** > pilih folder `Project-Netbeans/stock-audit-system`.
@@ -32,7 +34,7 @@ Jika database `audit_db` belum dibuat, impor berkas `db/audit_db.sql`.
 ## Modul & Fitur
 
 - **Autentikasi (`FormLoginFrame`, `RegisterFrame`)**: Login dengan verifikasi BCrypt yang kompatibel dengan PHP (`$2y$` / `$2a$`) dan cek status `Active`. Registrasi awal hanya dapat membuat superadmin pertama.
-- **Manajemen User dan Role**: Superadmin mengelola akun dengan role/outlet/status; Auditor mendapat akses aplikasi selain manajemen user. Staff Outlet hanya dapat mengelola Data Usage dan Stock on Hand pada outlet akunnya.
+- **Manajemen User dan Role**: Superadmin mengelola akun dengan role/outlet/status; Auditor mendapat akses aplikasi selain manajemen user dan role. Staff Outlet hanya dapat mengelola Data Usage dan Stock on Hand pada outlet akunnya.
 - **Dashboard (`DashboardPanel`)**: 4 kartu ringkasan KPI (`Total Sales Amount`, `Total Receiving Value`, `Stock Movements`, `Stock On Hand Qty`), filter modul laporan + rentang tanggal, paginasi, serta **Print / Export Report** ke PDF.
 - **Master Data (Dropdown Sidebar)**:
   - **Master Items (`MasterItemPanel`)**: CRUD lengkap + pencarian + paginasi + **Export PDF**.
@@ -40,10 +42,10 @@ Jika database `audit_db` belum dibuat, impor berkas `db/audit_db.sql`.
   - **Item Class (`ItemClassPanel`)**: CRUD + pencarian + paginasi.
   - **Outlets (`OutletsPanel`)**: CRUD + pencarian + paginasi + **Export PDF**.
   - **Unit of Measure (`UomPanel`)**: CRUD + pencarian + paginasi.
-- **Receiving (`ReceivingPanel`)**: Pencatatan penerimaan PO (21 atribut), kalkulasi otomatis *Extended Cost*, pencarian, paginasi, dan **Import Excel/CSV** transaksional.
-- **Movement (`MovementPanel`)**: Pencatatan pergerakan barang (`Waste` / `Pemakaian`), auto-fill deskripsi & UOM, serta penarikan total `qty` otomatis dari tabel `data_usage` sesuai item, outlet, dan rentang tanggal.
+- **Receiving (`ReceivingPanel`)**: Pencatatan penerimaan PO (21 atribut), kalkulasi otomatis *Extended Cost*, pencarian, paginasi, dan **Import Excel/CSV** transaksional. Item dan outlet dipilih dari data master. Isi kolom Outlet di berkas impor harus sama dengan nama di menu Outlets.
+- **Movement (`MovementPanel`)**: Pencatatan pergerakan barang (`Waste` / `Pemakaian`), auto-fill deskripsi & UOM, serta penarikan total `qty` otomatis dari tabel `data_usage` sesuai item, outlet, dan rentang tanggal. Qty untuk `Waste` diisi manual.
 - **Stock on Hand (`StockOnHandPanel`)**: Pencatatan stok per kombinasi unik `(item_id, outlet_id)` dengan validasi anti-duplikasi dan modal Edit.
-- **Recipe (`RecipePanel`)**: Menghubungkan kode menu pada `sales` dengan bahan baku di `master_item`, menghitung otomatis `Waste (%) = (Initial - Final) / 100`, `Qty Sold`, dan `Ext Qty`.
-- **Sales (`SalesPanel`)**: Pencatatan penjualan per faktur, kalkulasi otomatis `Extended Price`, pencarian, paginasi, dan **Import Excel/CSV** transaksional.
+- **Recipe (`RecipePanel`)**: Menghubungkan kode menu pada `sales` dengan bahan baku di `master_item`, menghitung otomatis `Waste (%) = (Initial - Final) / Initial x 100`, `Qty Sold`, dan `Ext Qty`.
+- **Sales (`SalesPanel`)**: Pencatatan penjualan per faktur, tanggal dan outlet, kalkulasi otomatis `Extended Price`, pencarian, paginasi, dan **Import Excel/CSV** transaksional. Berkas impor membutuhkan kolom Outlet (kolom H).
 - **Data Usage (`DataUsagePanel`)**: Pencatatan pemakaian harian per item, outlet, dan tanggal.
 - **About Us (`AboutUsPanel`)**: Informasi profil tim pengembang.
