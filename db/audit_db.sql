@@ -792,6 +792,35 @@ ALTER TABLE `soh`
 ALTER TABLE `users`
   ADD CONSTRAINT `fk_users_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON UPDATE CASCADE;
+
+--
+-- Perbaikan struktur, 26 Desember 2026 (sama dengan perbaikan.sql)
+--
+
+-- Kolom outlet untuk audit per outlet
+ALTER TABLE receiving ADD outlet_id INT(11) NULL,
+  ADD CONSTRAINT fk_receiving_outlet FOREIGN KEY (outlet_id) REFERENCES outlet (outlet_id) ON UPDATE CASCADE;
+ALTER TABLE sales ADD outlet_id INT(11) NULL,
+  ADD CONSTRAINT fk_sales_outlet FOREIGN KEY (outlet_id) REFERENCES outlet (outlet_id) ON UPDATE CASCADE;
+
+-- Nama role tidak boleh sama
+ALTER TABLE roles ADD UNIQUE KEY uq_role_name (role_name);
+
+-- Hitung ulang waste resep
+UPDATE resep SET waste = (initial_weight - final_weight) / initial_weight * 100
+WHERE initial_weight > 0;
+
+-- Perbaiki Extended Cost lama yang tersimpan 0
+UPDATE receiving SET extended_cost = qty_shipped * unit_cost
+WHERE extended_cost = 0 AND qty_invoiced = 0;
+
+-- Tolak data ganda
+ALTER TABLE audit_visit ADD UNIQUE KEY uq_audit (outlet_id, item_number, periode_bulan);
+ALTER TABLE movement ADD UNIQUE KEY uq_movement (item_id, outlet_id, start_date, end_date, remark);
+ALTER TABLE resep ADD UNIQUE KEY uq_resep (item_resep_code, item_id);
+
+-- Nama outlet boleh lebih dari 20 huruf
+ALTER TABLE receiving MODIFY outlet VARCHAR(100) NOT NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
