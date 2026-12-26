@@ -130,11 +130,16 @@ public class RegisterFrame extends JFrame {
     private void doRegister() {
         String fullName = txtFullName.getText().trim();
         String username = txtUsername.getText().trim();
-        String password = new String(txtPassword.getPassword()).trim();
+        String password = new String(txtPassword.getPassword());
 
         if (fullName.isEmpty() || username.isEmpty() || password.isEmpty()) {
             lblStatus.setForeground(Theme.DANGER);
             lblStatus.setText("Semua field harus diisi.");
+            return;
+        }
+        if (password.length() < 8) {
+            lblStatus.setForeground(Theme.DANGER);
+            lblStatus.setText("Password minimal 8 karakter.");
             return;
         }
         try {

@@ -191,8 +191,8 @@ public class MainFrame extends JFrame {
         addModule("uom", new UomPanel());
         if (session.isSuperadmin()) {
             addModule("userManagement", new UserManagementPanel());
+            addModule("roleManagement", new RoleManagementPanel());
         }
-        addModule("roleManagement", new RoleManagementPanel());
         addModule("receiving", new ReceivingPanel());
         addModule("movement", new MovementPanel());
         addModule("soh", new StockOnHandPanel());
@@ -323,7 +323,7 @@ public class MainFrame extends JFrame {
             return "dataUsage".equals(key) || "soh".equals(key);
         }
         if (!session.isSuperadmin() && !session.isAuditor()) return false;
-        if ("userManagement".equals(key)) return session.isSuperadmin();
+        if ("userManagement".equals(key) || "roleManagement".equals(key)) return session.isSuperadmin();
         return true;
     }
 }

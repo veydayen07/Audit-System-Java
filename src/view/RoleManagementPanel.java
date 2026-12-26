@@ -45,10 +45,12 @@ public class RoleManagementPanel extends AbstractSimpleMasterPanel {
     }
 
     @Override protected void updateRow(int id, String name) {
+        if (id <= 3) throw new IllegalArgumentException("Role bawaan tidak bisa diubah.");
         dao.update(id, name);
     }
 
     @Override protected void deleteRow(int id) {
+        if (id <= 3) throw new IllegalArgumentException("Role bawaan tidak bisa dihapus.");
         dao.delete(id);
     }
 }

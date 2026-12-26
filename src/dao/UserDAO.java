@@ -40,6 +40,10 @@ public class UserDAO {
                     String roleName = rs.getString("role_name");
                     String hash = rs.getString("password");
                     if (verifyPhpCompatibleBcrypt(password, hash)) {
+                        int roleId = rs.getInt("role_id");
+                        if (roleId < 1 || roleId > 3) {
+                            return new LoginResult(null, "Role ini belum punya akses menu. Hubungi administrator.");
+                        }
                         if ("Staff Outlet".equalsIgnoreCase(roleName) && !hasOutlet) {
                             return new LoginResult(null, "Akun Staff Outlet belum memiliki outlet.");
                         }

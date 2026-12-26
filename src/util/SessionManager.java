@@ -22,15 +22,15 @@ public final class SessionManager {
     }
 
     public boolean isSuperadmin() {
-        return "Superadmin".equalsIgnoreCase(getRoleName());
+        return currentUser != null && currentUser.getRoleId() == 1;
     }
 
     public boolean isAuditor() {
-        return "Auditor".equalsIgnoreCase(getRoleName());
+        return currentUser != null && currentUser.getRoleId() == 2;
     }
 
     public boolean isStaffOutlet() {
-        return "Staff Outlet".equalsIgnoreCase(getRoleName());
+        return currentUser != null && currentUser.getRoleId() == 3;
     }
 
     public Integer getOutletId() {

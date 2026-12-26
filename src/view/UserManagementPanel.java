@@ -13,6 +13,7 @@ import model.User;
 import util.ComboItem;
 import util.PaginationBar;
 import util.Refreshable;
+import util.SessionManager;
 import util.TableActionColumn;
 import util.Theme;
 
@@ -301,6 +302,12 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         ComboItem selectedRole = (ComboItem) role.getSelectedItem();
         ComboItem selectedOutlet = (ComboItem) outlet.getSelectedItem();
         String newPassword = new String(password.getPassword());
+        boolean akunSendiri = current.getUserId() == SessionManager.get().getCurrentUser().getUserId();
+        if (akunSendiri && (selectedRole.getValue() != current.getRoleId()
+                || !"Active".equals(status.getSelectedItem()))) {
+            Theme.showError(this, "Role dan status akun sendiri tidak bisa diubah.");
+            return;
+        }
         if (!validateUser(fullName.getText(), username.getText(), newPassword, false,
                 selectedRole, selectedOutlet, status.getSelectedItem())) {
             return;
@@ -331,6 +338,10 @@ public class UserManagementPanel extends JPanel implements Refreshable {
             Theme.showError(this, "Password wajib diisi.");
             return false;
         }
+        if (!password.isEmpty() && password.length() < 8) {
+            Theme.showError(this, "Password minimal 8 karakter.");
+            return false;
+        }
         if ("Superadmin".equalsIgnoreCase(role.getLabel())
                 || "Auditor".equalsIgnoreCase(role.getLabel())) {
             return true;
@@ -345,6 +356,10 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private void handleDelete(int row) {
         if (row < 0 || row >= currentRows.size()) return;
         User user = currentRows.get(row);
+        if (user.getUserId() == SessionManager.get().getCurrentUser().getUserId()) {
+            Theme.showError(this, "Akun yang sedang dipakai tidak bisa dihapus.");
+            return;
+        }
         if (!Theme.confirmDelete(this, user.getFullName() + " (" + user.getUsername() + ")")) return;
         try {
             userDAO.delete(user.getUserId());
