@@ -321,12 +321,12 @@ public class AuditPanel extends JPanel implements Refreshable {
             Date prevMonth = Date.valueOf(ym.minusMonths(1).atDay(1));
             BigDecimal prevAuditQty = dao.findPreviousMonthAuditQty(outletId, itemNumber, prevMonth);
 
-            curReceiving = dao.sumReceivingByItemNumber(itemNumber);
-            curSales = dao.sumRecipeExtQtyByItemNumber(itemNumber);
-            curPemakaian = dao.sumMovementByItemAndPeriod(
-                    itemNumber, "Pemakaian", mpPeriode.getPeriodeStartSqlDate(), mpPeriode.getPeriodeEndSqlDate());
-            curWaste = dao.sumMovementByItemAndPeriod(
-                    itemNumber, "Waste", mpPeriode.getPeriodeStartSqlDate(), mpPeriode.getPeriodeEndSqlDate());
+            Date mulai = mpPeriode.getPeriodeStartSqlDate();
+            Date akhir = mpPeriode.getPeriodeEndSqlDate();
+            curReceiving = dao.sumReceivingByItemNumber(itemNumber, outletId, mulai, akhir);
+            curSales = dao.sumRecipeExtQtyByItemNumber(itemNumber, outletId, mulai, akhir);
+            curPemakaian = dao.sumMovementByItemAndPeriod(itemNumber, outletId, "Pemakaian", mulai, akhir);
+            curWaste = dao.sumMovementByItemAndPeriod(itemNumber, outletId, "Waste", mulai, akhir);
 
             updatingFields = true;
             try {
@@ -427,6 +427,10 @@ public class AuditPanel extends JPanel implements Refreshable {
             recalcSoh();
             String itemNumber = itemChoice.item.getItemNumber();
             BigDecimal sohTableQty = dao.lookupSohQty(out.getValue(), itemNumber);
+            if (sohTableQty == null) {
+                Theme.showError(this, "Stock on Hand untuk item dan outlet ini belum diisi.");
+                return;
+            }
             BigDecimal auditQty = sohTableQty.subtract(curSoh);
 
             AuditVisit a = new AuditVisit();

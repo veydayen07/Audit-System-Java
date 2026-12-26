@@ -1,5 +1,7 @@
 package view;
 
+import dao.MasterItemDAO;
+import dao.OutletDAO;
 import dao.ReceivingDAO;
 import java.awt.*;
 import java.io.File;
@@ -13,6 +15,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import model.MasterItem;
+import model.Outlet;
 import model.Receiving;
 import util.*;
 
@@ -27,7 +31,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
     private final JTextField txtPopType = Theme.textField("Enter POP type");
     private final DatePickerField dpReceiptDate = new DatePickerField(LocalDate.now(), false);
     private final JTextField txtPoNumber = Theme.textField("Enter PO number");
-    private final JTextField txtItemNumber = Theme.textField("Enter item number");
+    private final JComboBox<ComboItem> cbItem = Theme.comboBox();
     private final JTextField txtItemDesc = Theme.textField("Enter item description");
     private final JTextField txtQtyShipped = Theme.textField("0");
     private final JTextField txtQtyInvoiced = Theme.textField("0");
@@ -42,7 +46,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
     private final JTextField txtClassFlag = Theme.textField("Enter class flag");
     private final JTextField txtItemCategory = Theme.textField("Enter item category");
     private final JTextField txtQtyUom = Theme.textField("1.0000");
-    private final JTextField txtOutlet = Theme.textField("Enter outlet");
+    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JTextField txtQtyReturn = Theme.textField("0");
 
     private final JTextField txtSearch = Theme.textField("Search receipt / PO / item...");
@@ -86,12 +90,12 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
         addTriple(grid, 0, "POP Receipt Number", txtPopReceipt, "POP Type", txtPopType, "Receipt Date", dpReceiptDate);
-        addTriple(grid, 1, "PO Number", txtPoNumber, "Item Number", txtItemNumber, "Item Description", txtItemDesc);
+        addTriple(grid, 1, "PO Number", txtPoNumber, "Item Number", cbItem, "Item Description", txtItemDesc);
         addTriple(grid, 2, "Qty Shipped", txtQtyShipped, "Qty Invoiced", txtQtyInvoiced, "U of M", txtUom);
         addTriple(grid, 3, "Unit Cost", txtUnitCost, "Extended Cost", txtExtendedCost, "Vendor ID", txtVendorId);
         addTriple(grid, 4, "Vendor Name", txtVendorName, "Posting Status", txtPostingStatus, "Posted User ID", txtPostedUser);
         addTriple(grid, 5, "Item Class Code", txtItemClassCode, "Class Flag", txtClassFlag, "Item Category", txtItemCategory);
-        addTriple(grid, 6, "Qty UOM", txtQtyUom, "Outlet", txtOutlet, "Qty Return", txtQtyReturn);
+        addTriple(grid, 6, "Qty UOM", txtQtyUom, "Outlet", cbOutlet, "Qty Return", txtQtyReturn);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
@@ -192,6 +196,12 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         txtQtyShipped.getDocument().addDocumentListener(calcListener);
         txtQtyInvoiced.getDocument().addDocumentListener(calcListener);
         txtUnitCost.getDocument().addDocumentListener(calcListener);
+        cbItem.addActionListener(e -> {
+            ComboItem item = (ComboItem) cbItem.getSelectedItem();
+            boolean dipilih = item != null && item.getValue() > 0;
+            txtItemDesc.setText(dipilih ? item.getExtra1() : "");
+            txtUom.setText(dipilih ? item.getExtra2() : "");
+        });
 
         btnAdd.addActionListener(e -> handleAdd());
         btnImport.addActionListener(e -> openImportDialog());
@@ -233,7 +243,25 @@ public class ReceivingPanel extends JPanel implements Refreshable {
 
     @Override
     public void refreshData() {
+        loadDropdowns();
         loadTable();
+    }
+
+    private void loadDropdowns() {
+        try {
+            cbItem.removeAllItems();
+            cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            for (MasterItem m : new MasterItemDAO().findAllOrderByNumber()) {
+                cbItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc(), m.getBaseUomName()));
+            }
+            cbOutlet.removeAllItems();
+            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            for (Outlet o : new OutletDAO().findAllOrderByName()) {
+                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            }
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
     }
 
     private void loadTable() {
@@ -265,11 +293,11 @@ public class ReceivingPanel extends JPanel implements Refreshable {
 
     private void handleAdd() {
         if (txtPopReceipt.getText().trim().isEmpty() || txtPopType.getText().trim().isEmpty()
-                || txtPoNumber.getText().trim().isEmpty() || txtItemNumber.getText().trim().isEmpty()
+                || txtPoNumber.getText().trim().isEmpty() || cbItem.getSelectedIndex() <= 0
                 || txtItemDesc.getText().trim().isEmpty() || txtUom.getText().trim().isEmpty()
                 || txtVendorId.getText().trim().isEmpty() || txtVendorName.getText().trim().isEmpty()
                 || txtPostingStatus.getText().trim().isEmpty() || txtPostedUser.getText().trim().isEmpty()
-                || txtOutlet.getText().trim().isEmpty()) {
+                || cbOutlet.getSelectedIndex() <= 0) {
             Theme.showError(this, "Lengkapi semua field wajib Receiving.");
             return;
         }
@@ -284,7 +312,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setPopType(txtPopType.getText().trim());
             r.setReceiptDate(receiptDate);
             r.setPoNumber(txtPoNumber.getText().trim());
-            r.setItemNumber(txtItemNumber.getText().trim());
+            r.setItemNumber(((ComboItem) cbItem.getSelectedItem()).getLabel());
             r.setItemDescription(txtItemDesc.getText().trim());
             r.setQtyShipped(Fmt.wajibAngka(txtQtyShipped.getText(), "Qty Shipped"));
             BigDecimal qtyInvoiced = Fmt.wajibAngka(txtQtyInvoiced.getText(), "Qty Invoiced");
@@ -302,7 +330,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setClasFlag(txtClassFlag.getText().trim());
             r.setItemCategory(txtItemCategory.getText().trim());
             r.setQtyUom(Fmt.wajibAngka(txtQtyUom.getText(), "Qty UOM"));
-            r.setOutlet(txtOutlet.getText().trim());
+            ComboItem outlet = (ComboItem) cbOutlet.getSelectedItem();
+            r.setOutlet(outlet.getLabel());
+            r.setOutletId(outlet.getValue());
             r.setQtyReturn(Fmt.wajibAngka(txtQtyReturn.getText(), "Qty Return"));
 
             dao.insert(r);
@@ -317,12 +347,12 @@ public class ReceivingPanel extends JPanel implements Refreshable {
 
     private void clearForm() {
         txtPopReceipt.setText(""); txtPopType.setText(""); dpReceiptDate.setLocalDate(LocalDate.now()); txtPoNumber.setText("");
-        txtItemNumber.setText(""); txtItemDesc.setText(""); txtQtyShipped.setText("");
+        cbItem.setSelectedIndex(0); txtItemDesc.setText(""); txtQtyShipped.setText("");
         txtQtyInvoiced.setText(""); txtUom.setText(""); txtUnitCost.setText("");
         txtExtendedCost.setText(""); txtVendorId.setText(""); txtVendorName.setText("");
         txtPostingStatus.setText(""); txtPostedUser.setText(""); txtItemClassCode.setText("");
         txtClassFlag.setText(""); txtItemCategory.setText(""); txtQtyUom.setText("1");
-        txtOutlet.setText(""); txtQtyReturn.setText("0");
+        cbOutlet.setSelectedIndex(0); txtQtyReturn.setText("0");
     }
 
     private void handleDelete(int row) {
@@ -445,6 +475,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "pop_receipt_number", "item_number");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Receiving> parsed = new ArrayList<>();
+            Map<String, Integer> outletIds = new OutletDAO().findIdByName();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
                 if (entry.getKey() == 1) continue;
                 Map<String, Object> row = entry.getValue();
@@ -480,6 +511,10 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 r.setItemCategory(ExcelImportUtil.getStr(row, colMap.get("item_category")));
                 r.setQtyUom(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_uom")), BigDecimal.ONE));
                 r.setOutlet(ExcelImportUtil.getStr(row, colMap.get("outlet")));
+                r.setOutletId(outletIds.get(r.getOutlet().toLowerCase()));
+                if (r.getOutletId() == null) {
+                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": outlet '" + r.getOutlet() + "' tidak ada di menu Outlets.");
+                }
                 r.setQtyReturn(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_return")), BigDecimal.ZERO));
                 parsed.add(r);
             }

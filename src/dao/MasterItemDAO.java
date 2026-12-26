@@ -136,6 +136,14 @@ public class MasterItemDAO {
                 + "item_category_id=?, outlet_id=? WHERE item_id=?";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
+            // Kode item di receiving ikut diganti
+            try (PreparedStatement recv = c.prepareStatement("UPDATE receiving r "
+                    + "JOIN master_item mi ON r.item_number = mi.item_number COLLATE utf8mb4_unicode_ci "
+                    + "SET r.item_number = ? WHERE mi.item_id = ?")) {
+                recv.setString(1, m.getItemNumber());
+                recv.setInt(2, m.getItemId());
+                recv.executeUpdate();
+            }
             ps.setString(1, m.getItemNumber());
             ps.setString(2, m.getItemDesc());
             ps.setInt(3, m.getItemClassId());

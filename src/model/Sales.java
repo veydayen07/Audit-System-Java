@@ -36,4 +36,8 @@ public class Sales {
 
     public Date getTanggal() { return tanggal; }
     public void setTanggal(Date tanggal) { this.tanggal = tanggal; }
+
+    private Integer outletId;
+    public Integer getOutletId() { return outletId; }
+    public void setOutletId(Integer outletId) { this.outletId = outletId; }
 }

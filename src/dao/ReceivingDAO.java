@@ -58,8 +58,8 @@ public class ReceivingDAO {
                 + "pop_receipt_number, pop_type, receipt_date, po_number, item_number, "
                 + "item_description, qty_shipped, qty_invoiced, u_of_m, unit_cost, "
                 + "extended_cost, vendor_id, vendor_name, posting_status, posted_user_id, "
-                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return"
-                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return, outlet_id"
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             bindInsert(ps, r);
@@ -96,8 +96,8 @@ public class ReceivingDAO {
                 + "pop_receipt_number, pop_type, receipt_date, po_number, item_number, "
                 + "item_description, qty_shipped, qty_invoiced, u_of_m, unit_cost, "
                 + "extended_cost, vendor_id, vendor_name, posting_status, posted_user_id, "
-                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return"
-                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                + "item_class_code, clas_flag, item_category, qty_uom, outlet, qty_return, outlet_id"
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
         try (Connection c = DBConnection.connect()) {
             c.setAutoCommit(false);
             try (Statement st = c.createStatement();
@@ -142,6 +142,7 @@ public class ReceivingDAO {
         ps.setBigDecimal(19, r.getQtyUom());
         ps.setString(20, r.getOutlet());
         ps.setBigDecimal(21, r.getQtyReturn());
+        ps.setObject(22, r.getOutletId());
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {

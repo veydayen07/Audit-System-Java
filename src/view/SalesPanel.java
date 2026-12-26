@@ -1,10 +1,12 @@
 package view;
 
+import dao.OutletDAO;
 import dao.SalesDAO;
 import java.awt.*;
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
@@ -12,6 +14,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import model.Outlet;
 import model.Sales;
 import util.*;
 
@@ -28,6 +31,8 @@ public class SalesPanel extends JPanel implements Refreshable {
     private final JTextField txtQuantity = Theme.textField("Enter quantity");
     private final JTextField txtUnitPrice = Theme.textField("Enter unit price");
     private final JTextField txtExtPrice = Theme.readOnlyField("Auto-fill extended price based on qty & unit price");
+    private final DatePickerField dpTanggal = new DatePickerField(LocalDate.now(), false);
+    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
 
     private final JTextField txtSearch = Theme.textField("Search invoice / item...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
@@ -69,6 +74,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         addPair(grid, 0, "No Invoice", txtNoInvoice, "Item Number", txtItemNumber);
         addPair(grid, 1, "Item Description", txtItemDesc, "Qty", txtQuantity);
         addPair(grid, 2, "Unit Price", txtUnitPrice, "Extended Price", txtExtPrice);
+        addPair(grid, 3, "Tanggal", dpTanggal, "Outlet", cbOutlet);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
@@ -78,7 +84,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         btnRow.add(btnAdd);
 
         GridBagConstraints bg = new GridBagConstraints();
-        bg.gridx = 0; bg.gridy = 6; bg.gridwidth = 2; bg.anchor = GridBagConstraints.EAST;
+        bg.gridx = 0; bg.gridy = 8; bg.gridwidth = 2; bg.anchor = GridBagConstraints.EAST;
         bg.insets = new Insets(10, 8, 4, 8);
         grid.add(btnRow, bg);
 
@@ -194,7 +200,20 @@ public class SalesPanel extends JPanel implements Refreshable {
 
     @Override
     public void refreshData() {
+        loadOutlets();
         loadTable();
+    }
+
+    private void loadOutlets() {
+        try {
+            cbOutlet.removeAllItems();
+            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            for (Outlet o : new OutletDAO().findAllOrderByName()) {
+                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            }
+        } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
     }
 
     private void loadTable() {
@@ -227,6 +246,11 @@ public class SalesPanel extends JPanel implements Refreshable {
             Theme.showError(this, "No Invoice, Item Number, Qty, dan Unit Price wajib diisi.");
             return;
         }
+        ComboItem outlet = (ComboItem) cbOutlet.getSelectedItem();
+        if (outlet == null || outlet.getValue() <= 0 || dpTanggal.getSqlDate() == null) {
+            Theme.showError(this, "Tanggal dan Outlet wajib dipilih.");
+            return;
+        }
         int qty;
         BigDecimal price;
         try {
@@ -240,6 +264,8 @@ public class SalesPanel extends JPanel implements Refreshable {
         s.setNoInvoice(inv);
         s.setItemNumber(itemNo);
         s.setItemDescription(txtItemDesc.getText().trim());
+        s.setTanggal(dpTanggal.getSqlDate());
+        s.setOutletId(outlet.getValue());
         s.setQuantity(qty);
         s.setUnitPrice(price);
         s.setExtendedPrice(price.multiply(BigDecimal.valueOf(qty)));
@@ -251,6 +277,8 @@ public class SalesPanel extends JPanel implements Refreshable {
             txtQuantity.setText("");
             txtUnitPrice.setText("");
             txtExtPrice.setText("");
+            dpTanggal.setLocalDate(LocalDate.now());
+            cbOutlet.setSelectedIndex(0);
             currentPage = 1;
             loadTable();
             Theme.showSuccess(this, "Data sales berhasil disimpan.");
@@ -306,7 +334,7 @@ public class SalesPanel extends JPanel implements Refreshable {
 
         JLabel guide = new JLabel("<html><b>Format Kolom Excel (Baris 1 = Header):</b><br>"
                 + "A: No Invoice &nbsp;|&nbsp; B: Item Number &nbsp;|&nbsp; C: Item Description &nbsp;|&nbsp; D: Quantity<br>"
-                + "E: Unit Price &nbsp;|&nbsp; F: Extended Price &nbsp;|&nbsp; G: Tanggal (YYYY-MM-DD)</html>");
+                + "E: Unit Price &nbsp;|&nbsp; F: Extended Price &nbsp;|&nbsp; G: Tanggal (YYYY-MM-DD) &nbsp;|&nbsp; H: Outlet</html>");
         guide.setFont(Theme.font(Font.PLAIN, 11));
         guide.setForeground(Theme.TEXT_MUTED);
         guide.setBorder(BorderFactory.createCompoundBorder(
@@ -350,16 +378,19 @@ public class SalesPanel extends JPanel implements Refreshable {
             aliases.put("unit_price", List.of("unit_price"));
             aliases.put("extended_price", List.of("extended_price"));
             aliases.put("tanggal", Arrays.asList("tanggal", "date"));
+            aliases.put("outlet", List.of("outlet"));
 
             Map<String, String> defaults = new LinkedHashMap<>();
             defaults.put("no_invoice", "A"); defaults.put("item_number", "B");
             defaults.put("item_description", "C"); defaults.put("quantity", "D");
             defaults.put("unit_price", "E"); defaults.put("extended_price", "F");
             defaults.put("tanggal", "G");
+            defaults.put("outlet", "H");
 
             ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "no_invoice", "item_number");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Sales> parsed = new ArrayList<>();
+            Map<String, Integer> outletIds = new OutletDAO().findIdByName();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
                 if (entry.getKey() == 1) continue;
                 Map<String, Object> row = entry.getValue();
@@ -379,6 +410,11 @@ public class SalesPanel extends JPanel implements Refreshable {
                 s.setQuantity(qty);
                 s.setUnitPrice(unitPrice);
                 s.setExtendedPrice(extPrice);
+                String namaOutlet = ExcelImportUtil.getStr(row, colMap.get("outlet"));
+                s.setOutletId(outletIds.get(namaOutlet.toLowerCase()));
+                if (s.getOutletId() == null) {
+                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": outlet '" + namaOutlet + "' tidak ada di menu Outlets.");
+                }
                 s.setTanggal(ExcelImportUtil.parseExcelDate(row.get(colMap.get("tanggal"))));
                 if (s.getTanggal() == null) {
                     throw new IllegalArgumentException("Baris " + entry.getKey() + ": Tanggal tidak terbaca.");

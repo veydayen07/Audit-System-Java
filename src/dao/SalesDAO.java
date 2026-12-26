@@ -71,8 +71,8 @@ public class SalesDAO {
     }
 
     public void insert(Sales s) {
-        String sql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal) "
-                + "VALUES (?, ?, ?, ?, ?, ?, CURDATE())";
+        String sql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal, outlet_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, s.getNoInvoice());
@@ -81,6 +81,8 @@ public class SalesDAO {
             ps.setInt(4, s.getQuantity());
             ps.setBigDecimal(5, s.getUnitPrice());
             ps.setBigDecimal(6, s.getExtendedPrice());
+            ps.setDate(7, s.getTanggal());
+            ps.setObject(8, s.getOutletId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah Sales: " + e.getMessage(), e);
@@ -110,8 +112,8 @@ public class SalesDAO {
      * Mengganti seluruh data sales di dalam 1 transaksi SQL (persis seperti importSales di sales.php).
      */
     public void replaceAllFromImport(List<Sales> rows) {
-        String insertSql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String insertSql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal, outlet_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = DBConnection.connect()) {
             c.setAutoCommit(false);
             try (Statement st = c.createStatement();
@@ -125,6 +127,7 @@ public class SalesDAO {
                     ps.setBigDecimal(5, s.getUnitPrice());
                     ps.setBigDecimal(6, s.getExtendedPrice());
                     ps.setDate(7, s.getTanggal());
+                    ps.setObject(8, s.getOutletId());
                     ps.addBatch();
                 }
                 ps.executeBatch();

@@ -3,7 +3,9 @@ package dao;
 import db.DBConnection;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import model.Outlet;
 
 public class OutletDAO {
@@ -91,6 +93,14 @@ public class OutletDAO {
         } catch (SQLException e) {
             throw new RuntimeException(e.getMessage(), e);
         }
+    }
+
+    public Map<String, Integer> findIdByName() {
+        Map<String, Integer> ids = new HashMap<>();
+        for (Outlet o : findAllOrderByName()) {
+            ids.put(o.getOutletName().toLowerCase(), o.getOutletId());
+        }
+        return ids;
     }
 
     public void insert(String name) {

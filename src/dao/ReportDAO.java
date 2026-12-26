@@ -51,11 +51,11 @@ public class ReportDAO {
             case "movement":
                 return loadMovementReport(outletId, startDate, endDate);
             case "receiving":
-                return loadReceivingReport(startDate, endDate);
+                return loadReceivingReport(outletId, startDate, endDate);
             case "soh_usage":
                 return loadSohUsageReport(outletId, startDate, endDate);
             default:
-                return loadSalesReport(startDate, endDate);
+                return loadSalesReport(outletId, startDate, endDate);
         }
     }
 
@@ -301,12 +301,16 @@ public class ReportDAO {
         );
     }
 
-    private ReportResult loadReceivingReport(String startDate, String endDate) {
+    private ReportResult loadReceivingReport(int outletId, String startDate, String endDate) {
         StringBuilder sql = new StringBuilder(
                 "SELECT receipt_date, pop_receipt_number, po_number, item_number, item_description, "
                 + "qty_shipped, u_of_m, extended_cost, vendor_name "
                 + "FROM receiving WHERE 1=1");
         List<Object> params = new ArrayList<>();
+        if (outletId > 0) {
+            sql.append(" AND outlet_id = ?");
+            params.add(outletId);
+        }
         if (hasVal(startDate)) {
             sql.append(" AND receipt_date >= ?");
             params.add(startDate);
@@ -465,11 +469,15 @@ public class ReportDAO {
         );
     }
 
-    private ReportResult loadSalesReport(String startDate, String endDate) {
+    private ReportResult loadSalesReport(int outletId, String startDate, String endDate) {
         StringBuilder sql = new StringBuilder(
                 "SELECT tanggal, no_invoice, item_number, item_description, quantity, unit_price, extended_price "
                 + "FROM sales WHERE 1=1");
         List<Object> params = new ArrayList<>();
+        if (outletId > 0) {
+            sql.append(" AND outlet_id = ?");
+            params.add(outletId);
+        }
         if (hasVal(startDate)) {
             sql.append(" AND tanggal >= ?");
             params.add(startDate);

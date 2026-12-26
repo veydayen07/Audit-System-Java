@@ -301,6 +301,10 @@ public class MovementPanel extends JPanel implements Refreshable {
             Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
             return;
         }
+        if (!start.toString().substring(0, 7).equals(end.toString().substring(0, 7))) {
+            Theme.showError(this, "Start Date dan End Date harus di bulan yang sama.");
+            return;
+        }
         try {
             fetchQtyFromDataUsage();
             BigDecimal qty = Fmt.wajibAngka(txtQty.getText(), "Qty");
