@@ -263,7 +263,7 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             return;
         }
         try {
-            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
+            BigDecimal qty = Fmt.wajibAngka(txtQty.getText(), "Qty");
             if (staffOutlet) {
                 dao.insertForOutlet(it.getValue(), requiredOutletId(), qty, usageDate);
             } else {
@@ -341,10 +341,10 @@ public class DataUsagePanel extends JPanel implements Refreshable {
             try {
                 if (staffOutlet) {
                     dao.updateForOutlet(cur.getDuId(), it.getValue(), requiredOutletId(),
-                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
+                            Fmt.wajibAngka(eQty.getText(), "Qty"), d);
                 } else {
                     dao.update(cur.getDuId(), it.getValue(), out.getValue(),
-                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO), d);
+                            Fmt.wajibAngka(eQty.getText(), "Qty"), d);
                 }
                 loadTable();
                 Theme.showSuccess(this, "Data Usage berhasil diperbarui.");

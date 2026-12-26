@@ -303,7 +303,11 @@ public class MovementPanel extends JPanel implements Refreshable {
         }
         try {
             fetchQtyFromDataUsage();
-            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
+            BigDecimal qty = Fmt.wajibAngka(txtQty.getText(), "Qty");
+            if (qty.signum() == 0) {
+                Theme.showError(this, "Qty tidak boleh 0.");
+                return;
+            }
             dao.insert(it.getValue(), out.getValue(), start, end, qty, txtNote.getText().trim(), remark);
 
             cbItem.setSelectedIndex(0);

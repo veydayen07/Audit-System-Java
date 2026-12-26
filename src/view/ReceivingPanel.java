@@ -182,7 +182,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 if (qty.compareTo(BigDecimal.ZERO) == 0) {
                     qty = Fmt.parseDecimal(txtQtyShipped.getText(), BigDecimal.ZERO);
                 }
-                BigDecimal cost = Fmt.parseDecimal(txtUnitCost.getText(), BigDecimal.ZERO);
+                BigDecimal cost = Fmt.parseDecimal(Fmt.rapikanHarga(txtUnitCost.getText()), BigDecimal.ZERO);
                 txtExtendedCost.setText(qty.multiply(cost).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
             }
             @Override public void insertUpdate(DocumentEvent e) { recalc(); }
@@ -286,13 +286,14 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setPoNumber(txtPoNumber.getText().trim());
             r.setItemNumber(txtItemNumber.getText().trim());
             r.setItemDescription(txtItemDesc.getText().trim());
-            r.setQtyShipped(Fmt.parseDecimal(txtQtyShipped.getText(), BigDecimal.ZERO));
-            BigDecimal qtyInvoiced = Fmt.parseDecimal(txtQtyInvoiced.getText(), BigDecimal.ZERO);
+            r.setQtyShipped(Fmt.wajibAngka(txtQtyShipped.getText(), "Qty Shipped"));
+            BigDecimal qtyInvoiced = Fmt.wajibAngka(txtQtyInvoiced.getText(), "Qty Invoiced");
             r.setQtyInvoiced(qtyInvoiced);
             r.setUOfM(txtUom.getText().trim());
-            BigDecimal unitCost = Fmt.parseDecimal(txtUnitCost.getText(), BigDecimal.ZERO);
+            BigDecimal unitCost = Fmt.wajibHarga(txtUnitCost.getText(), "Unit Cost");
             r.setUnitCost(unitCost);
-            r.setExtendedCost(qtyInvoiced.multiply(unitCost));
+            BigDecimal qtyHitung = qtyInvoiced.signum() == 0 ? r.getQtyShipped() : qtyInvoiced;
+            r.setExtendedCost(qtyHitung.multiply(unitCost));
             r.setVendorId(txtVendorId.getText().trim());
             r.setVendorName(txtVendorName.getText().trim());
             r.setPostingStatus(txtPostingStatus.getText().trim());
@@ -300,9 +301,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setItemClassCode(txtItemClassCode.getText().trim());
             r.setClasFlag(txtClassFlag.getText().trim());
             r.setItemCategory(txtItemCategory.getText().trim());
-            r.setQtyUom(Fmt.parseDecimal(txtQtyUom.getText(), BigDecimal.ONE));
+            r.setQtyUom(Fmt.wajibAngka(txtQtyUom.getText(), "Qty UOM"));
             r.setOutlet(txtOutlet.getText().trim());
-            r.setQtyReturn(Fmt.parseDecimal(txtQtyReturn.getText(), BigDecimal.ZERO));
+            r.setQtyReturn(Fmt.wajibAngka(txtQtyReturn.getText(), "Qty Return"));
 
             dao.insert(r);
             clearForm();
@@ -441,6 +442,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             defaults.put("item_class_code", "P"); defaults.put("clas_flag", "Q"); defaults.put("item_category", "R");
             defaults.put("qty_uom", "S"); defaults.put("outlet", "T"); defaults.put("qty_return", "U");
 
+            ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "pop_receipt_number", "item_number");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Receiving> parsed = new ArrayList<>();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
@@ -454,6 +456,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 r.setPopReceiptNumber(popNo);
                 r.setPopType(ExcelImportUtil.getStr(row, colMap.get("pop_type")));
                 r.setReceiptDate(ExcelImportUtil.parseExcelDate(row.get(colMap.get("receipt_date"))));
+                if (r.getReceiptDate() == null) {
+                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": Receipt Date tidak terbaca.");
+                }
                 r.setPoNumber(ExcelImportUtil.getStr(row, colMap.get("po_number")));
                 r.setItemNumber(itemNo);
                 r.setItemDescription(ExcelImportUtil.getStr(row, colMap.get("item_description")));
@@ -464,7 +469,8 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 BigDecimal unitCost = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("unit_cost")), BigDecimal.ZERO);
                 r.setUnitCost(unitCost);
                 BigDecimal parsedExt = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("extended_cost")), BigDecimal.ZERO);
-                r.setExtendedCost(parsedExt.compareTo(BigDecimal.ZERO) > 0 ? parsedExt : qtyInv.multiply(unitCost));
+                BigDecimal qtyHitung = qtyInv.signum() == 0 ? r.getQtyShipped() : qtyInv;
+                r.setExtendedCost(parsedExt.compareTo(BigDecimal.ZERO) > 0 ? parsedExt : qtyHitung.multiply(unitCost));
                 r.setVendorId(ExcelImportUtil.getStr(row, colMap.get("vendor_id")));
                 r.setVendorName(ExcelImportUtil.getStr(row, colMap.get("vendor_name")));
                 r.setPostingStatus(ExcelImportUtil.getStr(row, colMap.get("posting_status")));
@@ -478,6 +484,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 parsed.add(r);
             }
 
+            if (parsed.isEmpty()) {
+                throw new IllegalArgumentException("File tidak berisi data. Data lama tidak diubah.");
+            }
             dao.replaceAllFromImport(parsed);
             currentPage = 1;
             loadTable();

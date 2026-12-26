@@ -269,7 +269,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
                 return;
             }
             duplicateAlert.setVisible(false);
-            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
+            BigDecimal qty = Fmt.wajibAngka(txtQty.getText(), "Qty SoH");
             if (staffOutlet) {
                 dao.insertForOutlet(it.getValue(), outletId, qty);
             } else {
@@ -345,10 +345,10 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             try {
                 if (staffOutlet) {
                     dao.updateForOutlet(cur.getSohId(), it.getValue(), outletId,
-                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO));
+                            Fmt.wajibAngka(eQty.getText(), "Qty SoH"));
                 } else {
                     dao.update(cur.getSohId(), it.getValue(), outletId,
-                            Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO));
+                            Fmt.wajibAngka(eQty.getText(), "Qty SoH"));
                 }
                 loadTable();
                 Theme.showSuccess(this, "Data Stock on Hand berhasil diperbarui.");

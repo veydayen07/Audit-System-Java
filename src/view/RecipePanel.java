@@ -297,6 +297,18 @@ public class RecipePanel extends JPanel implements Refreshable {
         }
     }
 
+    private boolean beratValid(String teksAwal, String teksAkhir) {
+        try {
+            BigDecimal awal = Fmt.wajibAngka(teksAwal, "Initial Weight");
+            BigDecimal akhir = Fmt.wajibAngka(teksAkhir, "Final Weight");
+            if (awal.signum() > 0 && akhir.compareTo(awal) <= 0) return true;
+            Theme.showError(this, "Initial Weight harus lebih dari 0 dan tidak boleh lebih kecil dari Final Weight.");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, ex.getMessage());
+        }
+        return false;
+    }
+
     private void handleAdd() {
         SalesMenuChoice rc = (SalesMenuChoice) cbResepCode.getSelectedItem();
         ComboItem mi = (ComboItem) cbMasterItem.getSelectedItem();
@@ -307,6 +319,7 @@ public class RecipePanel extends JPanel implements Refreshable {
             Theme.showError(this, "Lengkapi Item Resep Code, Master Item, Initial/Final Weight, dan UOM.");
             return;
         }
+        if (!beratValid(txtInitialWeight.getText(), txtFinalWeight.getText())) return;
         Recipe r = new Recipe();
         r.setItemResepCode(rc.itemNumber);
         r.setResepDesc(txtResepDesc.getText().trim());
@@ -396,6 +409,7 @@ public class RecipePanel extends JPanel implements Refreshable {
                 Theme.showError(this, "Lengkapi semua pilihan dropdown.");
                 return;
             }
+            if (!beratValid(eInit.getText(), eFinal.getText())) return;
             cur.setItemResepCode(rc.itemNumber);
             cur.setResepDesc(eResepDesc.getText().trim());
             cur.setItemId(mi.getValue());

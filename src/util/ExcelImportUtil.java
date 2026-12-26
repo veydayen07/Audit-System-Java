@@ -202,6 +202,21 @@ public final class ExcelImportUtil {
         return map;
     }
 
+    public static void cekJudulKolom(Map<String, Object> judul, Map<String, List<String>> aliases, String... wajib) {
+        List<String> ada = new ArrayList<>();
+        if (judul != null) {
+            for (Object v : judul.values()) {
+                ada.add(v.toString().trim().toLowerCase(Locale.ROOT)
+                        .replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", ""));
+            }
+        }
+        for (String kolom : wajib) {
+            if (Collections.disjoint(ada, aliases.get(kolom))) {
+                throw new IllegalArgumentException("Kolom " + kolom + " tidak ada. Cek lagi file yang dipilih.");
+            }
+        }
+    }
+
     public static String getStr(Map<String, Object> row, String col) {
         Object val = row.get(col);
         if (val == null) return "";
@@ -246,20 +261,20 @@ public final class ExcelImportUtil {
     }
 
     public static Date parseExcelDate(Object rawDate) {
-        if (rawDate == null) return Date.valueOf(LocalDate.now());
+        if (rawDate == null) return null;
         if (rawDate instanceof java.util.Date) {
             LocalDate ld = ((java.util.Date) rawDate).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             return safeSqlDate(ld);
         }
         if (rawDate instanceof Number) {
             double serial = ((Number) rawDate).doubleValue();
-            if (serial <= 0) return Date.valueOf(LocalDate.now());
+            if (serial <= 0) return null;
             java.util.Date d = DateUtil.getJavaDate(serial);
             LocalDate ld = d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             return safeSqlDate(ld);
         }
         String rawStr = rawDate.toString().trim();
-        if (rawStr.isEmpty()) return Date.valueOf(LocalDate.now());
+        if (rawStr.isEmpty()) return null;
 
         Matcher m = EXCEL_DATE_FUNC.matcher(rawStr);
         if (m.matches()) {
@@ -291,12 +306,12 @@ public final class ExcelImportUtil {
             } catch (Exception ignored) {
             }
         }
-        return Date.valueOf(LocalDate.now());
+        return null;
     }
 
     private static Date safeSqlDate(LocalDate ld) {
         if (ld == null || ld.getYear() < 1900) {
-            return Date.valueOf(LocalDate.now());
+            return null;
         }
         return Date.valueOf(ld);
     }

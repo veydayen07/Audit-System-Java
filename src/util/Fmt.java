@@ -87,6 +87,35 @@ public final class Fmt {
         }
     }
 
+    // Menolak huruf, isian kosong, dan angka minus
+    public static BigDecimal wajibAngka(String teks, String nama) {
+        try {
+            BigDecimal angka = new BigDecimal(teks.replace(",", "").trim());
+            if (angka.signum() >= 0) return angka;
+        } catch (NumberFormatException e) {
+            // lanjut ke pesan error di bawah
+        }
+        throw new IllegalArgumentException(nama + " harus diisi angka 0 atau lebih.");
+    }
+
+    // Untuk jumlah yang tidak boleh desimal
+    public static int wajibBulat(String teks, String nama) {
+        try {
+            return wajibAngka(teks, nama).intValueExact();
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException(nama + " harus bilangan bulat.");
+        }
+    }
+
+    // "12.500" dibaca 12500
+    public static String rapikanHarga(String teks) {
+        return teks.trim().matches("\\d{1,3}(\\.\\d{3})+") ? teks.replace(".", "") : teks;
+    }
+
+    public static BigDecimal wajibHarga(String teks, String nama) {
+        return wajibAngka(rapikanHarga(teks), nama);
+    }
+
     public static int parseInt(String text, int fallback) {
         if (text == null || text.trim().isEmpty()) return fallback;
         try {

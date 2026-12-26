@@ -152,7 +152,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         DocumentListener calcListener = new DocumentListener() {
             void recalc() {
                 int qty = Fmt.parseInt(txtQuantity.getText(), 0);
-                BigDecimal price = Fmt.parseDecimal(txtUnitPrice.getText(), BigDecimal.ZERO);
+                BigDecimal price = Fmt.parseDecimal(Fmt.rapikanHarga(txtUnitPrice.getText()), BigDecimal.ZERO);
                 txtExtPrice.setText(price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP).toPlainString());
             }
             @Override public void insertUpdate(DocumentEvent e) { recalc(); }
@@ -227,8 +227,15 @@ public class SalesPanel extends JPanel implements Refreshable {
             Theme.showError(this, "No Invoice, Item Number, Qty, dan Unit Price wajib diisi.");
             return;
         }
-        int qty = Fmt.parseInt(txtQuantity.getText(), 0);
-        BigDecimal price = Fmt.parseDecimal(txtUnitPrice.getText(), BigDecimal.ZERO);
+        int qty;
+        BigDecimal price;
+        try {
+            qty = Fmt.wajibBulat(txtQuantity.getText(), "Qty");
+            price = Fmt.wajibHarga(txtUnitPrice.getText(), "Unit Price");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, ex.getMessage());
+            return;
+        }
         Sales s = new Sales();
         s.setNoInvoice(inv);
         s.setItemNumber(itemNo);
@@ -350,6 +357,7 @@ public class SalesPanel extends JPanel implements Refreshable {
             defaults.put("unit_price", "E"); defaults.put("extended_price", "F");
             defaults.put("tanggal", "G");
 
+            ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "no_invoice", "item_number");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Sales> parsed = new ArrayList<>();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
@@ -372,9 +380,15 @@ public class SalesPanel extends JPanel implements Refreshable {
                 s.setUnitPrice(unitPrice);
                 s.setExtendedPrice(extPrice);
                 s.setTanggal(ExcelImportUtil.parseExcelDate(row.get(colMap.get("tanggal"))));
+                if (s.getTanggal() == null) {
+                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": Tanggal tidak terbaca.");
+                }
                 parsed.add(s);
             }
 
+            if (parsed.isEmpty()) {
+                throw new IllegalArgumentException("File tidak berisi data. Data lama tidak diubah.");
+            }
             dao.replaceAllFromImport(parsed);
             currentPage = 1;
             loadTable();

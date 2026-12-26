@@ -275,7 +275,19 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             Theme.showError(this, "Lengkapi semua field wajib Master Item.");
             return;
         }
-        int qtyUom = Fmt.parseInt(txtQtyUom.getText(), 0);
+        int qtyUom;
+        BigDecimal standardCost;
+        BigDecimal currentCost;
+        BigDecimal priceList;
+        try {
+            qtyUom = Fmt.wajibBulat(txtQtyUom.getText(), "Qty UOM");
+            standardCost = Fmt.wajibHarga(txtStdCost.getText(), "Standard Cost");
+            currentCost = Fmt.wajibHarga(txtCurrCost.getText(), "Current Cost");
+            priceList = Fmt.wajibHarga(txtPriceList.getText(), "Price List");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, ex.getMessage());
+            return;
+        }
         if (qtyUom < 1) {
             Theme.showError(this, "Qty UOM minimal 1.");
             return;
@@ -288,9 +300,9 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         m.setBaseUomId(bu.getValue());
         m.setPurchUomId(pu.getValue());
         m.setQtyPurchUom(qtyUom);
-        m.setStandartCost(Fmt.parseDecimal(txtStdCost.getText(), BigDecimal.ZERO));
-        m.setCurrentCost(Fmt.parseDecimal(txtCurrCost.getText(), BigDecimal.ZERO));
-        m.setPriceList(Fmt.parseDecimal(txtPriceList.getText(), BigDecimal.ZERO));
+        m.setStandartCost(standardCost);
+        m.setCurrentCost(currentCost);
+        m.setPriceList(priceList);
         m.setItemCategoryId(cat.getValue());
         m.setOutletId(out.getValue());
 
@@ -358,15 +370,21 @@ public class MasterItemPanel extends JPanel implements Refreshable {
                 Theme.showError(this, "Lengkapi semua field yang wajib diisi.");
                 return;
             }
+            try {
+                cur.setQtyPurchUom(Math.max(1, Fmt.wajibBulat(eQtyUom.getText(), "Qty UOM")));
+                cur.setStandartCost(Fmt.wajibHarga(eStd.getText(), "Standard Cost"));
+                cur.setCurrentCost(Fmt.wajibHarga(eCurr.getText(), "Current Cost"));
+                cur.setPriceList(Fmt.wajibHarga(ePrice.getText(), "Price List"));
+            } catch (IllegalArgumentException ex) {
+                Theme.showError(this, ex.getMessage());
+                loadTable();
+                return;
+            }
             cur.setItemNumber(eNum.getText().trim());
             cur.setItemDesc(eDesc.getText().trim());
             cur.setItemClassId(ic.getValue());
             cur.setBaseUomId(bu.getValue());
             cur.setPurchUomId(pu.getValue());
-            cur.setQtyPurchUom(Math.max(1, Fmt.parseInt(eQtyUom.getText(), 1)));
-            cur.setStandartCost(Fmt.parseDecimal(eStd.getText(), BigDecimal.ZERO));
-            cur.setCurrentCost(Fmt.parseDecimal(eCurr.getText(), BigDecimal.ZERO));
-            cur.setPriceList(Fmt.parseDecimal(ePrice.getText(), BigDecimal.ZERO));
             cur.setItemCategoryId(cat.getValue());
             cur.setOutletId(out.getValue());
             try {
