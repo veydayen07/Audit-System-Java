@@ -210,6 +210,11 @@ public class ReportsPanel extends JPanel implements Refreshable {
         String start = dpStartDate.getDateString();
         String end = dpEndDate.getDateString();
 
+        if (!start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
+            lastResult = null;
+            Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
+            return;
+        }
         try {
             lastResult = dao.loadReport(opt.key, outletId, start, end);
             lblTableTitle.setText(opt.reportTitle);

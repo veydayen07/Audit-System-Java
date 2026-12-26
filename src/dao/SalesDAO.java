@@ -144,7 +144,7 @@ public class SalesDAO {
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         ps.setString(1, pat);
         ps.setString(2, pat);
         ps.setString(3, pat);

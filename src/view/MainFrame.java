@@ -1,5 +1,6 @@
 package view;
 
+import dao.UserDAO;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -46,6 +47,19 @@ public class MainFrame extends JFrame {
         applyAuthorization();
         updateUserBadge();
         showModule(SessionManager.get().isStaffOutlet() ? "dataUsage" : "dashboard");
+        int userId = SessionManager.get().getCurrentUser().getUserId();
+        Timer cekStatus = new Timer(10000, null);
+        cekStatus.addActionListener(e -> {
+            if (!isDisplayable()) {
+                cekStatus.stop();
+            } else if (!new UserDAO().isActive(userId)) {
+                cekStatus.stop();
+                SessionManager.get().logout();
+                new FormLoginFrame().setVisible(true);
+                dispose();
+            }
+        });
+        cekStatus.start();
     }
 
     private JPanel buildSidebar() {

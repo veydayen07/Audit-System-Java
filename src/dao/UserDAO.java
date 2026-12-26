@@ -66,6 +66,19 @@ public class UserDAO {
         }
     }
 
+    public boolean isActive(int userId) {
+        String sql = "SELECT 1 FROM users WHERE user_id = ? AND status = 'Active'";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException | RuntimeException e) {
+            return true; // koneksi bermasalah, jangan keluarkan user
+        }
+    }
+
     public boolean usernameExists(String username) {
         String sql = "SELECT user_id FROM users WHERE username = ? LIMIT 1";
         try (Connection c = DBConnection.connect();
@@ -223,7 +236,7 @@ public class UserDAO {
     }
 
     private int bindSearch(PreparedStatement ps, String search, int startIndex) throws SQLException {
-        String pattern = "%" + search + "%";
+        String pattern = DBConnection.polaCari(search);
         for (int i = 0; i < 6; i++) {
             ps.setString(startIndex + i, pattern);
         }

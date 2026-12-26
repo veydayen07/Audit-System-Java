@@ -2,6 +2,7 @@ package view;
 
 import dao.UserDAO;
 import java.awt.*;
+import java.util.prefs.Preferences;
 import javax.swing.*;
 import util.SessionManager;
 import util.Theme;
@@ -15,9 +16,12 @@ public class FormLoginFrame extends JFrame {
     private final JPasswordField txtPassword = Theme.passwordField("Password");
     private final JCheckBox chkRemember = new JCheckBox("Remember me");
     private final JLabel lblError = new JLabel(" ");
+    private final Preferences pref = Preferences.userNodeForPackage(FormLoginFrame.class);
 
     public FormLoginFrame() {
         setTitle("Login - AuditSystem");
+        txtUsername.setText(pref.get("username", ""));
+        chkRemember.setSelected(!txtUsername.getText().isEmpty());
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setSize(540, 600);
         setMinimumSize(new Dimension(480, 540));
@@ -158,6 +162,11 @@ public class FormLoginFrame extends JFrame {
             UserDAO.LoginResult res = new UserDAO().login(username, password);
             if (res.user != null) {
                 SessionManager.get().login(res.user);
+                if (chkRemember.isSelected()) {
+                    pref.put("username", username);
+                } else {
+                    pref.remove("username");
+                }
                 new MainFrame().setVisible(true);
                 dispose();
             } else {

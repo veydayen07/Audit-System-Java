@@ -262,6 +262,10 @@ public class DashboardPanel extends JPanel implements Refreshable {
         tableModel.setColumnIdentifiers(cols);
         Theme.applyColumnWidths(table, columnWidthsFor(type));
 
+        if (!start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
+            Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
+            return;
+        }
         try {
             int total = dao.countReport(type, start, end);
             int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
@@ -294,7 +298,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 out = new File(out.getAbsolutePath() + ".pdf");
             }
 
-            List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), 5000, 0);
+            List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), Integer.MAX_VALUE, 0);
             String[] kpiTitles = {"TOTAL SALES AMOUNT", "TOTAL RECEIVING VALUE", "STOCK MOVEMENTS", "STOCK ON HAND QTY"};
             String[] kpiValues = {valSales.getText(), valRecv.getText(), valMove.getText(), valSoh.getText()};
             PdfExportUtil.exportDashboardReport(opt.label, columnsFor(opt.key), rows, kpiTitles, kpiValues, out);

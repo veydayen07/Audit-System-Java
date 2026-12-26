@@ -14,6 +14,10 @@ public class DBConnection {
     private static final String USER = "root";
     private static final String PASS = "";
 
+    public static String polaCari(String teks) {
+        return "%" + teks.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
+
     public static Connection connect() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");

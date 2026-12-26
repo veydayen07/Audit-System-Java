@@ -184,7 +184,7 @@ public class DataUsageDAO {
     }
 
     private int bindSearch(PreparedStatement ps, String search, int startIndex) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         for (int i = 0; i < 5; i++) {
             ps.setString(startIndex + i, pat);
         }

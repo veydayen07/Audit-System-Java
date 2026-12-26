@@ -15,7 +15,7 @@ public class RoleDAO {
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             if (hasSearch) {
-                String pattern = "%" + search.trim() + "%";
+                String pattern = DBConnection.polaCari(search);
                 ps.setString(1, pattern);
                 ps.setString(2, pattern);
             }
@@ -37,7 +37,7 @@ public class RoleDAO {
              PreparedStatement ps = c.prepareStatement(sql)) {
             int idx = 1;
             if (hasSearch) {
-                String pattern = "%" + search.trim() + "%";
+                String pattern = DBConnection.polaCari(search);
                 ps.setString(idx++, pattern);
                 ps.setString(idx++, pattern);
             }

@@ -128,7 +128,7 @@ public class StockOnHandDAO {
     }
 
     public void update(int sohId, int itemId, int outletId, BigDecimal qty) {
-        String sql = "UPDATE soh SET item_id=?, outlet_id=?, qty=? WHERE soh_id=?";
+        String sql = "UPDATE soh SET item_id=?, outlet_id=?, qty=?, date_soh=CURDATE() WHERE soh_id=?";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, itemId);
@@ -143,7 +143,7 @@ public class StockOnHandDAO {
 
     public void updateForOutlet(int sohId, int itemId, int outletId, BigDecimal qty) {
         requireOutletId(outletId);
-        String sql = "UPDATE soh SET item_id=?, qty=? WHERE soh_id=? AND outlet_id=?";
+        String sql = "UPDATE soh SET item_id=?, qty=?, date_soh=CURDATE() WHERE soh_id=? AND outlet_id=?";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, itemId);
@@ -179,7 +179,7 @@ public class StockOnHandDAO {
     }
 
     private int bindSearch(PreparedStatement ps, String search, int startIndex) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         for (int i = 0; i < 4; i++) {
             ps.setString(startIndex + i, pat);
         }

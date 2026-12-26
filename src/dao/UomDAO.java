@@ -15,7 +15,7 @@ public class UomDAO {
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             if (hasSearch) {
-                String pat = "%" + search.trim() + "%";
+                String pat = DBConnection.polaCari(search);
                 ps.setString(1, pat);
                 ps.setString(2, pat);
             }
@@ -37,7 +37,7 @@ public class UomDAO {
              PreparedStatement ps = c.prepareStatement(sql)) {
             int idx = 1;
             if (hasSearch) {
-                String pat = "%" + search.trim() + "%";
+                String pat = DBConnection.polaCari(search);
                 ps.setString(idx++, pat);
                 ps.setString(idx++, pat);
             }

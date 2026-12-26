@@ -146,7 +146,7 @@ public class ReceivingDAO {
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         for (int i = 1; i <= 5; i++) {
             ps.setString(i, pat);
         }

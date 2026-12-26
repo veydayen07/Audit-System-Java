@@ -68,7 +68,7 @@ public class DashboardDAO {
             appendDateRange(where, params, "receipt_date", "receipt_date", startDate, endDate);
         } else if ("movement".equals(type)) {
             tableClause = "FROM movement m";
-            appendDateRange(where, params, "m.start_date", "m.end_date", startDate, endDate);
+            appendDateRange(where, params, "m.end_date", "m.start_date", startDate, endDate);
         } else {
             tableClause = "FROM soh s";
         }
@@ -101,7 +101,7 @@ public class DashboardDAO {
             sql = "SELECT pop_receipt_number, receipt_date, po_number, item_number, item_description, qty_invoiced, extended_cost, vendor_name "
                     + "FROM receiving " + where + " ORDER BY receipt_date DESC, receiving_id DESC LIMIT ? OFFSET ?";
         } else if ("movement".equals(type)) {
-            appendDateRange(where, params, "m.start_date", "m.end_date", startDate, endDate);
+            appendDateRange(where, params, "m.end_date", "m.start_date", startDate, endDate);
             sql = "SELECT m.start_date, m.end_date, mi.item_number, mi.item_desc, m.qty, m.remark, o.outlet_name "
                     + "FROM movement m LEFT JOIN master_item mi ON m.item_id = mi.item_id "
                     + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id "

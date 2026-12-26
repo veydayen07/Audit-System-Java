@@ -203,7 +203,7 @@ public class ReportDAO {
             throw new RuntimeException("Gagal memuat Report Recipe: " + DBConnection.pesanError(e), e);
         }
 
-        extByItem.entrySet().stream().limit(10).forEach(e -> {
+        extByItem.entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(10).forEach(e -> {
             chart.barCategories.add(e.getKey());
             chart.barValues1.add(e.getValue().doubleValue());
         });
@@ -282,7 +282,7 @@ public class ReportDAO {
             throw new RuntimeException("Gagal memuat Report Movement: " + DBConnection.pesanError(e), e);
         }
 
-        itemCost.entrySet().stream().limit(10).forEach(e -> {
+        itemCost.entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(10).forEach(e -> {
             chart.barCategories.add(e.getKey());
             chart.barValues1.add(e.getValue().doubleValue());
         });
@@ -364,11 +364,11 @@ public class ReportDAO {
             throw new RuntimeException("Gagal memuat Report Receiving: " + DBConnection.pesanError(e), e);
         }
 
-        itemQty.entrySet().stream().limit(10).forEach(e -> {
+        itemQty.entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(10).forEach(e -> {
             chart.barCategories.add(e.getKey());
             chart.barValues1.add(e.getValue().doubleValue());
         });
-        vendorCost.entrySet().stream().limit(8).forEach(e -> {
+        vendorCost.entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(8).forEach(e -> {
             if (e.getValue().compareTo(BigDecimal.ZERO) > 0) {
                 chart.pieSlices.put(e.getKey(), e.getValue().doubleValue());
             }
