@@ -81,12 +81,12 @@ public class ReportDAO {
 
         List<Map<String, ?>> rows = new ArrayList<>();
         ChartSeriesData chart = new ChartSeriesData();
-        chart.barTitle = "Perbandingan SOH Sistem vs Audit Qty (Top 10)";
+        chart.barTitle = "Perbandingan SOH Sistem vs Audit (Top 10)";
         chart.barXTitle = "Item";
         chart.barYTitle = "Qty";
-        chart.barSeries1Name = "SOH Sistem";
-        chart.barSeries2Name = "Audit Qty";
-        chart.pieTitle = "Distribusi Nilai Absolut Selisih Audit per Outlet";
+        chart.barSeries1Name = "SOH";
+        chart.barSeries2Name = "Audit";
+        chart.pieTitle = "Distribusi Nilai Absolut Variance per Outlet";
 
         Map<String, BigDecimal> outletVariance = new LinkedHashMap<>();
 
@@ -98,6 +98,7 @@ public class ReportDAO {
                 String itemNo = nvl(rs.getString("item_number"));
                 BigDecimal soh = nz(rs.getBigDecimal("soh_system"));
                 BigDecimal auditQty = nz(rs.getBigDecimal("audit_qty"));
+                BigDecimal variance = auditQty.subtract(soh);
 
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("outlet_name", outlet);
@@ -111,6 +112,7 @@ public class ReportDAO {
                 m.put("waste", Fmt.dec4(rs.getBigDecimal("qty_waste")));
                 m.put("soh", Fmt.dec4(soh));
                 m.put("audit_qty", Fmt.dec4(auditQty));
+                m.put("variance", Fmt.dec4(variance));
                 rows.add(m);
 
                 if (chart.barCategories.size() < 10) {
@@ -119,7 +121,7 @@ public class ReportDAO {
                     chart.barValues2.add(auditQty.doubleValue());
                 }
                 String key = outlet.isEmpty() ? "Unknown" : outlet;
-                outletVariance.merge(key, auditQty.abs(), BigDecimal::add);
+                outletVariance.merge(key, variance.abs(), BigDecimal::add);
             }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal memuat Report Audit: " + DBConnection.pesanError(e), e);
@@ -132,9 +134,9 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Outlet", "Item No", "Item Description", "Periode", "End Bal", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit Qty"},
-                new int[]{135, 95, 165, 80, 85, 85, 85, 90, 80, 90, 95},
-                new String[]{"outlet_name", "item_number", "item_desc", "periode", "end_balance", "receiving", "sales", "pemakaian", "waste", "soh", "audit_qty"},
+                new String[]{"Outlet", "Item No", "Item Description", "Periode", "End Bal", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance"},
+                new int[]{135, 95, 165, 80, 85, 85, 85, 90, 80, 90, 90, 95},
+                new String[]{"outlet_name", "item_number", "item_desc", "periode", "end_balance", "receiving", "sales", "pemakaian", "waste", "soh", "audit_qty", "variance"},
                 rows,
                 chart
         );

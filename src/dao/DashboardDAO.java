@@ -147,6 +147,10 @@ public class DashboardDAO {
                             nvl(rs.getString("vendor_name"))
                         });
                     } else if ("audit".equals(type)) {
+                        BigDecimal sohSys = rs.getBigDecimal("soh_system");
+                        BigDecimal auditQty = rs.getBigDecimal("audit_qty");
+                        BigDecimal variance = (auditQty != null ? auditQty : BigDecimal.ZERO)
+                                .subtract(sohSys != null ? sohSys : BigDecimal.ZERO);
                         rows.add(new String[]{
                             nvl(rs.getString("outlet_name")),
                             nvl(rs.getString("item_number")),
@@ -157,8 +161,9 @@ public class DashboardDAO {
                             Fmt.dec4(rs.getBigDecimal("sales")),
                             Fmt.dec4(rs.getBigDecimal("qty_pemakaian")),
                             Fmt.dec4(rs.getBigDecimal("qty_waste")),
-                            Fmt.dec4(rs.getBigDecimal("soh_system")),
-                            Fmt.dec4(rs.getBigDecimal("audit_qty"))
+                            Fmt.dec4(sohSys),
+                            Fmt.dec4(auditQty),
+                            Fmt.dec4(variance)
                         });
                     } else {
                         rows.add(new String[]{

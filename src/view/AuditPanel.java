@@ -163,17 +163,26 @@ public class AuditPanel extends JPanel implements Refreshable {
 
         tableModel = new DefaultTableModel(new Object[]{
                 "No", "Outlet Name", "Item Number", "Item Description", "UoM", "Qty Purchase UoM",
-                "Periode Bulan", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Actions"
+                "Periode Bulan", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance", "Actions"
         }, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return c == 14; }
+            @Override public boolean isCellEditable(int r, int c) { return c == 15; }
         };
         table = new JTable(tableModel);
         JScrollPane sp = Theme.wrapTable(table);
         sp.setPreferredSize(new Dimension(800, 290));
         Theme.applyColumnWidths(table, new int[]{
-                55, 150, 110, 180, 75, 115, 125, 105, 105, 105, 105, 105, 110, 110, 78
+                55, 150, 110, 180, 75, 115, 125, 105, 105, 105, 105, 105, 110, 110, 110, 78
         });
-        TableActionColumn.attach(table, 14, null, this::handleDelete);
+        table.getColumnModel().getColumn(14).setHeaderRenderer((tbl, val, sel, foc, row, col) -> {
+            JLabel lbl = new JLabel(val == null ? "" : val.toString(), SwingConstants.CENTER);
+            lbl.setOpaque(true);
+            lbl.setBackground(new Color(0xFF, 0xEB, 0x3B));
+            lbl.setForeground(Theme.TEXT_PRIMARY);
+            lbl.setFont(Theme.font(Font.BOLD, 11));
+            lbl.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, Theme.TABLE_GRID));
+            return lbl;
+        });
+        TableActionColumn.attach(table, 15, null, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
         tableCard.add(sp, BorderLayout.CENTER);
@@ -412,6 +421,7 @@ public class AuditPanel extends JPanel implements Refreshable {
             tableModel.setRowCount(0);
             for (int i = 0; i < currentRows.size(); i++) {
                 AuditVisit a = currentRows.get(i);
+                BigDecimal variance = a.getAuditQty().subtract(a.getSohSystem());
                 tableModel.addRow(new Object[]{
                     offset + i + 1,
                     a.getOutletName(),
@@ -427,6 +437,7 @@ public class AuditPanel extends JPanel implements Refreshable {
                     Fmt.dec4(a.getQtyWaste()),
                     Fmt.dec4(a.getSohSystem()),
                     Fmt.dec4(a.getAuditQty()),
+                    Fmt.dec4(variance),
                     ""
                 });
             }
@@ -474,7 +485,8 @@ public class AuditPanel extends JPanel implements Refreshable {
                 Theme.showError(this, "Stock on Hand untuk item dan outlet ini belum diisi.");
                 return;
             }
-            BigDecimal auditQty = sohTableQty.subtract(curSoh);
+            BigDecimal auditQty = sohTableQty;
+            BigDecimal variance = auditQty.subtract(curSoh);
 
             AuditVisit a = new AuditVisit();
             a.setOutletId(out.getValue());
@@ -502,7 +514,8 @@ public class AuditPanel extends JPanel implements Refreshable {
             onItemSelected();
             currentPage = 1;
             loadTable();
-            Theme.showSuccess(this, "Data Audit berhasil disimpan (Audit Qty: " + Fmt.dec4(auditQty) + ").");
+            Theme.showSuccess(this, "Data Audit berhasil disimpan (Audit: " + Fmt.dec4(auditQty)
+                    + ", Variance: " + Fmt.dec4(variance) + ").");
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
         }

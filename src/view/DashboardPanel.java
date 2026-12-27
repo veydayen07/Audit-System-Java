@@ -231,7 +231,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             case "receiving":
                 return new String[]{"Receipt No", "Date", "PO Number", "Item Number", "Description", "Qty Invoiced", "Extended Cost", "Vendor"};
             case "audit":
-                return new String[]{"Outlet", "Item Number", "Item Description", "Periode", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH Sistem", "Audit Qty"};
+                return new String[]{"Outlet", "Item Number", "Item Description", "Periode", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance"};
             default:
                 return new String[]{"SOH ID", "Item Number", "Item Description", "Outlet", "Stock Qty"};
         }
@@ -244,7 +244,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             case "receiving":
                 return new int[]{150, 105, 140, 120, 230, 110, 140, 180};
             case "audit":
-                return new int[]{140, 100, 180, 80, 95, 95, 95, 95, 85, 95, 95};
+                return new int[]{140, 100, 180, 80, 95, 95, 95, 95, 85, 95, 95, 95};
             default:
                 return new int[]{100, 150, 300, 240, 140};
         }
