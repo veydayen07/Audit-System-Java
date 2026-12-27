@@ -39,9 +39,9 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
             "Outlet Name",
             "Edit Outlet",
             new String[][]{
-                {"Hierarchy Rules", "Outlets are the top-level location classification for audit items, usage, movement, and stock on hand."},
+                {"Hierarchy Rules", "Outlets are the top-level location classification for audit items, receiving, sales, and stock on hand."},
                 {"Audit Trail", "Every modification to an Outlet is recorded with a timestamp."},
-                {"Downstream Impact", "New outlets become immediately available across Master Item, SOH, Data Usage, and Movement."}
+                {"Downstream Impact", "New outlets become immediately available across Master Item, SOH, Receiving, Sales, and Audit."}
             },
             true
         );

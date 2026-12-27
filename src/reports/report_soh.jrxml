@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="report_soh" pageWidth="842" pageHeight="595" orientation="Landscape"
+    columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+    whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="REPORT_TITLE" class="java.lang.String"/>
+    <parameter name="REPORT_SUBTITLE" class="java.lang.String"/>
+
+    <field name="outlet_name" class="java.lang.String"/>
+    <field name="item_number" class="java.lang.String"/>
+    <field name="item_desc" class="java.lang.String"/>
+    <field name="date_soh" class="java.lang.String"/>
+    <field name="soh_qty" class="java.lang.String"/>
+    <field name="current_cost" class="java.lang.String"/>
+    <field name="stock_value" class="java.lang.String"/>
+
+    <title>
+        <band height="56">
+            <textField>
+                <reportElement x="0" y="4" width="802" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="16" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="30" width="802" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{REPORT_SUBTITLE}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <rectangle>
+                <reportElement x="0" y="0" width="802" height="24" backcolor="#E5E7EB"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText><reportElement x="4" y="0" width="142" height="24"/><textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Outlet]]></text></staticText>
+            <staticText><reportElement x="148" y="0" width="92" height="24"/><textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Item No]]></text></staticText>
+            <staticText><reportElement x="242" y="0" width="194" height="24"/><textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Item Description]]></text></staticText>
+            <staticText><reportElement x="438" y="0" width="82" height="24"/><textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[SOH Date]]></text></staticText>
+            <staticText><reportElement x="522" y="0" width="76" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[SOH Qty]]></text></staticText>
+            <staticText><reportElement x="600" y="0" width="96" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Current Cost]]></text></staticText>
+            <staticText><reportElement x="698" y="0" width="100" height="24"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Stock Value]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField textAdjust="StretchHeight"><reportElement x="4" y="2" width="142" height="16"/><textElement verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{outlet_name}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="148" y="2" width="92" height="16"/><textElement verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{item_number}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="242" y="2" width="194" height="16"/><textElement verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{item_desc}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="438" y="2" width="82" height="16"/><textElement verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{date_soh}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="522" y="2" width="76" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{soh_qty}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="600" y="2" width="96" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{current_cost}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="698" y="2" width="100" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{stock_value}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="24">
+            <textField>
+                <reportElement x="680" y="4" width="122" height="16"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

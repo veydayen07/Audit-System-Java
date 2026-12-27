@@ -48,48 +48,6 @@ CREATE TABLE `audit_visit` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `data_usage`
---
-
-CREATE TABLE `data_usage` (
-  `du_id` int(11) NOT NULL,
-  `item_id` int(11) NOT NULL,
-  `outlet_id` int(11) NOT NULL,
-  `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
-  `usage_date` date NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `data_usage`
---
-
-INSERT INTO `data_usage` (`du_id`, `item_id`, `outlet_id`, `qty`, `usage_date`, `created_at`, `updated_at`) VALUES
-(11, 1, 1, 10.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(12, 2, 1, 5.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(13, 3, 2, 20.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(14, 4, 3, 8.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(15, 5, 2, 15.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(16, 6, 4, 12.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(17, 7, 1, 30.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(18, 8, 3, 25.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(19, 1, 2, 18.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(20, 2, 4, 7.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(21, 3, 3, 40.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(22, 4, 1, 9.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(23, 5, 4, 14.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(24, 6, 2, 11.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(25, 7, 3, 22.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(26, 8, 1, 16.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(27, 1, 4, 13.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(28, 2, 3, 6.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(29, 7, 1, 19.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 14:34:57'),
-(31, 1, 1, 8000.00, '2026-08-04', '2026-08-05 15:33:34', '2026-08-05 15:33:34');
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `item_category`
 --
 
@@ -173,37 +131,6 @@ INSERT INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`
 (6, 'ITM-006', 'Kaos Seragam Karyawan', 5, 1, 1, 75000.00, 75000.00, 1, 0.00, 5, 4, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
 (7, 'ITM-007', 'Gula Pasir 1 Kg', 1, 2, 5, 14000.00, 14500.00, 20, 16000.00, 1, 3, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
 (8, 'MBG-001', 'MBG Makan Bergiji GoodGame', 4, 6, 4, 0.00, 0.00, 990, 0.00, 1, 2, '2026-08-02 17:42:45', '2026-08-02 17:42:45');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `movement`
---
-
-CREATE TABLE `movement` (
-  `movement_id` int(11) NOT NULL,
-  `item_id` int(11) NOT NULL,
-  `outlet_id` int(11) NOT NULL,
-  `start_date` date NOT NULL,
-  `end_date` date NOT NULL,
-  `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
-  `note` text DEFAULT NULL,
-  `remark` enum('Waste','Pemakaian') NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `movement`
---
-
-INSERT INTO `movement` (`movement_id`, `item_id`, `outlet_id`, `start_date`, `end_date`, `qty`, `note`, `remark`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, '2026-08-01', '2026-08-05', 2.50, 'Beras rusak terpapar air', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(2, 2, 1, '2026-08-01', '2026-08-05', 1.00, 'Pemakaian botol sirup vanilla untuk operasional', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(3, 3, 2, '2026-08-01', '2026-08-05', 50.00, 'Gelas plastik cacat pabrik/penyet', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(4, 4, 2, '2026-08-01', '2026-08-05', 500.00, 'Pemakaian biji kopi operasional mingguan', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(5, 5, 3, '2026-08-01', '2026-08-05', 0.50, 'Sabun tumpah saat penanganan', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(7, 1, 1, '2026-08-01', '2026-08-05', 8010.00, 'Pemakaian akumulasi periode Agustus', 'Pemakaian', '2026-08-05 15:34:18', '2026-08-05 15:34:18');
 
 -- --------------------------------------------------------
 
@@ -551,14 +478,6 @@ ALTER TABLE `audit_visit`
   ADD KEY `fk_auditvisit_item` (`item_number`);
 
 --
--- Indexes for table `data_usage`
---
-ALTER TABLE `data_usage`
-  ADD PRIMARY KEY (`du_id`),
-  ADD KEY `fk_usage_item` (`item_id`),
-  ADD KEY `fk_usage_outlet` (`outlet_id`);
-
---
 -- Indexes for table `item_category`
 --
 ALTER TABLE `item_category`
@@ -583,14 +502,6 @@ ALTER TABLE `master_item`
   ADD KEY `fk_masteritem_purchuom` (`purch_uom_id`),
   ADD KEY `fk_masteritem_category` (`item_category_id`),
   ADD KEY `fk_masteritem_outlet` (`outlet_id`);
-
---
--- Indexes for table `movement`
---
-ALTER TABLE `movement`
-  ADD PRIMARY KEY (`movement_id`),
-  ADD KEY `fk_movement_item` (`item_id`),
-  ADD KEY `fk_movement_outlet` (`outlet_id`);
 
 --
 -- Indexes for table `outlet`
@@ -660,12 +571,6 @@ ALTER TABLE `audit_visit`
   MODIFY `audit_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `data_usage`
---
-ALTER TABLE `data_usage`
-  MODIFY `du_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
-
---
 -- AUTO_INCREMENT for table `item_category`
 --
 ALTER TABLE `item_category`
@@ -682,12 +587,6 @@ ALTER TABLE `item_class`
 --
 ALTER TABLE `master_item`
   MODIFY `item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT for table `movement`
---
-ALTER TABLE `movement`
-  MODIFY `movement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `outlet`
@@ -749,13 +648,6 @@ ALTER TABLE `audit_visit`
   ADD CONSTRAINT `fk_auditvisit_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
 
 --
--- Constraints for table `data_usage`
---
-ALTER TABLE `data_usage`
-  ADD CONSTRAINT `fk_usage_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_usage_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
-
---
 -- Constraints for table `master_item`
 --
 ALTER TABLE `master_item`
@@ -764,13 +656,6 @@ ALTER TABLE `master_item`
   ADD CONSTRAINT `fk_masteritem_itemclass` FOREIGN KEY (`itemclass_id`) REFERENCES `item_class` (`itemclass_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_masteritem_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_masteritem_purchuom` FOREIGN KEY (`purch_uom_id`) REFERENCES `uom` (`uom_id`) ON UPDATE CASCADE;
-
---
--- Constraints for table `movement`
---
-ALTER TABLE `movement`
-  ADD CONSTRAINT `fk_movement_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_movement_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `resep`
@@ -816,11 +701,48 @@ WHERE extended_cost = 0 AND qty_invoiced = 0;
 
 -- Tolak data ganda
 ALTER TABLE audit_visit ADD UNIQUE KEY uq_audit (outlet_id, item_number, periode_bulan);
-ALTER TABLE movement ADD UNIQUE KEY uq_movement (item_id, outlet_id, start_date, end_date, remark);
 ALTER TABLE resep ADD UNIQUE KEY uq_resep (item_resep_code, item_id);
 
 -- Nama outlet boleh lebih dari 20 huruf
 ALTER TABLE receiving MODIFY outlet VARCHAR(100) NOT NULL;
+
+-- --------------------------------------------------------
+-- Demo Seed Data Hiro Group (untuk presentasi / demo)
+-- --------------------------------------------------------
+
+-- Tambahan akun demo Auditor & Staff Outlet (password = hash BCrypt "dayen" / sama dgn Superadmin agar mudah demo, atau BCrypt valid)
+INSERT IGNORE INTO `users` (`user_id`, `username`, `password`, `full_name`, `role_id`, `outlet_id`, `status`) VALUES
+(18, 'auditor_hiro', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Auditor Pusat Hiro Group', 2, NULL, 'Active'),
+(19, 'staff_jakpus', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Outlet Jakarta Pusat', 3, 1, 'Active');
+
+-- Isi outlet_id pada data receiving & sales yang sudah ada dan tambah data receiving terkait master_item
+UPDATE receiving SET outlet_id = 1 WHERE outlet_id IS NULL;
+UPDATE sales SET outlet_id = 1 WHERE outlet_id IS NULL;
+
+INSERT IGNORE INTO `receiving` (`receiving_id`, `pop_receipt_number`, `pop_type`, `receipt_date`, `po_number`, `item_number`, `item_description`, `qty_shipped`, `qty_invoiced`, `u_of_m`, `unit_cost`, `extended_cost`, `vendor_id`, `vendor_name`, `posting_status`, `posted_user_id`, `item_class_code`, `clas_flag`, `item_category`, `qty_uom`, `outlet`, `qty_return`, `outlet_id`) VALUES
+(7, '2608SH0000010001', 'Shipment/Invoice', '2026-08-03', '2608PO0000101', 'ITM-001', 'Beras Premium', 100.0000, 100.0000, 'KG', 15500.00, 1550000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'DIRECT ITEM', 1.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(8, '2608SH0000010002', 'Shipment/Invoice', '2026-08-04', '2608PO0000102', 'ITM-002', 'Sirup Vanilla', 12.0000, 12.0000, 'BOX', 85000.00, 1020000.00, 'V002', 'CV Rasa Sentosa', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'BEVERAGE', 12.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(9, '2608SH0000010003', 'Shipment/Invoice', '2026-08-05', '2608PO0000103', 'ITM-003', 'Gelas Plastik 16oz', 500.0000, 500.0000, 'PCS', 550.00, 275000.00, 'V003', 'PT Kemasan Prima', 'Posted', 'dayendels', 'SUPPLIES', 'NON FOOD', 'PACKAGING', 1000.0000, 'Outlet Bekasi Barat hiu', 0.0000, 2),
+(10, '2608SH0000010004', 'Shipment/Invoice', '2026-08-05', '2608PO0000104', 'ITM-004', 'Biji Kopi Arabica 1Kg', 20.0000, 20.0000, 'KG', 125000.00, 2500000.00, 'V004', 'PT Kopi Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'BEVERAGE', 1.0000, 'Outlet Bandung', 0.0000, 3),
+(11, '2608SH0000010005', 'Shipment/Invoice', '2026-08-06', '2608PO0000105', 'ITM-007', 'Gula Pasir 1 Kg', 40.0000, 40.0000, 'PACK', 14500.00, 580000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'DIRECT ITEM', 20.0000, 'Outlet Jakarta Pusat', 0.0000, 1);
+
+-- Resep bahan baku menu Sushi Hiro terhubung ke item sales (SH*)
+INSERT IGNORE INTO `resep` (`resep_id`, `item_resep_code`, `resep_desc`, `item_id`, `final_weight`, `initial_weight`, `waste`, `uom_id`) VALUES
+(2, 'SH00580', 'GOHAN', 1, 18.0000, 20.0000, 10.00, 2),
+(3, 'SH00295', 'SHIOK MAKI', 1, 14.0000, 16.0000, 12.50, 2),
+(4, 'SH00265', 'SALMON MAKI', 1, 12.0000, 15.0000, 20.00, 2),
+(5, 'SH00477', 'ICED OCHA', 7, 1.5000, 2.0000, 25.00, 5),
+(6, 'SH00478', 'HOT OCHA', 7, 1.5000, 2.0000, 25.00, 5),
+(7, 'SH00446', 'HOKKAIDO MILK PUDDING', 2, 0.8000, 1.0000, 20.00, 3);
+
+-- Data demo Audit Visit periode Agustus 2026 (siap tampil di Audit, Dashboard, & Reports + auto End Balance September 2026)
+INSERT IGNORE INTO `audit_visit` (`audit_id`, `outlet_id`, `item_number`, `periode_bulan`, `periode_start`, `periode_end`, `end_balance`, `receiving`, `sales`, `qty_pemakaian`, `qty_waste`, `soh_system`, `audit_qty`) VALUES
+(1, 1, 'ITM-001', '2026-08-01', '2026-08-01', '2026-08-31', 45.0000, 100.0000, 62.0000, 30.0000, 2.5000, 50.5000, -0.5000),
+(2, 1, 'ITM-002', '2026-08-01', '2026-08-01', '2026-08-31', 10.0000, 12.0000, 4.0000, 5.0000, 1.0000, 12.0000, 0.0000),
+(3, 1, 'ITM-003', '2026-08-01', '2026-08-01', '2026-08-31', 25.0000, 0.0000, 0.0000, 15.0000, 2.0000, 8.0000, 0.0000),
+(4, 2, 'ITM-003', '2026-08-01', '2026-08-01', '2026-08-31', 120.0000, 500.0000, 0.0000, 100.0000, 10.0000, 510.0000, -10.0000),
+(5, 3, 'ITM-004', '2026-08-01', '2026-08-01', '2026-08-31', 8.0000, 20.0000, 0.0000, 14.0000, 1.5000, 12.5000, -0.5000),
+(6, 4, 'ITM-005', '2026-08-01', '2026-08-01', '2026-08-31', 12.0000, 0.0000, 0.0000, 4.5000, 0.5000, 7.0000, 0.0000);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

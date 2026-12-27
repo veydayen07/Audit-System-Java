@@ -70,7 +70,7 @@ public class AuditDAO {
      * Mengambil audit_qty dari periode 1 bulan sebelumnya berdasarkan item_number (prioritas outlet sama jika tersedia).
      */
     public BigDecimal findPreviousMonthAuditQty(int outletId, String itemNumber, Date prevPeriodeBulan) {
-        String sqlOutlet = "SELECT soh_system + audit_qty AS audit_qty FROM audit_visit "
+        String sqlOutlet = "SELECT audit_qty FROM audit_visit "
                 + "WHERE outlet_id = ? AND item_number = ? AND periode_bulan = ? "
                 + "ORDER BY audit_id DESC LIMIT 1";
         try (Connection c = DBConnection.connect()) {
@@ -128,26 +128,6 @@ public class AuditDAO {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menghitung Sales dari Recipe: " + DBConnection.pesanError(e), e);
-        }
-    }
-
-    public BigDecimal sumMovementByItemAndPeriod(String itemNumber, int outletId, String remark, Date periodeStart, Date periodeEnd) {
-        String sql = "SELECT COALESCE(SUM(m.qty), 0) AS total "
-                + "FROM movement m "
-                + "INNER JOIN master_item mi ON m.item_id = mi.item_id "
-                + "WHERE mi.item_number = ? AND m.remark = ? AND m.start_date <= ? AND m.end_date >= ? AND m.outlet_id = ?";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, itemNumber);
-            ps.setString(2, remark);
-            ps.setDate(3, periodeEnd);
-            ps.setDate(4, periodeStart);
-            ps.setInt(5, outletId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? nonNull(rs.getBigDecimal("total")) : BigDecimal.ZERO;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Movement (" + remark + "): " + DBConnection.pesanError(e), e);
         }
     }
 

@@ -46,7 +46,7 @@ public class MainFrame extends JFrame {
 
         applyAuthorization();
         updateUserBadge();
-        showModule(SessionManager.get().isStaffOutlet() ? "dataUsage" : "dashboard");
+        showModule(SessionManager.get().isStaffOutlet() ? "soh" : "dashboard");
         int userId = SessionManager.get().getCurrentUser().getUserId();
         Timer cekStatus = new Timer(10000, null);
         cekStatus.addActionListener(e -> {
@@ -118,11 +118,9 @@ public class MainFrame extends JFrame {
         menu.add(masterSubMenu);
 
         addNavItem(menu, "receiving", "Receiving", false);
-        addNavItem(menu, "movement", "Movement", false);
         addNavItem(menu, "soh", "Stock on Hand", false);
         addNavItem(menu, "recipe", "Recipe", false);
         addNavItem(menu, "sales", "Sales", false);
-        addNavItem(menu, "dataUsage", "Data Usage", false);
         addNavItem(menu, "audit", "Audit", false);
         addNavItem(menu, "reports", "Reports", false);
         addNavItem(menu, "about", "About us", false);
@@ -192,7 +190,6 @@ public class MainFrame extends JFrame {
         SessionManager session = SessionManager.get();
         if (session.isStaffOutlet()) {
             addModule("soh", new StockOnHandPanel());
-            addModule("dataUsage", new DataUsagePanel());
             return;
         }
         if (!session.isSuperadmin() && !session.isAuditor()) return;
@@ -208,11 +205,9 @@ public class MainFrame extends JFrame {
             addModule("roleManagement", new RoleManagementPanel());
         }
         addModule("receiving", new ReceivingPanel());
-        addModule("movement", new MovementPanel());
         addModule("soh", new StockOnHandPanel());
         addModule("recipe", new RecipePanel());
         addModule("sales", new SalesPanel());
-        addModule("dataUsage", new DataUsagePanel());
         addModule("audit", new AuditPanel());
         addModule("reports", new ReportsPanel());
         addModule("about", new AboutUsPanel());
@@ -334,7 +329,7 @@ public class MainFrame extends JFrame {
         SessionManager session = SessionManager.get();
         if (!session.isLoggedIn()) return false;
         if (session.isStaffOutlet()) {
-            return "dataUsage".equals(key) || "soh".equals(key);
+            return "soh".equals(key);
         }
         if (!session.isSuperadmin() && !session.isAuditor()) return false;
         if ("userManagement".equals(key) || "roleManagement".equals(key)) return session.isSuperadmin();

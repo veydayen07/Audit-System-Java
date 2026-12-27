@@ -17,7 +17,7 @@ public class DashboardDAO {
         public BigDecimal salesValue = BigDecimal.ZERO;
         public long receivingCount;
         public BigDecimal receivingValue = BigDecimal.ZERO;
-        public long movementCount;
+        public long auditCount;
         public long sohCount;
         public BigDecimal sohQty = BigDecimal.ZERO;
     }
@@ -38,9 +38,9 @@ public class DashboardDAO {
                     s.receivingValue = rs.getBigDecimal("total_val");
                 }
             }
-            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) AS total FROM movement")) {
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) AS total FROM audit_visit")) {
                 if (rs.next()) {
-                    s.movementCount = rs.getLong("total");
+                    s.auditCount = rs.getLong("total");
                 }
             }
             try (ResultSet rs = st.executeQuery("SELECT COUNT(*) AS total, COALESCE(SUM(qty), 0) AS total_qty FROM soh")) {
@@ -66,9 +66,9 @@ public class DashboardDAO {
         } else if ("receiving".equals(type)) {
             tableClause = "FROM receiving";
             appendDateRange(where, params, "receipt_date", "receipt_date", startDate, endDate);
-        } else if ("movement".equals(type)) {
-            tableClause = "FROM movement m";
-            appendDateRange(where, params, "m.end_date", "m.start_date", startDate, endDate);
+        } else if ("audit".equals(type)) {
+            tableClause = "FROM audit_visit av";
+            appendDateRange(where, params, "av.periode_bulan", "av.periode_bulan", startDate, endDate);
         } else {
             tableClause = "FROM soh s";
         }
@@ -100,12 +100,13 @@ public class DashboardDAO {
             appendDateRange(where, params, "receipt_date", "receipt_date", startDate, endDate);
             sql = "SELECT pop_receipt_number, receipt_date, po_number, item_number, item_description, qty_invoiced, extended_cost, vendor_name "
                     + "FROM receiving " + where + " ORDER BY receipt_date DESC, receiving_id DESC LIMIT ? OFFSET ?";
-        } else if ("movement".equals(type)) {
-            appendDateRange(where, params, "m.end_date", "m.start_date", startDate, endDate);
-            sql = "SELECT m.start_date, m.end_date, mi.item_number, mi.item_desc, m.qty, m.remark, o.outlet_name "
-                    + "FROM movement m LEFT JOIN master_item mi ON m.item_id = mi.item_id "
-                    + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id "
-                    + where + " ORDER BY m.movement_id DESC LIMIT ? OFFSET ?";
+        } else if ("audit".equals(type)) {
+            appendDateRange(where, params, "av.periode_bulan", "av.periode_bulan", startDate, endDate);
+            sql = "SELECT o.outlet_name, av.item_number, mi.item_desc, DATE_FORMAT(av.periode_bulan, '%Y-%m') AS periode, "
+                    + "av.end_balance, av.receiving, av.sales, av.qty_pemakaian, av.qty_waste, av.soh_system, av.audit_qty "
+                    + "FROM audit_visit av LEFT JOIN outlet o ON av.outlet_id = o.outlet_id "
+                    + "LEFT JOIN master_item mi ON av.item_number = mi.item_number "
+                    + where + " ORDER BY av.periode_bulan DESC, av.audit_id DESC LIMIT ? OFFSET ?";
         } else {
             sql = "SELECT s.soh_id, mi.item_number, mi.item_desc, o.outlet_name, s.qty "
                     + "FROM soh s LEFT JOIN master_item mi ON s.item_id = mi.item_id "
@@ -145,14 +146,19 @@ public class DashboardDAO {
                             Fmt.rupiah2(rs.getBigDecimal("extended_cost")),
                             nvl(rs.getString("vendor_name"))
                         });
-                    } else if ("movement".equals(type)) {
+                    } else if ("audit".equals(type)) {
                         rows.add(new String[]{
-                            Fmt.date(rs.getDate("start_date")) + " - " + Fmt.date(rs.getDate("end_date")),
+                            nvl(rs.getString("outlet_name")),
                             nvl(rs.getString("item_number")),
                             nvl(rs.getString("item_desc")),
-                            Fmt.dec2(rs.getBigDecimal("qty")),
-                            nvl(rs.getString("remark")),
-                            nvl(rs.getString("outlet_name"))
+                            nvl(rs.getString("periode")),
+                            Fmt.dec4(rs.getBigDecimal("end_balance")),
+                            Fmt.dec4(rs.getBigDecimal("receiving")),
+                            Fmt.dec4(rs.getBigDecimal("sales")),
+                            Fmt.dec4(rs.getBigDecimal("qty_pemakaian")),
+                            Fmt.dec4(rs.getBigDecimal("qty_waste")),
+                            Fmt.dec4(rs.getBigDecimal("soh_system")),
+                            Fmt.dec4(rs.getBigDecimal("audit_qty"))
                         });
                     } else {
                         rows.add(new String[]{

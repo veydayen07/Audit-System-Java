@@ -27,8 +27,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final JLabel subSales = new JLabel("0 sales transactions");
     private final JLabel valRecv = new JLabel("Rp 0");
     private final JLabel subRecv = new JLabel("0 receipts recorded");
-    private final JLabel valMove = new JLabel("0");
-    private final JLabel subMove = new JLabel("Movement logs registered");
+    private final JLabel valAudit = new JLabel("0");
+    private final JLabel subAudit = new JLabel("Audit visits recorded");
     private final JLabel valSoh = new JLabel("0");
     private final JLabel subSoh = new JLabel("Total active items in stock");
 
@@ -70,7 +70,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         titleBlock.setOpaque(false);
         titleBlock.add(Theme.pageTitle("System Reports & Analytics"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Comprehensive summary of sales, receiving, inventory movement, and stock levels."));
+        titleBlock.add(Theme.pageSubtitle("Comprehensive summary of sales, receiving, audit records, and stock levels."));
         JButton btnExport = Theme.primaryButton("Print / Export Report");
         topRow.add(titleBlock, BorderLayout.WEST);
         topRow.add(btnExport, BorderLayout.EAST);
@@ -85,7 +85,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         kpiGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 108));
         kpiGrid.add(buildKpiCard("Total Sales Amount", valSales, subSales, Theme.PRIMARY));
         kpiGrid.add(buildKpiCard("Total Receiving Value", valRecv, subRecv, new Color(0x04, 0x78, 0x57)));
-        kpiGrid.add(buildKpiCard("Stock Movements", valMove, subMove, new Color(0x1D, 0x4E, 0xD8)));
+        kpiGrid.add(buildKpiCard("Audit Records", valAudit, subAudit, new Color(0x1D, 0x4E, 0xD8)));
         kpiGrid.add(buildKpiCard("Stock On Hand Qty", valSoh, subSoh, new Color(0xB4, 0x53, 0x09)));
         content.add(kpiGrid);
         content.add(Box.createVerticalStrut(18));
@@ -97,7 +97,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
         cbType.addItem(new ReportTypeOption("sales", "Sales Report"));
         cbType.addItem(new ReportTypeOption("receiving", "Receiving Report"));
-        cbType.addItem(new ReportTypeOption("movement", "Stock Movement Report"));
+        cbType.addItem(new ReportTypeOption("audit", "Audit Report"));
         cbType.addItem(new ReportTypeOption("soh", "Stock on Hand Report"));
         cbType.setPreferredSize(new Dimension(160, 36));
         dpStartDate.setPreferredSize(new Dimension(150, 36));
@@ -214,8 +214,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
             subSales.setText(Fmt.intNum(s.salesCount) + " sales transactions");
             valRecv.setText(Fmt.rupiah(s.receivingValue));
             subRecv.setText(Fmt.intNum(s.receivingCount) + " receipts recorded");
-            valMove.setText(Fmt.intNum(s.movementCount));
-            subMove.setText("Movement logs registered");
+            valAudit.setText(Fmt.intNum(s.auditCount));
+            subAudit.setText("Audit visits recorded");
             valSoh.setText(Fmt.intNum(s.sohQty.longValue()));
             subSoh.setText("Total active items in stock");
             loadReportTable();
@@ -230,8 +230,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 return new String[]{"No Invoice", "Item Number", "Item Description", "Quantity", "Unit Price", "Extended Price", "Date"};
             case "receiving":
                 return new String[]{"Receipt No", "Date", "PO Number", "Item Number", "Description", "Qty Invoiced", "Extended Cost", "Vendor"};
-            case "movement":
-                return new String[]{"Period", "Item Number", "Item Description", "Qty", "Remark", "Outlet"};
+            case "audit":
+                return new String[]{"Outlet", "Item Number", "Item Description", "Periode", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH Sistem", "Audit Qty"};
             default:
                 return new String[]{"SOH ID", "Item Number", "Item Description", "Outlet", "Stock Qty"};
         }
@@ -243,8 +243,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 return new int[]{150, 120, 260, 100, 130, 140, 110};
             case "receiving":
                 return new int[]{150, 105, 140, 120, 230, 110, 140, 180};
-            case "movement":
-                return new int[]{190, 125, 240, 100, 120, 180};
+            case "audit":
+                return new int[]{140, 100, 180, 80, 95, 95, 95, 95, 85, 95, 95};
             default:
                 return new int[]{100, 150, 300, 240, 140};
         }
@@ -299,8 +299,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
             }
 
             List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), Integer.MAX_VALUE, 0);
-            String[] kpiTitles = {"TOTAL SALES AMOUNT", "TOTAL RECEIVING VALUE", "STOCK MOVEMENTS", "STOCK ON HAND QTY"};
-            String[] kpiValues = {valSales.getText(), valRecv.getText(), valMove.getText(), valSoh.getText()};
+            String[] kpiTitles = {"TOTAL SALES AMOUNT", "TOTAL RECEIVING VALUE", "AUDIT RECORDS", "STOCK ON HAND QTY"};
+            String[] kpiValues = {valSales.getText(), valRecv.getText(), valAudit.getText(), valSoh.getText()};
             PdfExportUtil.exportDashboardReport(opt.label, columnsFor(opt.key), rows, kpiTitles, kpiValues, out);
             Theme.showSuccess(this, "Laporan PDF berhasil disimpan:\n" + out.getAbsolutePath());
         } catch (Exception ex) {

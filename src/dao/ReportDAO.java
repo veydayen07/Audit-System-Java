@@ -48,12 +48,10 @@ public class ReportDAO {
                 return loadAuditReport(outletId, startDate, endDate);
             case "recipe":
                 return loadRecipeReport(outletId);
-            case "movement":
-                return loadMovementReport(outletId, startDate, endDate);
             case "receiving":
                 return loadReceivingReport(outletId, startDate, endDate);
-            case "soh_usage":
-                return loadSohUsageReport(outletId, startDate, endDate);
+            case "soh":
+                return loadSohReport(outletId, startDate, endDate);
             default:
                 return loadSalesReport(outletId, startDate, endDate);
         }
@@ -217,90 +215,6 @@ public class ReportDAO {
         );
     }
 
-    private ReportResult loadMovementReport(int outletId, String startDate, String endDate) {
-        StringBuilder sql = new StringBuilder(
-                "SELECT m.start_date, m.end_date, o.outlet_name, mi.item_number, mi.item_desc, "
-                + "m.qty, u.uom_name, m.remark, (mi.current_cost * m.qty) AS extended_cost, m.note "
-                + "FROM movement m "
-                + "LEFT JOIN master_item mi ON m.item_id = mi.item_id "
-                + "LEFT JOIN uom u ON mi.base_uom_id = u.uom_id "
-                + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id WHERE 1=1");
-        List<Object> params = new ArrayList<>();
-        if (outletId > 0) {
-            sql.append(" AND m.outlet_id = ?");
-            params.add(outletId);
-        }
-        if (hasVal(startDate)) {
-            sql.append(" AND m.end_date >= ?");
-            params.add(startDate);
-        }
-        if (hasVal(endDate)) {
-            sql.append(" AND m.start_date <= ?");
-            params.add(endDate);
-        }
-        sql.append(" ORDER BY m.movement_id DESC");
-
-        List<Map<String, ?>> rows = new ArrayList<>();
-        ChartSeriesData chart = new ChartSeriesData();
-        chart.barTitle = "Extended Cost Movement per Item (Top 10)";
-        chart.barXTitle = "Item";
-        chart.barYTitle = "Extended Cost (Rp)";
-        chart.barSeries1Name = "Extended Cost";
-        chart.pieTitle = "Komposisi Biaya: Waste vs Pemakaian";
-
-        Map<String, BigDecimal> itemCost = new LinkedHashMap<>();
-        Map<String, BigDecimal> remarkCost = new LinkedHashMap<>();
-
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = prepare(c, sql.toString(), params);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                String itemNo = nvl(rs.getString("item_number"));
-                String remark = nvl(rs.getString("remark"));
-                BigDecimal extCost = nz(rs.getBigDecimal("extended_cost"));
-
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("periode", Fmt.date(rs.getDate("start_date")) + " - " + Fmt.date(rs.getDate("end_date")));
-                m.put("outlet_name", nvl(rs.getString("outlet_name")));
-                m.put("item_number", itemNo);
-                m.put("item_desc", nvl(rs.getString("item_desc")));
-                m.put("qty", Fmt.dec2(rs.getBigDecimal("qty")));
-                m.put("uom_name", nvl(rs.getString("uom_name")));
-                m.put("remark", remark);
-                m.put("extended_cost", Fmt.rupiah2(extCost));
-                m.put("note", nvl(rs.getString("note")));
-                rows.add(m);
-
-                if (!itemNo.isEmpty()) {
-                    itemCost.merge(itemNo, extCost, BigDecimal::add);
-                }
-                if (!remark.isEmpty()) {
-                    remarkCost.merge(remark, extCost, BigDecimal::add);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report Movement: " + DBConnection.pesanError(e), e);
-        }
-
-        itemCost.entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(10).forEach(e -> {
-            chart.barCategories.add(e.getKey());
-            chart.barValues1.add(e.getValue().doubleValue());
-        });
-        remarkCost.forEach((k, v) -> {
-            if (v.compareTo(BigDecimal.ZERO) > 0) {
-                chart.pieSlices.put(k, v.doubleValue());
-            }
-        });
-
-        return new ReportResult(
-                new String[]{"Periode", "Outlet", "Item No", "Item Description", "Qty", "UoM", "Remark", "Extended Cost", "Keterangan"},
-                new int[]{170, 135, 100, 175, 80, 65, 90, 125, 170},
-                new String[]{"periode", "outlet_name", "item_number", "item_desc", "qty", "uom_name", "remark", "extended_cost", "note"},
-                rows,
-                chart
-        );
-    }
-
     private ReportResult loadReceivingReport(int outletId, String startDate, String endDate) {
         StringBuilder sql = new StringBuilder(
                 "SELECT receipt_date, pop_receipt_number, po_number, item_number, item_description, "
@@ -383,40 +297,34 @@ public class ReportDAO {
         );
     }
 
-    private ReportResult loadSohUsageReport(int outletId, String startDate, String endDate) {
-        StringBuilder usageWhere = new StringBuilder();
+    private ReportResult loadSohReport(int outletId, String startDate, String endDate) {
         List<Object> params = new ArrayList<>();
-        if (hasVal(startDate)) {
-            usageWhere.append(" AND usage_date >= ?");
-            params.add(startDate);
-        }
-        if (hasVal(endDate)) {
-            usageWhere.append(" AND usage_date <= ?");
-            params.add(endDate);
-        }
-
         StringBuilder sql = new StringBuilder(
                 "SELECT o.outlet_name, mi.item_number, mi.item_desc, s.date_soh, s.qty AS soh_qty, "
-                + "COALESCE(du.total_usage, 0) AS total_usage, mi.current_cost, (s.qty * mi.current_cost) AS stock_value "
+                + "mi.current_cost, (s.qty * mi.current_cost) AS stock_value "
                 + "FROM soh s "
                 + "LEFT JOIN master_item mi ON s.item_id = mi.item_id "
-                + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id "
-                + "LEFT JOIN (SELECT item_id, outlet_id, SUM(qty) AS total_usage FROM data_usage WHERE 1=1"
-                + usageWhere + " GROUP BY item_id, outlet_id) du "
-                + "ON s.item_id = du.item_id AND s.outlet_id = du.outlet_id WHERE 1=1");
+                + "LEFT JOIN outlet o ON s.outlet_id = o.outlet_id WHERE 1=1");
         if (outletId > 0) {
             sql.append(" AND s.outlet_id = ?");
             params.add(outletId);
+        }
+        if (hasVal(startDate)) {
+            sql.append(" AND s.date_soh >= ?");
+            params.add(startDate);
+        }
+        if (hasVal(endDate)) {
+            sql.append(" AND s.date_soh <= ?");
+            params.add(endDate);
         }
         sql.append(" ORDER BY stock_value DESC, s.soh_id DESC");
 
         List<Map<String, ?>> rows = new ArrayList<>();
         ChartSeriesData chart = new ChartSeriesData();
-        chart.barTitle = "SOH Qty vs Total Data Usage (Top 10)";
+        chart.barTitle = "Top 10 Item Stock on Hand (Qty)";
         chart.barXTitle = "Item";
-        chart.barYTitle = "Qty";
+        chart.barYTitle = "SOH Qty";
         chart.barSeries1Name = "SOH Qty";
-        chart.barSeries2Name = "Total Usage";
         chart.pieTitle = "Valuasi Persediaan per Outlet (Rp)";
 
         Map<String, BigDecimal> outletVal = new LinkedHashMap<>();
@@ -428,7 +336,6 @@ public class ReportDAO {
                 String outlet = nvl(rs.getString("outlet_name"));
                 String itemNo = nvl(rs.getString("item_number"));
                 BigDecimal sohQty = nz(rs.getBigDecimal("soh_qty"));
-                BigDecimal usage = nz(rs.getBigDecimal("total_usage"));
                 BigDecimal val = nz(rs.getBigDecimal("stock_value"));
 
                 Map<String, Object> m = new LinkedHashMap<>();
@@ -437,21 +344,19 @@ public class ReportDAO {
                 m.put("item_desc", nvl(rs.getString("item_desc")));
                 m.put("date_soh", Fmt.date(rs.getDate("date_soh")));
                 m.put("soh_qty", Fmt.dec2(sohQty));
-                m.put("total_usage", Fmt.dec2(usage));
                 m.put("current_cost", Fmt.rupiah2(nz(rs.getBigDecimal("current_cost"))));
                 m.put("stock_value", Fmt.rupiah2(val));
                 rows.add(m);
 
                 if (chart.barCategories.size() < 10) {
-                    chart.barCategories.add(itemNo);
+                    chart.barCategories.add(itemNo + (outlet.isEmpty() ? "" : " (" + outlet + ")"));
                     chart.barValues1.add(sohQty.doubleValue());
-                    chart.barValues2.add(usage.doubleValue());
                 }
                 String key = outlet.isEmpty() ? "Unknown" : outlet;
                 outletVal.merge(key, val, BigDecimal::add);
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal memuat Report SOH & Data Usage: " + DBConnection.pesanError(e), e);
+            throw new RuntimeException("Gagal memuat Report Stock on Hand: " + DBConnection.pesanError(e), e);
         }
 
         outletVal.forEach((k, v) -> {
@@ -461,9 +366,9 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Outlet", "Item No", "Item Description", "SOH Date", "SOH Qty", "Total Usage", "Current Cost", "Stock Value"},
-                new int[]{150, 105, 190, 95, 95, 100, 125, 135},
-                new String[]{"outlet_name", "item_number", "item_desc", "date_soh", "soh_qty", "total_usage", "current_cost", "stock_value"},
+                new String[]{"Outlet", "Item No", "Item Description", "SOH Date", "SOH Qty", "Current Cost", "Stock Value"},
+                new int[]{165, 115, 220, 105, 105, 135, 145},
+                new String[]{"outlet_name", "item_number", "item_desc", "date_soh", "soh_qty", "current_cost", "stock_value"},
                 rows,
                 chart
         );

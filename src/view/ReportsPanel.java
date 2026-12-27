@@ -67,7 +67,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Reports & Charts"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Cetak dan pratinjau 6 laporan utama dengan JasperViewer serta analisis grafik interaktif XChart."));
+        titleBlock.add(Theme.pageSubtitle("Cetak dan pratinjau 5 laporan utama dengan JasperViewer serta analisis grafik interaktif XChart."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(16));
 
@@ -78,10 +78,9 @@ public class ReportsPanel extends JPanel implements Refreshable {
 
         cbType.addItem(new ReportTypeOption("audit", "1. Report Hasil Audit", "report_audit.jrxml", "Report Hasil Audit"));
         cbType.addItem(new ReportTypeOption("recipe", "2. Report Recipe & Bahan Baku", "report_recipe.jrxml", "Report Recipe & Bahan Baku"));
-        cbType.addItem(new ReportTypeOption("movement", "3. Report Stock Movement", "report_movement.jrxml", "Report Stock Movement"));
-        cbType.addItem(new ReportTypeOption("receiving", "4. Report Receiving", "report_receiving.jrxml", "Report Receiving"));
-        cbType.addItem(new ReportTypeOption("soh_usage", "5. Report SOH & Data Usage", "report_soh_usage.jrxml", "Report Stock on Hand & Data Usage"));
-        cbType.addItem(new ReportTypeOption("sales", "6. Report Sales", "report_sales.jrxml", "Report Sales"));
+        cbType.addItem(new ReportTypeOption("receiving", "3. Report Receiving", "report_receiving.jrxml", "Report Receiving"));
+        cbType.addItem(new ReportTypeOption("soh", "4. Report Stock on Hand", "report_soh.jrxml", "Report Stock on Hand"));
+        cbType.addItem(new ReportTypeOption("sales", "5. Report Sales", "report_sales.jrxml", "Report Sales"));
 
         JPanel filterGrid = new JPanel(new GridBagLayout());
         filterGrid.setBackground(Color.WHITE);

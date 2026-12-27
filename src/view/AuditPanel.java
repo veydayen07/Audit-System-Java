@@ -13,6 +13,10 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import model.AuditVisit;
 import model.MasterItem;
 import model.Outlet;
@@ -20,7 +24,7 @@ import util.*;
 
 /**
  * Modul Audit (audit_visit): hasil rekonsiliasi stok akhir dari End Balance, Receiving,
- * Sales (Recipe Ext Qty), Movement (Pemakaian & Waste), dan perbandingan dengan Stock on Hand.
+ * Sales (Recipe Ext Qty), Pemakaian & Waste (input manual), serta perbandingan dengan Stock on Hand.
  */
 public class AuditPanel extends JPanel implements Refreshable {
 
@@ -37,8 +41,8 @@ public class AuditPanel extends JPanel implements Refreshable {
     private final JTextField txtEndBalance = Theme.textField("Input manual / auto dari bulan sebelumnya");
     private final JTextField txtReceiving = Theme.readOnlyField("0");
     private final JTextField txtSales = Theme.readOnlyField("0");
-    private final JTextField txtPemakaian = Theme.readOnlyField("0");
-    private final JTextField txtWaste = Theme.readOnlyField("0");
+    private final JTextField txtPemakaian = Theme.textField("0");
+    private final JTextField txtWaste = Theme.textField("0");
     private final JTextField txtSoh = Theme.readOnlyField("0");
 
     private final JTextField txtSearch = Theme.textField("Search outlet, item, periode...");
@@ -86,7 +90,7 @@ public class AuditPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Audit"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Rekonsiliasi akhir stok berdasarkan End Balance, Receiving, Sales (Recipe), Pemakaian, Waste, dan Stock on Hand."));
+        titleBlock.add(Theme.pageSubtitle("Rekonsiliasi akhir stok berdasarkan End Balance, Receiving, Sales (Recipe), Pemakaian (Manual), Waste (Manual), dan Stock on Hand."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(18));
 
@@ -159,17 +163,17 @@ public class AuditPanel extends JPanel implements Refreshable {
 
         tableModel = new DefaultTableModel(new Object[]{
                 "No", "Outlet Name", "Item Number", "Item Description", "UoM", "Qty Purchase UoM",
-                "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Actions"
+                "Periode Bulan", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Actions"
         }, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return c == 13; }
+            @Override public boolean isCellEditable(int r, int c) { return c == 14; }
         };
         table = new JTable(tableModel);
         JScrollPane sp = Theme.wrapTable(table);
         sp.setPreferredSize(new Dimension(800, 290));
         Theme.applyColumnWidths(table, new int[]{
-                55, 150, 110, 180, 75, 115, 105, 105, 105, 105, 105, 110, 110, 78
+                55, 150, 110, 180, 75, 115, 125, 105, 105, 105, 105, 105, 110, 110, 78
         });
-        TableActionColumn.attach(table, 13, null, this::handleDelete);
+        TableActionColumn.attach(table, 14, null, this::handleDelete);
 
         paginationBar = new PaginationBar(p -> { currentPage = p; loadTable(); });
         tableCard.add(sp, BorderLayout.CENTER);
@@ -189,11 +193,16 @@ public class AuditPanel extends JPanel implements Refreshable {
         mpPeriode.addChangeListener(() -> {
             if (!updatingFields) recalculateFormValues();
         });
-        txtEndBalance.getDocument().addDocumentListener(new DocumentListener() {
+        DocumentListener sohRecalcListener = new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { if (!updatingFields) recalcSoh(); }
             @Override public void removeUpdate(DocumentEvent e) { if (!updatingFields) recalcSoh(); }
             @Override public void changedUpdate(DocumentEvent e) { if (!updatingFields) recalcSoh(); }
-        });
+        };
+        txtEndBalance.getDocument().addDocumentListener(sohRecalcListener);
+        installNumericFilter(txtPemakaian);
+        installNumericFilter(txtWaste);
+        txtPemakaian.getDocument().addDocumentListener(sohRecalcListener);
+        txtWaste.getDocument().addDocumentListener(sohRecalcListener);
 
         btnAdd.addActionListener(e -> handleAdd());
         btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
@@ -325,8 +334,6 @@ public class AuditPanel extends JPanel implements Refreshable {
             Date akhir = mpPeriode.getPeriodeEndSqlDate();
             curReceiving = dao.sumReceivingByItemNumber(itemNumber, outletId, mulai, akhir);
             curSales = dao.sumRecipeExtQtyByItemNumber(itemNumber, outletId, mulai, akhir);
-            curPemakaian = dao.sumMovementByItemAndPeriod(itemNumber, outletId, "Pemakaian", mulai, akhir);
-            curWaste = dao.sumMovementByItemAndPeriod(itemNumber, outletId, "Waste", mulai, akhir);
 
             updatingFields = true;
             try {
@@ -339,12 +346,14 @@ public class AuditPanel extends JPanel implements Refreshable {
                     }
                     setEndBalanceEditable(true);
                 }
+                if (!contextKey.equals(lastContextKey)) {
+                    txtPemakaian.setText("");
+                    txtWaste.setText("");
+                }
                 lastContextKey = contextKey;
 
                 txtReceiving.setText(Fmt.dec4(curReceiving));
                 txtSales.setText(Fmt.dec4(curSales));
-                txtPemakaian.setText(Fmt.dec4(curPemakaian));
-                txtWaste.setText(Fmt.dec4(curWaste));
                 recalcSoh();
             } finally {
                 updatingFields = false;
@@ -360,8 +369,32 @@ public class AuditPanel extends JPanel implements Refreshable {
         txtEndBalance.setForeground(editable ? Theme.TEXT_PRIMARY : Theme.TEXT_MUTED);
     }
 
+    private void installNumericFilter(JTextField field) {
+        ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
+                String cur = fb.getDocument().getText(0, fb.getDocument().getLength());
+                String next = cur.substring(0, offset) + (text == null ? "" : text) + cur.substring(offset + length);
+                if (isValidNumericInput(next)) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+
+            @Override
+            public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs) throws BadLocationException {
+                replace(fb, offset, 0, text, attrs);
+            }
+        });
+    }
+
+    private boolean isValidNumericInput(String text) {
+        return text.isEmpty() || text.matches("\\d*(\\.\\d*)?");
+    }
+
     private void recalcSoh() {
         BigDecimal endBalance = Fmt.parseDecimal(txtEndBalance.getText(), BigDecimal.ZERO);
+        curPemakaian = Fmt.parseDecimal(txtPemakaian.getText(), BigDecimal.ZERO);
+        curWaste = Fmt.parseDecimal(txtWaste.getText(), BigDecimal.ZERO);
         BigDecimal inflow = endBalance.add(curReceiving);
         BigDecimal outflow = curSales.add(curPemakaian).add(curWaste);
         curSoh = inflow.subtract(outflow);
@@ -386,6 +419,7 @@ public class AuditPanel extends JPanel implements Refreshable {
                     a.getItemDesc(),
                     a.getBaseUomName(),
                     a.getQtyPurchUom(),
+                    MonthPickerField.formatIndonesian(a.getPeriodeBulan()),
                     Fmt.dec4(a.getEndBalance()),
                     Fmt.dec4(a.getReceiving()),
                     Fmt.dec4(a.getSales()),
@@ -420,6 +454,15 @@ public class AuditPanel extends JPanel implements Refreshable {
             endBalance = new BigDecimal(rawEnd.replace(",", ""));
         } catch (NumberFormatException ex) {
             Theme.showError(this, "Format End Balance harus berupa angka yang valid.");
+            return;
+        }
+        String rawPemakaian = txtPemakaian.getText().trim();
+        String rawWaste = txtWaste.getText().trim();
+        try {
+            if (!rawPemakaian.isEmpty()) new BigDecimal(rawPemakaian);
+            if (!rawWaste.isEmpty()) new BigDecimal(rawWaste);
+        } catch (NumberFormatException ex) {
+            Theme.showError(this, "Format Pemakaian dan Waste harus berupa angka yang valid.");
             return;
         }
 

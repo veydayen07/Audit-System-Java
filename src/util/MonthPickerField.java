@@ -89,7 +89,13 @@ public class MonthPickerField extends JPanel {
         }
     }
 
-    private String formatIndonesian(YearMonth ym) {
+    public static String formatIndonesian(Date sqlDate) {
+        if (sqlDate == null) return "";
+        return formatIndonesian(YearMonth.from(sqlDate.toLocalDate()));
+    }
+
+    public static String formatIndonesian(YearMonth ym) {
+        if (ym == null) return "";
         return MONTHS_ID[ym.getMonthValue() - 1] + " - " + ym.getYear();
     }
 

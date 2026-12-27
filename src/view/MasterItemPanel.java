@@ -163,7 +163,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         JPanel info = Theme.infoGrid(new String[][]{
             {"Standardization", "Ensure standard units are defined to prevent confusion during stock counts and audit verifications."},
             {"Audit Trail", "Every modification to a Master Item is recorded with a timestamp and system logs."},
-            {"Downstream Impact", "Master items defined here are referenced across SOH, Data Usage, Movement, and Recipe logs."}
+            {"Downstream Impact", "Master items defined here are referenced across SOH, Recipe, and Audit logs."}
         });
         info.setAlignmentX(Component.LEFT_ALIGNMENT);
         info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
