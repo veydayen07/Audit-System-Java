@@ -735,6 +735,11 @@ INSERT IGNORE INTO `resep` (`resep_id`, `item_resep_code`, `resep_desc`, `item_i
 (6, 'SH00478', 'HOT OCHA', 7, 1.5000, 2.0000, 25.00, 5),
 (7, 'SH00446', 'HOKKAIDO MILK PUDDING', 2, 0.8000, 1.0000, 20.00, 3);
 
+-- Default SOH untuk item baru (0 qty) serta stok demo item 7
+INSERT IGNORE INTO `soh` (`item_id`, `outlet_id`, `qty`, `date_soh`) VALUES
+(7, 3, 25.00, '2026-08-05'),
+(8, 2, 0.00, '2026-08-05');
+
 -- Data demo Audit Visit periode Agustus 2026 (audit_qty = Qty Stock on Hand dari tabel soh; Variance = audit_qty - soh_system)
 INSERT IGNORE INTO `audit_visit` (`audit_id`, `outlet_id`, `item_number`, `periode_bulan`, `periode_start`, `periode_end`, `end_balance`, `receiving`, `sales`, `qty_pemakaian`, `qty_waste`, `soh_system`, `audit_qty`) VALUES
 (1, 1, 'ITM-001', '2026-08-01', '2026-08-01', '2026-08-31', 45.0000, 100.0000, 62.0000, 30.0000, 2.5000, 50.5000, 50.0000),

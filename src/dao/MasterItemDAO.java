@@ -110,20 +110,47 @@ public class MasterItemDAO {
                 + "item_number, item_desc, itemclass_id, base_uom_id, purch_uom_id, "
                 + "standart_cost, current_cost, qty_purch_uom, price_list, item_category_id, outlet_id"
                 + ") VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, m.getItemNumber());
-            ps.setString(2, m.getItemDesc());
-            ps.setInt(3, m.getItemClassId());
-            ps.setInt(4, m.getBaseUomId());
-            ps.setInt(5, m.getPurchUomId());
-            ps.setBigDecimal(6, m.getStandartCost());
-            ps.setBigDecimal(7, m.getCurrentCost());
-            ps.setInt(8, m.getQtyPurchUom());
-            ps.setBigDecimal(9, m.getPriceList());
-            ps.setInt(10, m.getItemCategoryId());
-            ps.setInt(11, m.getOutletId());
-            ps.executeUpdate();
+        String sohSql = "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())";
+        try (Connection c = DBConnection.connect()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                ps.setString(1, m.getItemNumber());
+                ps.setString(2, m.getItemDesc());
+                ps.setInt(3, m.getItemClassId());
+                ps.setInt(4, m.getBaseUomId());
+                ps.setInt(5, m.getPurchUomId());
+                ps.setBigDecimal(6, m.getStandartCost());
+                ps.setBigDecimal(7, m.getCurrentCost());
+                ps.setInt(8, m.getQtyPurchUom());
+                ps.setBigDecimal(9, m.getPriceList());
+                ps.setInt(10, m.getItemCategoryId());
+                ps.setInt(11, m.getOutletId());
+                ps.executeUpdate();
+
+                int newItemId = -1;
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        newItemId = keys.getInt(1);
+                    }
+                }
+                if (newItemId > 0 && m.getOutletId() > 0) {
+                    try (PreparedStatement sohPs = c.prepareStatement(sohSql)) {
+                        sohPs.setInt(1, newItemId);
+                        sohPs.setInt(2, m.getOutletId());
+                        sohPs.executeUpdate();
+                    }
+                }
+                c.commit();
+            } catch (SQLException ex) {
+                try {
+                    c.rollback();
+                } catch (SQLException ignore) {}
+                throw ex;
+            } finally {
+                try {
+                    c.setAutoCommit(true);
+                } catch (SQLException ignore) {}
+            }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah Master Item: " + DBConnection.pesanError(e), e);
         }
@@ -157,6 +184,15 @@ public class MasterItemDAO {
             ps.setInt(11, m.getOutletId());
             ps.setInt(12, m.getItemId());
             ps.executeUpdate();
+
+            if (m.getOutletId() > 0) {
+                try (PreparedStatement sohPs = c.prepareStatement(
+                        "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())")) {
+                    sohPs.setInt(1, m.getItemId());
+                    sohPs.setInt(2, m.getOutletId());
+                    sohPs.executeUpdate();
+                }
+            }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mengubah Master Item: " + DBConnection.pesanError(e), e);
         }

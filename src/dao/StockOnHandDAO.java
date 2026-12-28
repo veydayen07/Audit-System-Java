@@ -109,6 +109,133 @@ public class StockOnHandDAO {
         return findDuplicateSohId(itemId, outletId, excludeSohId);
     }
 
+    public BigDecimal findCurrentQty(int itemId, int outletId) {
+        String sql = "SELECT qty FROM soh WHERE item_id = ? AND outlet_id = ? LIMIT 1";
+        try (Connection c = DBConnection.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, outletId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    BigDecimal q = rs.getBigDecimal("qty");
+                    return q == null ? BigDecimal.ZERO : q;
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memeriksa qty Stock on Hand: " + DBConnection.pesanError(e), e);
+        }
+    }
+
+    public BigDecimal findCurrentQtyForOutlet(int itemId, int outletId) {
+        requireOutletId(outletId);
+        return findCurrentQty(itemId, outletId);
+    }
+
+    public BigDecimal stockIn(int itemId, int outletId, BigDecimal qty) {
+        requirePositiveQty(qty);
+        try (Connection c = DBConnection.connect()) {
+            c.setAutoCommit(false);
+            try {
+                int updated;
+                try (PreparedStatement up = c.prepareStatement(
+                        "UPDATE soh SET qty = qty + ?, date_soh = CURDATE() WHERE item_id = ? AND outlet_id = ?")) {
+                    up.setBigDecimal(1, qty);
+                    up.setInt(2, itemId);
+                    up.setInt(3, outletId);
+                    updated = up.executeUpdate();
+                }
+                if (updated == 0) {
+                    try (PreparedStatement ins = c.prepareStatement(
+                            "INSERT INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, ?, CURDATE())")) {
+                        ins.setInt(1, itemId);
+                        ins.setInt(2, outletId);
+                        ins.setBigDecimal(3, qty);
+                        ins.executeUpdate();
+                    }
+                }
+                BigDecimal newQty = fetchQtyLocked(c, itemId, outletId);
+                c.commit();
+                return newQty == null ? qty : newQty;
+            } catch (SQLException | RuntimeException ex) {
+                try { c.rollback(); } catch (SQLException ignore) {}
+                throw ex;
+            } finally {
+                try { c.setAutoCommit(true); } catch (SQLException ignore) {}
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal melakukan Stock In: " + DBConnection.pesanError(e), e);
+        }
+    }
+
+    public BigDecimal stockInForOutlet(int itemId, int outletId, BigDecimal qty) {
+        requireOutletId(outletId);
+        return stockIn(itemId, outletId, qty);
+    }
+
+    public BigDecimal stockOut(int itemId, int outletId, BigDecimal qty) {
+        requirePositiveQty(qty);
+        try (Connection c = DBConnection.connect()) {
+            c.setAutoCommit(false);
+            try {
+                BigDecimal curQty = fetchQtyLocked(c, itemId, outletId);
+                if (curQty == null || curQty.compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new IllegalStateException("Stok saat ini kosong (0 qty), tidak dapat melakukan Stock Out.");
+                }
+                if (curQty.compareTo(qty) < 0) {
+                    throw new IllegalStateException("Qty Stock Out (" + qty.stripTrailingZeros().toPlainString()
+                            + ") melebihi stok tersedia (" + curQty.stripTrailingZeros().toPlainString() + ").");
+                }
+                try (PreparedStatement up = c.prepareStatement(
+                        "UPDATE soh SET qty = qty - ?, date_soh = CURDATE() WHERE item_id = ? AND outlet_id = ? AND qty >= ?")) {
+                    up.setBigDecimal(1, qty);
+                    up.setInt(2, itemId);
+                    up.setInt(3, outletId);
+                    up.setBigDecimal(4, qty);
+                    if (up.executeUpdate() == 0) {
+                        throw new IllegalStateException("Stok tidak mencukupi untuk Stock Out.");
+                    }
+                }
+                BigDecimal newQty = fetchQtyLocked(c, itemId, outletId);
+                c.commit();
+                return newQty == null ? BigDecimal.ZERO : newQty;
+            } catch (SQLException | RuntimeException ex) {
+                try { c.rollback(); } catch (SQLException ignore) {}
+                throw ex;
+            } finally {
+                try { c.setAutoCommit(true); } catch (SQLException ignore) {}
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal melakukan Stock Out: " + DBConnection.pesanError(e), e);
+        }
+    }
+
+    public BigDecimal stockOutForOutlet(int itemId, int outletId, BigDecimal qty) {
+        requireOutletId(outletId);
+        return stockOut(itemId, outletId, qty);
+    }
+
+    private BigDecimal fetchQtyLocked(Connection c, int itemId, int outletId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT qty FROM soh WHERE item_id = ? AND outlet_id = ? FOR UPDATE")) {
+            ps.setInt(1, itemId);
+            ps.setInt(2, outletId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    BigDecimal q = rs.getBigDecimal("qty");
+                    return q == null ? BigDecimal.ZERO : q;
+                }
+                return null;
+            }
+        }
+    }
+
+    private void requirePositiveQty(BigDecimal qty) {
+        if (qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Qty Stock In/Out harus lebih besar dari 0.");
+        }
+    }
+
     public void insert(int itemId, int outletId, BigDecimal qty) {
         String sql = "INSERT INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, ?, CURDATE())";
         try (Connection c = DBConnection.connect();

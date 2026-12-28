@@ -43,7 +43,7 @@ Jika database `audit_db` sudah ada dari versi sebelumnya, backup dulu, lalu jala
   - **Outlets (`OutletsPanel`)**: CRUD + pencarian + paginasi + **Export PDF**.
   - **Unit of Measure (`UomPanel`)**: CRUD + pencarian + paginasi.
 - **Receiving (`ReceivingPanel`)**: Pencatatan penerimaan PO (21 atribut), kalkulasi otomatis *Extended Cost*, pencarian, paginasi, dan **Import Excel/CSV** transaksional. Item dan outlet dipilih dari data master. Isi kolom Outlet di berkas impor harus sama dengan nama di menu Outlets.
-- **Stock on Hand (`StockOnHandPanel`)**: Pencatatan stok per kombinasi unik `(item_id, outlet_id)` dengan validasi anti-duplikasi dan modal Edit.
+- **Stock on Hand (`StockOnHandPanel`)**: Mekanisme **Stock In** (`+`) dan **Stock Out** (`-`) per kombinasi unik `(item_id, outlet_id)`, otomatis terdaftar dengan qty default `0` saat item baru dibuat di Master Items, pembatasan outlet untuk Staff Outlet tanpa dropdown Outlet, serta penguncian form dengan peringatan apabila memilih Stock Out saat qty masih `0`.
 - **Recipe (`RecipePanel`)**: Menghubungkan kode menu pada `sales` dengan bahan baku di `master_item`, menghitung otomatis `Waste (%) = (Initial - Final) / Initial x 100`, `Qty Sold`, dan `Ext Qty`.
 - **Sales (`SalesPanel`)**: Pencatatan penjualan per faktur, tanggal dan outlet, kalkulasi otomatis `Extended Price`, pencarian, paginasi, dan **Import Excel/CSV** transaksional. Berkas impor membutuhkan kolom Outlet (kolom H).
 - **Audit (`AuditPanel`)**: Rekonsiliasi stok akhir bulanan (`End Balance`, `Receiving`, `Sales`, input manual `Pemakaian` & `Waste`, `SOH Sistem`, dan `Audit Qty`).
