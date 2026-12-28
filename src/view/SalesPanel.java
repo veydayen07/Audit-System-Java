@@ -28,8 +28,8 @@ public class SalesPanel extends JPanel implements Refreshable {
     private final JTextField txtNoInvoice = Theme.textField("Enter invoice number");
     private final JTextField txtItemNumber = Theme.textField("Enter item number");
     private final JTextField txtItemDesc = Theme.textField("Enter item description");
-    private final JTextField txtQuantity = Theme.textField("Enter quantity");
-    private final JTextField txtUnitPrice = Theme.textField("Enter unit price");
+    private final JTextField txtQuantity = Theme.integerField("Enter quantity");
+    private final JTextField txtUnitPrice = Theme.numericField("Enter unit price");
     private final JTextField txtExtPrice = Theme.readOnlyField("Auto-fill extended price based on qty & unit price");
     private final DatePickerField dpTanggal = new DatePickerField(LocalDate.now(), false);
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
@@ -159,7 +159,7 @@ public class SalesPanel extends JPanel implements Refreshable {
             void recalc() {
                 int qty = Fmt.parseInt(txtQuantity.getText(), 0);
                 BigDecimal price = Fmt.parseDecimal(Fmt.rapikanHarga(txtUnitPrice.getText()), BigDecimal.ZERO);
-                txtExtPrice.setText(price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP).toPlainString());
+                txtExtPrice.setText(Fmt.plainDec(price.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP)));
             }
             @Override public void insertUpdate(DocumentEvent e) { recalc(); }
             @Override public void removeUpdate(DocumentEvent e) { recalc(); }

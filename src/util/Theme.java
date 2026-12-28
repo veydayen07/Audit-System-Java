@@ -6,6 +6,10 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
 /**
  * Desain sistem dan palet warna yang diselaraskan dengan UI web PHP Audit-System.
@@ -116,6 +120,42 @@ public final class Theme {
         tf.setBackground(BG_READONLY);
         tf.setForeground(TEXT_MUTED);
         return tf;
+    }
+
+    public static JTextField numericField(String placeholder) {
+        return numericField(placeholder, true, false);
+    }
+
+    public static JTextField integerField(String placeholder) {
+        return numericField(placeholder, false, false);
+    }
+
+    public static JTextField numericField(String placeholder, boolean allowDecimal, boolean allowNegative) {
+        JTextField tf = textField(placeholder);
+        installNumericFilter(tf, allowDecimal, allowNegative);
+        return tf;
+    }
+
+    public static void installNumericFilter(JTextField field, boolean allowDecimal, boolean allowNegative) {
+        String pattern = (allowNegative ? "-?" : "") + "\\d*" + (allowDecimal ? "(\\.\\d*)?" : "");
+        field.putClientProperty("inputType", "number");
+        ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                String cur = fb.getDocument().getText(0, fb.getDocument().getLength());
+                String next = cur.substring(0, offset) + (text == null ? "" : text) + cur.substring(offset + length);
+                if (next.isEmpty() || next.matches(pattern)) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+
+            @Override
+            public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                replace(fb, offset, 0, text, attrs);
+            }
+        });
     }
 
     public static JPasswordField passwordField(String placeholder) {
@@ -367,7 +407,8 @@ public final class Theme {
                 c.setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT);
                 c.setForeground(TEXT_PRIMARY);
             }
-            String s = v == null ? "" : v.toString().trim();
+            String s = Fmt.cleanTableText(v).trim();
+            setText(s);
             setHorizontalAlignment(NUMERIC.matcher(s).matches() ? RIGHT : LEFT);
             setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
             return c;

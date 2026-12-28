@@ -13,10 +13,6 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.text.AbstractDocument;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DocumentFilter;
 import model.AuditVisit;
 import model.MasterItem;
 import model.Outlet;
@@ -38,11 +34,11 @@ public class AuditPanel extends JPanel implements Refreshable {
     private final JTextField txtUom = Theme.readOnlyField("Auto-fill Base UoM");
     private final JTextField txtQtyPurchUom = Theme.readOnlyField("Auto-fill Qty Purchase UoM");
     private final MonthPickerField mpPeriode = new MonthPickerField(YearMonth.now());
-    private final JTextField txtEndBalance = Theme.textField("Input manual / auto dari bulan sebelumnya");
+    private final JTextField txtEndBalance = Theme.numericField("Input manual / auto dari bulan sebelumnya", true, true);
     private final JTextField txtReceiving = Theme.readOnlyField("0");
     private final JTextField txtSales = Theme.readOnlyField("0");
-    private final JTextField txtPemakaian = Theme.textField("0");
-    private final JTextField txtWaste = Theme.textField("0");
+    private final JTextField txtPemakaian = Theme.numericField("0");
+    private final JTextField txtWaste = Theme.numericField("0");
     private final JTextField txtSoh = Theme.readOnlyField("0");
 
     private final JTextField txtSearch = Theme.textField("Search outlet, item, periode...");
@@ -208,8 +204,6 @@ public class AuditPanel extends JPanel implements Refreshable {
             @Override public void changedUpdate(DocumentEvent e) { if (!updatingFields) recalcSoh(); }
         };
         txtEndBalance.getDocument().addDocumentListener(sohRecalcListener);
-        installNumericFilter(txtPemakaian);
-        installNumericFilter(txtWaste);
         txtPemakaian.getDocument().addDocumentListener(sohRecalcListener);
         txtWaste.getDocument().addDocumentListener(sohRecalcListener);
 
@@ -376,28 +370,6 @@ public class AuditPanel extends JPanel implements Refreshable {
         txtEndBalance.setEditable(editable);
         txtEndBalance.setBackground(editable ? Color.WHITE : Theme.BG_READONLY);
         txtEndBalance.setForeground(editable ? Theme.TEXT_PRIMARY : Theme.TEXT_MUTED);
-    }
-
-    private void installNumericFilter(JTextField field) {
-        ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
-            @Override
-            public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
-                String cur = fb.getDocument().getText(0, fb.getDocument().getLength());
-                String next = cur.substring(0, offset) + (text == null ? "" : text) + cur.substring(offset + length);
-                if (isValidNumericInput(next)) {
-                    super.replace(fb, offset, length, text, attrs);
-                }
-            }
-
-            @Override
-            public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs) throws BadLocationException {
-                replace(fb, offset, 0, text, attrs);
-            }
-        });
-    }
-
-    private boolean isValidNumericInput(String text) {
-        return text.isEmpty() || text.matches("\\d*(\\.\\d*)?");
     }
 
     private void recalcSoh() {

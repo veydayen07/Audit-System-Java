@@ -33,10 +33,10 @@ public class ReceivingPanel extends JPanel implements Refreshable {
     private final JTextField txtPoNumber = Theme.textField("Enter PO number");
     private final JComboBox<ComboItem> cbItem = Theme.comboBox();
     private final JTextField txtItemDesc = Theme.textField("Enter item description");
-    private final JTextField txtQtyShipped = Theme.textField("0");
-    private final JTextField txtQtyInvoiced = Theme.textField("0");
+    private final JTextField txtQtyShipped = Theme.numericField("0");
+    private final JTextField txtQtyInvoiced = Theme.numericField("0");
     private final JTextField txtUom = Theme.textField("e.g. PCS, KG, BOX");
-    private final JTextField txtUnitCost = Theme.textField("0.00");
+    private final JTextField txtUnitCost = Theme.numericField("0.00");
     private final JTextField txtExtendedCost = Theme.readOnlyField("Auto-fill: qty x unit cost");
     private final JTextField txtVendorId = Theme.textField("Enter vendor ID");
     private final JTextField txtVendorName = Theme.textField("Enter vendor name");
@@ -45,9 +45,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
     private final JTextField txtItemClassCode = Theme.textField("Enter item class code");
     private final JTextField txtClassFlag = Theme.textField("Enter class flag");
     private final JTextField txtItemCategory = Theme.textField("Enter item category");
-    private final JTextField txtQtyUom = Theme.textField("1.0000");
+    private final JTextField txtQtyUom = Theme.numericField("1.0000");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
-    private final JTextField txtQtyReturn = Theme.textField("0");
+    private final JTextField txtQtyReturn = Theme.numericField("0");
 
     private final JTextField txtSearch = Theme.textField("Search receipt / PO / item...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
@@ -187,7 +187,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                     qty = Fmt.parseDecimal(txtQtyShipped.getText(), BigDecimal.ZERO);
                 }
                 BigDecimal cost = Fmt.parseDecimal(Fmt.rapikanHarga(txtUnitCost.getText()), BigDecimal.ZERO);
-                txtExtendedCost.setText(qty.multiply(cost).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+                txtExtendedCost.setText(Fmt.plainDec(qty.multiply(cost).setScale(2, java.math.RoundingMode.HALF_UP)));
             }
             @Override public void insertUpdate(DocumentEvent e) { recalc(); }
             @Override public void removeUpdate(DocumentEvent e) { recalc(); }

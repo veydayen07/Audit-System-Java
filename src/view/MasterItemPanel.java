@@ -29,10 +29,10 @@ public class MasterItemPanel extends JPanel implements Refreshable {
     private final JComboBox<ComboItem> cbItemClass = Theme.comboBox();
     private final JComboBox<ComboItem> cbBaseUom = Theme.comboBox();
     private final JComboBox<ComboItem> cbPurchUom = Theme.comboBox();
-    private final JTextField txtQtyUom = Theme.textField("Qty UOM");
-    private final JTextField txtStdCost = Theme.textField("Standard Cost");
-    private final JTextField txtCurrCost = Theme.textField("Current Cost");
-    private final JTextField txtPriceList = Theme.textField("Price List");
+    private final JTextField txtQtyUom = Theme.integerField("Qty UOM");
+    private final JTextField txtStdCost = Theme.numericField("Standard Cost");
+    private final JTextField txtCurrCost = Theme.numericField("Current Cost");
+    private final JTextField txtPriceList = Theme.numericField("Price List");
     private final JComboBox<ComboItem> cbCategory = Theme.comboBox();
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
 
@@ -340,10 +340,10 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         JComboBox<ComboItem> eClass = cloneCombo(cbItemClass, cur.getItemClassId());
         JComboBox<ComboItem> eBaseUom = cloneCombo(cbBaseUom, cur.getBaseUomId());
         JComboBox<ComboItem> ePurchUom = cloneCombo(cbPurchUom, cur.getPurchUomId());
-        JTextField eQtyUom = Theme.textField("Qty UOM"); eQtyUom.setText(String.valueOf(cur.getQtyPurchUom()));
-        JTextField eStd = Theme.textField("Standard Cost"); eStd.setText(cur.getStandartCost().toPlainString());
-        JTextField eCurr = Theme.textField("Current Cost"); eCurr.setText(cur.getCurrentCost().toPlainString());
-        JTextField ePrice = Theme.textField("Price List"); ePrice.setText(cur.getPriceList().toPlainString());
+        JTextField eQtyUom = Theme.integerField("Qty UOM"); eQtyUom.setText(String.valueOf(cur.getQtyPurchUom()));
+        JTextField eStd = Theme.numericField("Standard Cost"); eStd.setText(Fmt.plainDec(cur.getStandartCost()));
+        JTextField eCurr = Theme.numericField("Current Cost"); eCurr.setText(Fmt.plainDec(cur.getCurrentCost()));
+        JTextField ePrice = Theme.numericField("Price List"); ePrice.setText(Fmt.plainDec(cur.getPriceList()));
         JComboBox<ComboItem> eCat = cloneCombo(cbCategory, cur.getItemCategoryId());
         JComboBox<ComboItem> eOutlet = cloneCombo(cbOutlet, cur.getOutletId());
 

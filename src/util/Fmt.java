@@ -21,7 +21,7 @@ public final class Fmt {
         id.setGroupingSeparator('.');
         id.setDecimalSeparator(',');
         MONEY_ID = new DecimalFormat("#,##0", id);
-        DEC2 = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
+        DEC2 = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.US));
         DEC4 = new DecimalFormat("#,##0.####", new DecimalFormatSymbols(Locale.US));
         INT_FMT = new DecimalFormat("#,##0", new DecimalFormatSymbols(Locale.US));
     }
@@ -41,7 +41,7 @@ public final class Fmt {
         DecimalFormatSymbols id = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
         id.setGroupingSeparator('.');
         id.setDecimalSeparator(',');
-        return "Rp " + new DecimalFormat("#,##0.00", id).format(v);
+        return "Rp " + new DecimalFormat("#,##0.##", id).format(v);
     }
 
     public static String intNum(long v) {
@@ -62,6 +62,25 @@ public final class Fmt {
         if (v == null) return "0";
         BigDecimal stripped = v.stripTrailingZeros();
         return stripped.scale() < 0 ? stripped.setScale(0).toPlainString() : stripped.toPlainString();
+    }
+
+    public static String cleanTableText(Object v) {
+        if (v == null) return "";
+        if (v instanceof BigDecimal) {
+            return dec4((BigDecimal) v);
+        }
+        if (v instanceof Double || v instanceof Float) {
+            return dec4(BigDecimal.valueOf(((Number) v).doubleValue()));
+        }
+        String s = v.toString();
+        String trimmed = s.trim();
+        if (trimmed.matches("^-?\\d+(,\\d{3})*\\.0+$")) {
+            return trimmed.replaceFirst("\\.0+$", "");
+        }
+        if (trimmed.matches("^-?\\d+(,\\d{3})*\\.0+%$")) {
+            return trimmed.replaceFirst("\\.0+%$", "%");
+        }
+        return s;
     }
 
     public static String date(Date d) {

@@ -32,8 +32,8 @@ public class RecipePanel extends JPanel implements Refreshable {
     private final JTextField txtResepDesc = Theme.readOnlyField("Auto-fill berdasarkan Item Resep Code");
     private final JComboBox<ComboItem> cbMasterItem = Theme.comboBox();
     private final JTextField txtMasterItemDesc = Theme.readOnlyField("Item Description");
-    private final JTextField txtInitialWeight = Theme.textField("0.00");
-    private final JTextField txtFinalWeight = Theme.textField("0.00");
+    private final JTextField txtInitialWeight = Theme.numericField("0.00");
+    private final JTextField txtFinalWeight = Theme.numericField("0.00");
     private final JTextField txtWaste = Theme.readOnlyField("Auto-fill: (Initial - Final) / Initial x 100");
     private final JComboBox<ComboItem> cbUom = Theme.comboBox();
 
@@ -230,7 +230,7 @@ public class RecipePanel extends JPanel implements Refreshable {
                     double i = Double.parseDouble(initF.getText().trim());
                     double f = Double.parseDouble(finalF.getText().trim());
                     BigDecimal w = BigDecimal.valueOf((i - f) / i * 100).setScale(2, RoundingMode.HALF_UP);
-                    wasteF.setText(w.toPlainString());
+                    wasteF.setText(Fmt.plainDec(w));
                 } catch (NumberFormatException ex) {
                     wasteF.setText("");
                 }
@@ -373,9 +373,9 @@ public class RecipePanel extends JPanel implements Refreshable {
             if (s != null && s.getValue() > 0) eItemDesc.setText(s.getExtra1());
         });
 
-        JTextField eInit = Theme.textField("Initial Weight"); eInit.setText(cur.getInitialWeight().toPlainString());
-        JTextField eFinal = Theme.textField("Final Weight"); eFinal.setText(cur.getFinalWeight().toPlainString());
-        JTextField eWaste = Theme.readOnlyField("Waste (%)"); eWaste.setText(cur.getWaste().toPlainString());
+        JTextField eInit = Theme.numericField("Initial Weight"); eInit.setText(Fmt.plainDec(cur.getInitialWeight()));
+        JTextField eFinal = Theme.numericField("Final Weight"); eFinal.setText(Fmt.plainDec(cur.getFinalWeight()));
+        JTextField eWaste = Theme.readOnlyField("Waste (%)"); eWaste.setText(Fmt.plainDec(cur.getWaste()));
         attachWasteCalc(eInit, eFinal, eWaste);
 
         JComboBox<ComboItem> eUom = Theme.comboBox();
@@ -466,6 +466,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int row, int col) {
             Component c = super.getTableCellRendererComponent(t, v, sel, foc, row, col);
             setHorizontalAlignment(CENTER);
+            setText(Fmt.cleanTableText(v));
             if (!sel && v != null) {
                 String txt = v.toString().replace("%", "").replace(",", "").trim();
                 try {

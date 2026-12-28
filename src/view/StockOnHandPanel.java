@@ -27,8 +27,8 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JRadioButton rbStockIn = new JRadioButton("Stock In (+)", true);
     private final JRadioButton rbStockOut = new JRadioButton("Stock Out (-)");
-    private final JTextField txtCurrentQty = Theme.readOnlyField("0.00");
-    private final JTextField txtQty = Theme.textField("Masukkan qty Stock In / Out");
+    private final JTextField txtCurrentQty = Theme.readOnlyField("0");
+    private final JTextField txtQty = Theme.numericField("Masukkan qty Stock In / Out");
     private final JButton btnSubmit = Theme.primaryButton("+ Proses Stock In");
     private final boolean staffOutlet = SessionManager.get().isStaffOutlet();
     private final JPanel duplicateAlert = Theme.warningBanner("");
@@ -313,7 +313,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             String itemLabel = it.getLabel();
             setStockOutLocked(lockOut, itemLabel);
         } catch (RuntimeException ex) {
-            txtCurrentQty.setText("0.00");
+            txtCurrentQty.setText("0");
             setStockOutLocked(false, null);
             Theme.showError(this, ex.getMessage());
         }
@@ -469,8 +469,8 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
                 if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
             }
         }
-        JTextField eQty = Theme.textField("Qty SoH");
-        eQty.setText(cur.getQty().toPlainString());
+        JTextField eQty = Theme.numericField("Qty SoH");
+        eQty.setText(Fmt.plainDec(cur.getQty()));
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(520, 170));
