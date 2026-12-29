@@ -74,7 +74,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
         // Filter Card
         JPanel filterCard = Theme.cardPanel();
         filterCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        filterCard.add(Theme.cardHeader("Filter & JasperViewer", null), BorderLayout.NORTH);
+        filterCard.add(Theme.cardHeader("Filter & Cetak/Print", null), BorderLayout.NORTH);
 
         cbType.addItem(new ReportTypeOption("audit", "1. Report Hasil Audit", "report_audit.jrxml", "Report Hasil Audit"));
         cbType.addItem(new ReportTypeOption("recipe", "2. Report Recipe & Bahan Baku", "report_recipe.jrxml", "Report Recipe & Bahan Baku"));
@@ -109,8 +109,8 @@ public class ReportsPanel extends JPanel implements Refreshable {
 
         JButton btnApply = Theme.outlineButton("Tampilkan Data");
         btnApply.setPreferredSize(new Dimension(135, 36));
-        JButton btnJasper = Theme.primaryButton("Preview JasperViewer");
-        btnJasper.setPreferredSize(new Dimension(Math.max(185, btnJasper.getPreferredSize().width + 12), 36));
+        JButton btnJasper = Theme.primaryButton("Cetak/Print");
+        btnJasper.setPreferredSize(new Dimension(Math.max(150, btnJasper.getPreferredSize().width + 12), 36));
         btnJasper.setMinimumSize(btnJasper.getPreferredSize());
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -326,6 +326,47 @@ public class ReportsPanel extends JPanel implements Refreshable {
         loadReport();
         if (lastResult == null) return;
 
+        JTextField txtNamaPenyetak = Theme.textField("Masukkan nama penyetak");
+        JTextField txtJabatan = Theme.textField("Masukkan jabatan");
+        String defaultRole = SessionManager.get().getRoleName();
+        if (defaultRole != null && !defaultRole.trim().isEmpty()) {
+            txtJabatan.setText(defaultRole.trim());
+        }
+
+        JPanel promptPanel = new JPanel(new GridBagLayout());
+        promptPanel.setPreferredSize(new Dimension(340, 120));
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 1.0;
+        g.gridx = 0;
+
+        g.gridy = 0; g.insets = new Insets(2, 4, 4, 4);
+        promptPanel.add(Theme.fieldLabel("Nama Penyetak"), g);
+        g.gridy = 1; g.insets = new Insets(0, 4, 10, 4);
+        promptPanel.add(txtNamaPenyetak, g);
+        g.gridy = 2; g.insets = new Insets(2, 4, 4, 4);
+        promptPanel.add(Theme.fieldLabel("Jabatan"), g);
+        g.gridy = 3; g.insets = new Insets(0, 4, 2, 4);
+        promptPanel.add(txtJabatan, g);
+
+        int res = JOptionPane.showConfirmDialog(
+                this, promptPanel, "Konfirmasi Cetak/Print Laporan",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String printerName = txtNamaPenyetak.getText().trim();
+        String printerRole = txtJabatan.getText().trim();
+        if (printerName.isEmpty()) {
+            Theme.showError(this, "Nama penyetak wajib diisi sebelum mencetak laporan.");
+            return;
+        }
+        if (printerRole.isEmpty()) {
+            Theme.showError(this, "Jabatan wajib diisi sebelum mencetak laporan.");
+            return;
+        }
+
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
         String outletText = out != null ? out.getLabel() : "Semua Outlet";
 
@@ -340,6 +381,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
                     : "Semua";
             subtitle = "Periode: " + periodeText + " | Outlet: " + outletText;
         }
-        JasperReportService.showReport(this, opt.jrxml, opt.reportTitle, subtitle, lastResult.rows);
+        JasperReportService.showReport(this, opt.jrxml, opt.reportTitle, subtitle,
+                printerName, printerRole, lastResult.rows);
     }
 }
