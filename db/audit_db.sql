@@ -758,20 +758,20 @@ INSERT IGNORE INTO `users` (`user_id`, `username`, `password`, `full_name`, `rol
 
 -- 6. Master Item (ID 1-8 eksisting + 9-22 bahan makanan & perlengkapan Sushi Hiro)
 INSERT IGNORE INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`, `base_uom_id`, `purch_uom_id`, `standart_cost`, `current_cost`, `qty_purch_uom`, `price_list`, `item_category_id`, `outlet_id`) VALUES
-(9, 'ITM-008', 'Salmon Trout Fillet', 11, 2, 4, 205000.00, 210000.00, 10, 240000.00, 6, 1),
-(10, 'ITM-009', 'Tuna Akami Sashimi Grade', 11, 2, 4, 185000.00, 190000.00, 10, 220000.00, 6, 1),
-(11, 'ITM-010', 'Kani Stick (Imitation Crab)', 11, 5, 4, 38000.00, 40000.00, 20, 48000.00, 6, 1),
-(12, 'ITM-011', 'Roasted Sushi Nori (100 Sheets)', 13, 5, 4, 95000.00, 98000.00, 10, 115000.00, 7, 1),
-(13, 'ITM-012', 'Kikkoman Soy Sauce 1.8L', 13, 9, 4, 68000.00, 70000.00, 6, 82000.00, 8, 2),
-(14, 'ITM-013', 'Kewpie Mayonnaise 1Kg', 13, 5, 4, 48000.00, 50000.00, 12, 60000.00, 8, 2),
-(15, 'ITM-014', 'Avocado Hass Import', 12, 2, 4, 72000.00, 75000.00, 5, 90000.00, 6, 5),
-(16, 'ITM-015', 'Tobiko Orange Roe 500gr', 11, 5, 4, 145000.00, 150000.00, 10, 175000.00, 6, 5),
-(17, 'ITM-016', 'Ocha Green Tea Leaves 1Kg', 14, 5, 4, 85000.00, 88000.00, 10, 105000.00, 2, 1),
-(18, 'ITM-017', 'Fresh Milk Horeca 1L', 14, 3, 4, 21000.00, 22500.00, 12, 26000.00, 9, 3),
-(19, 'ITM-018', 'Takeaway Sushi Roll Box', 15, 1, 4, 1800.00, 1950.00, 200, 2500.00, 10, 6),
-(20, 'ITM-019', 'Unagi Kabayaki Roasted Eel', 11, 2, 4, 265000.00, 275000.00, 10, 315000.00, 6, 6),
-(21, 'ITM-020', 'Miso Paste Shiro 1Kg', 13, 5, 4, 52000.00, 55000.00, 10, 65000.00, 8, 4),
-(22, 'ITM-021', 'Tempura Flour Batter Mix 1Kg', 13, 5, 4, 32000.00, 34000.00, 20, 42000.00, 7, 7);
+(9, 'ITM-008', 'Salmon Trout Fillet', 11, 2, 4, 205000.00, 210000.00, 10, 240000.00, 6, '[1]'),
+(10, 'ITM-009', 'Tuna Akami Sashimi Grade', 11, 2, 4, 185000.00, 190000.00, 10, 220000.00, 6, '[1]'),
+(11, 'ITM-010', 'Kani Stick (Imitation Crab)', 11, 5, 4, 38000.00, 40000.00, 20, 48000.00, 6, '[1]'),
+(12, 'ITM-011', 'Roasted Sushi Nori (100 Sheets)', 13, 5, 4, 95000.00, 98000.00, 10, 115000.00, 7, '[1]'),
+(13, 'ITM-012', 'Kikkoman Soy Sauce 1.8L', 13, 9, 4, 68000.00, 70000.00, 6, 82000.00, 8, '[2]'),
+(14, 'ITM-013', 'Kewpie Mayonnaise 1Kg', 13, 5, 4, 48000.00, 50000.00, 12, 60000.00, 8, '[2]'),
+(15, 'ITM-014', 'Avocado Hass Import', 12, 2, 4, 72000.00, 75000.00, 5, 90000.00, 6, '[5]'),
+(16, 'ITM-015', 'Tobiko Orange Roe 500gr', 11, 5, 4, 145000.00, 150000.00, 10, 175000.00, 6, '[5]'),
+(17, 'ITM-016', 'Ocha Green Tea Leaves 1Kg', 14, 5, 4, 85000.00, 88000.00, 10, 105000.00, 2, '[1]'),
+(18, 'ITM-017', 'Fresh Milk Horeca 1L', 14, 3, 4, 21000.00, 22500.00, 12, 26000.00, 9, '[3]'),
+(19, 'ITM-018', 'Takeaway Sushi Roll Box', 15, 1, 4, 1800.00, 1950.00, 200, 2500.00, 10, '[6]'),
+(20, 'ITM-019', 'Unagi Kabayaki Roasted Eel', 11, 2, 4, 265000.00, 275000.00, 10, 315000.00, 6, '[6]'),
+(21, 'ITM-020', 'Miso Paste Shiro 1Kg', 13, 5, 4, 52000.00, 55000.00, 10, 65000.00, 8, '[4]'),
+(22, 'ITM-021', 'Tempura Flour Batter Mix 1Kg', 13, 5, 4, 32000.00, 34000.00, 20, 42000.00, 7, '[7]');
 
 -- 7. Receiving (update outlet_id lama + tambah transaksi receiving multi-bulan & multi-outlet)
 UPDATE receiving SET outlet_id = 1 WHERE outlet_id IS NULL;
