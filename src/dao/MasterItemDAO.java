@@ -15,13 +15,13 @@ public class MasterItemDAO {
             + "m.purch_uom_id, pu.uom_name AS purch_uom_name, "
             + "m.qty_purch_uom, m.standart_cost, m.current_cost, m.price_list, "
             + "m.item_category_id, cat.item_category_name, "
-            + "m.outlet_id, o.outlet_name "
+            + "m.outlet_id, COALESCE(GROUP_CONCAT(o.outlet_name ORDER BY o.outlet_name SEPARATOR ', '), '') AS outlet_name "
             + "FROM master_item m "
             + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
             + "LEFT JOIN uom bu ON m.base_uom_id = bu.uom_id "
             + "LEFT JOIN uom pu ON m.purch_uom_id = pu.uom_id "
             + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
-            + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id ";
+            + "LEFT JOIN outlet o ON JSON_CONTAINS(m.outlet_id, CAST(o.outlet_id AS JSON)) ";
 
     private static final String WHERE_SEARCH =
             "WHERE m.item_number LIKE ? OR m.item_desc LIKE ? OR c.itemclass_name LIKE ? "
@@ -29,10 +29,10 @@ public class MasterItemDAO {
 
     public int count(String search) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = "SELECT COUNT(*) AS total FROM master_item m "
+        String sql = "SELECT COUNT(DISTINCT m.item_id) AS total FROM master_item m "
                 + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
                 + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
-                + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id "
+                + "LEFT JOIN outlet o ON JSON_CONTAINS(m.outlet_id, CAST(o.outlet_id AS JSON)) "
                 + (hasSearch ? WHERE_SEARCH : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -49,7 +49,7 @@ public class MasterItemDAO {
 
     public List<MasterItem> findPage(String search, int limit, int offset) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "GROUP BY m.item_id ORDER BY m.item_id DESC LIMIT ? OFFSET ?";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -72,7 +72,7 @@ public class MasterItemDAO {
 
     public List<MasterItem> findAllForExport(String search) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC";
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "GROUP BY m.item_id ORDER BY m.item_id DESC";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -91,7 +91,7 @@ public class MasterItemDAO {
     }
 
     public List<MasterItem> findAllOrderByNumber() {
-        String sql = BASE_SELECT + "ORDER BY m.item_number";
+        String sql = BASE_SELECT + "GROUP BY m.item_id ORDER BY m.item_number";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql);
@@ -124,7 +124,7 @@ public class MasterItemDAO {
                 ps.setInt(8, m.getQtyPurchUom());
                 ps.setBigDecimal(9, m.getPriceList());
                 ps.setInt(10, m.getItemCategoryId());
-                ps.setInt(11, m.getOutletId());
+                ps.setString(11, toOutletIdsJson(m.getOutletIds()));
                 ps.executeUpdate();
 
                 int newItemId = -1;
@@ -133,11 +133,16 @@ public class MasterItemDAO {
                         newItemId = keys.getInt(1);
                     }
                 }
-                if (newItemId > 0 && m.getOutletId() > 0) {
+                if (newItemId > 0 && !m.getOutletIds().isEmpty()) {
                     try (PreparedStatement sohPs = c.prepareStatement(sohSql)) {
-                        sohPs.setInt(1, newItemId);
-                        sohPs.setInt(2, m.getOutletId());
-                        sohPs.executeUpdate();
+                        for (int outletId : m.getOutletIds()) {
+                            if (outletId > 0) {
+                                sohPs.setInt(1, newItemId);
+                                sohPs.setInt(2, outletId);
+                                sohPs.addBatch();
+                            }
+                        }
+                        sohPs.executeBatch();
                     }
                 }
                 c.commit();
@@ -161,37 +166,54 @@ public class MasterItemDAO {
                 + "item_number=?, item_desc=?, itemclass_id=?, base_uom_id=?, purch_uom_id=?, "
                 + "qty_purch_uom=?, standart_cost=?, current_cost=?, price_list=?, "
                 + "item_category_id=?, outlet_id=? WHERE item_id=?";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            // Kode item di receiving ikut diganti
-            try (PreparedStatement recv = c.prepareStatement("UPDATE receiving r "
-                    + "JOIN master_item mi ON r.item_number = mi.item_number COLLATE utf8mb4_unicode_ci "
-                    + "SET r.item_number = ? WHERE mi.item_id = ?")) {
-                recv.setString(1, m.getItemNumber());
-                recv.setInt(2, m.getItemId());
-                recv.executeUpdate();
-            }
-            ps.setString(1, m.getItemNumber());
-            ps.setString(2, m.getItemDesc());
-            ps.setInt(3, m.getItemClassId());
-            ps.setInt(4, m.getBaseUomId());
-            ps.setInt(5, m.getPurchUomId());
-            ps.setInt(6, m.getQtyPurchUom());
-            ps.setBigDecimal(7, m.getStandartCost());
-            ps.setBigDecimal(8, m.getCurrentCost());
-            ps.setBigDecimal(9, m.getPriceList());
-            ps.setInt(10, m.getItemCategoryId());
-            ps.setInt(11, m.getOutletId());
-            ps.setInt(12, m.getItemId());
-            ps.executeUpdate();
-
-            if (m.getOutletId() > 0) {
-                try (PreparedStatement sohPs = c.prepareStatement(
-                        "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())")) {
-                    sohPs.setInt(1, m.getItemId());
-                    sohPs.setInt(2, m.getOutletId());
-                    sohPs.executeUpdate();
+        try (Connection c = DBConnection.connect()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                // Kode item di receiving ikut diganti
+                try (PreparedStatement recv = c.prepareStatement("UPDATE receiving r "
+                        + "JOIN master_item mi ON r.item_number = mi.item_number COLLATE utf8mb4_unicode_ci "
+                        + "SET r.item_number = ? WHERE mi.item_id = ?")) {
+                    recv.setString(1, m.getItemNumber());
+                    recv.setInt(2, m.getItemId());
+                    recv.executeUpdate();
                 }
+                ps.setString(1, m.getItemNumber());
+                ps.setString(2, m.getItemDesc());
+                ps.setInt(3, m.getItemClassId());
+                ps.setInt(4, m.getBaseUomId());
+                ps.setInt(5, m.getPurchUomId());
+                ps.setInt(6, m.getQtyPurchUom());
+                ps.setBigDecimal(7, m.getStandartCost());
+                ps.setBigDecimal(8, m.getCurrentCost());
+                ps.setBigDecimal(9, m.getPriceList());
+                ps.setInt(10, m.getItemCategoryId());
+                ps.setString(11, toOutletIdsJson(m.getOutletIds()));
+                ps.setInt(12, m.getItemId());
+                ps.executeUpdate();
+
+                if (!m.getOutletIds().isEmpty()) {
+                    try (PreparedStatement sohPs = c.prepareStatement(
+                            "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())")) {
+                        for (int outletId : m.getOutletIds()) {
+                            if (outletId > 0) {
+                                sohPs.setInt(1, m.getItemId());
+                                sohPs.setInt(2, outletId);
+                                sohPs.addBatch();
+                            }
+                        }
+                        sohPs.executeBatch();
+                    }
+                }
+                c.commit();
+            } catch (SQLException ex) {
+                try {
+                    c.rollback();
+                } catch (SQLException ignore) {}
+                throw ex;
+            } finally {
+                try {
+                    c.setAutoCommit(true);
+                } catch (SQLException ignore) {}
             }
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mengubah Master Item: " + DBConnection.pesanError(e), e);
@@ -233,8 +255,48 @@ public class MasterItemDAO {
         m.setPriceList(rs.getBigDecimal("price_list"));
         m.setItemCategoryId(rs.getInt("item_category_id"));
         m.setItemCategoryName(rs.getString("item_category_name"));
-        m.setOutletId(rs.getInt("outlet_id"));
+        m.setOutletIds(parseOutletIdsJson(rs.getString("outlet_id")));
         m.setOutletName(rs.getString("outlet_name"));
         return m;
+    }
+
+    private String toOutletIdsJson(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (Integer id : ids) {
+            if (id != null && id > 0) {
+                if (!first) sb.append(",");
+                sb.append(id);
+                first = false;
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private List<Integer> parseOutletIdsJson(String raw) {
+        List<Integer> ids = new ArrayList<>();
+        if (raw == null) return ids;
+        String s = raw.trim();
+        if (s.isEmpty()) return ids;
+        if (s.startsWith("[") && s.endsWith("]")) {
+            s = s.substring(1, s.length() - 1).trim();
+        }
+        if (s.isEmpty()) return ids;
+        for (String part : s.split(",")) {
+            String p = part.trim().replace("\"", "");
+            if (!p.isEmpty()) {
+                try {
+                    int id = Integer.parseInt(p);
+                    if (id > 0 && !ids.contains(id)) {
+                        ids.add(id);
+                    }
+                } catch (NumberFormatException ignore) {}
+            }
+        }
+        return ids;
     }
 }

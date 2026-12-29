@@ -201,14 +201,6 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         tableCard.add(sp, BorderLayout.CENTER);
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
-        content.add(Box.createVerticalStrut(18));
-
-        if (infoCards != null && infoCards.length > 0) {
-            JPanel info = Theme.infoGrid(infoCards);
-            info.setAlignmentX(Component.LEFT_ALIGNMENT);
-            info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
-            content.add(info);
-        }
 
         add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 

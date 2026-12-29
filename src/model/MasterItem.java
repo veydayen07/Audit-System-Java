@@ -1,6 +1,9 @@
 package model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class MasterItem {
     private int itemId;
@@ -18,7 +21,7 @@ public class MasterItem {
     private BigDecimal priceList;
     private int itemCategoryId;
     private String itemCategoryName;
-    private int outletId;
+    private List<Integer> outletIds = new ArrayList<>();
     private String outletName;
 
     public int getItemId() { return itemId; }
@@ -66,8 +69,15 @@ public class MasterItem {
     public String getItemCategoryName() { return itemCategoryName; }
     public void setItemCategoryName(String itemCategoryName) { this.itemCategoryName = itemCategoryName; }
 
-    public int getOutletId() { return outletId; }
-    public void setOutletId(int outletId) { this.outletId = outletId; }
+    public List<Integer> getOutletIds() { return outletIds; }
+    public void setOutletIds(List<Integer> outletIds) {
+        this.outletIds = outletIds == null ? new ArrayList<>() : new ArrayList<>(outletIds);
+    }
+
+    public int getOutletId() { return outletIds.isEmpty() ? 0 : outletIds.get(0); }
+    public void setOutletId(int outletId) {
+        this.outletIds = outletId > 0 ? new ArrayList<>(Collections.singletonList(outletId)) : new ArrayList<>();
+    }
 
     public String getOutletName() { return outletName; }
     public void setOutletName(String outletName) { this.outletName = outletName; }

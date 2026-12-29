@@ -34,7 +34,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
     private final JTextField txtCurrCost = Theme.numericField("Current Cost");
     private final JTextField txtPriceList = Theme.numericField("Price List");
     private final JComboBox<ComboItem> cbCategory = Theme.comboBox();
-    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
+    private final MultiSelectComboBox msOutlet = new MultiSelectComboBox("Select Outlet");
 
     private final JTextField txtSearch = Theme.textField("Search number, desc, class...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
@@ -79,7 +79,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         addPair(formGrid, 2, "Purchase UoM", cbPurchUom, "Qty UOM", txtQtyUom);
         addPair(formGrid, 3, "Standard Cost", txtStdCost, "Current Cost", txtCurrCost);
         addPair(formGrid, 4, "Price List", txtPriceList, "Item Category", cbCategory);
-        addPair(formGrid, 5, "Outlet", cbOutlet, null, null);
+        addPair(formGrid, 5, "Outlet", msOutlet, null, null);
 
         JButton btnAdd = Theme.primaryButton("+ Add Item");
         GridBagConstraints bg = new GridBagConstraints();
@@ -158,16 +158,6 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         tableCard.add(sp, BorderLayout.CENTER);
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
-        content.add(Box.createVerticalStrut(18));
-
-        JPanel info = Theme.infoGrid(new String[][]{
-            {"Standardization", "Ensure standard units are defined to prevent confusion during stock counts and audit verifications."},
-            {"Audit Trail", "Every modification to a Master Item is recorded with a timestamp and system logs."},
-            {"Downstream Impact", "Master items defined here are referenced across SOH, Recipe, and Audit logs."}
-        });
-        info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
-        content.add(info);
 
         add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
@@ -221,7 +211,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             populateCombo(cbPurchUom, "Select Purchase UOM", uoms);
             populateCombo(cbCategory, "Select Item Category",
                     catDao.findAllOrderByName().stream().map(c -> new ComboItem(c.getItemCategoryId(), c.getItemCategoryName())).toList());
-            populateCombo(cbOutlet, "Select Outlet",
+            msOutlet.setItems(
                     outletDao.findAllOrderByName().stream().map(o -> new ComboItem(o.getOutletId(), o.getOutletName())).toList());
         } catch (RuntimeException ex) {
             Theme.showError(this, "Gagal memuat dropdown Master Item: " + ex.getMessage());
@@ -267,12 +257,12 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         ComboItem bu = (ComboItem) cbBaseUom.getSelectedItem();
         ComboItem pu = (ComboItem) cbPurchUom.getSelectedItem();
         ComboItem cat = (ComboItem) cbCategory.getSelectedItem();
-        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
+        List<Integer> selectedOutlets = msOutlet.getSelectedIds();
 
         if (num.isEmpty() || desc.isEmpty() || ic == null || ic.getValue() <= 0
                 || bu == null || bu.getValue() <= 0 || pu == null || pu.getValue() <= 0
-                || cat == null || cat.getValue() <= 0 || out == null || out.getValue() <= 0) {
-            Theme.showError(this, "Lengkapi semua field wajib Master Item.");
+                || cat == null || cat.getValue() <= 0 || selectedOutlets.isEmpty()) {
+            Theme.showError(this, "Lengkapi semua field wajib Master Item (minimal pilih 1 outlet).");
             return;
         }
         int qtyUom;
@@ -304,7 +294,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         m.setCurrentCost(currentCost);
         m.setPriceList(priceList);
         m.setItemCategoryId(cat.getValue());
-        m.setOutletId(out.getValue());
+        m.setOutletIds(selectedOutlets);
 
         try {
             dao.insert(m);
@@ -328,7 +318,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         cbBaseUom.setSelectedIndex(0);
         cbPurchUom.setSelectedIndex(0);
         cbCategory.setSelectedIndex(0);
-        cbOutlet.setSelectedIndex(0);
+        msOutlet.clearSelection();
     }
 
     private void openEditModal(int row) {
@@ -345,7 +335,10 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         JTextField eCurr = Theme.numericField("Current Cost"); eCurr.setText(Fmt.plainDec(cur.getCurrentCost()));
         JTextField ePrice = Theme.numericField("Price List"); ePrice.setText(Fmt.plainDec(cur.getPriceList()));
         JComboBox<ComboItem> eCat = cloneCombo(cbCategory, cur.getItemCategoryId());
-        JComboBox<ComboItem> eOutlet = cloneCombo(cbOutlet, cur.getOutletId());
+        MultiSelectComboBox eOutlet = new MultiSelectComboBox("Select Outlet");
+        eOutlet.setItems(outletDao.findAllOrderByName().stream()
+                .map(o -> new ComboItem(o.getOutletId(), o.getOutletName())).toList());
+        eOutlet.setSelectedIds(cur.getOutletIds());
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(640, 380));
@@ -362,12 +355,12 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             ComboItem bu = (ComboItem) eBaseUom.getSelectedItem();
             ComboItem pu = (ComboItem) ePurchUom.getSelectedItem();
             ComboItem cat = (ComboItem) eCat.getSelectedItem();
-            ComboItem out = (ComboItem) eOutlet.getSelectedItem();
+            List<Integer> selectedOutlets = eOutlet.getSelectedIds();
             if (eNum.getText().trim().isEmpty() || eDesc.getText().trim().isEmpty()
                     || ic == null || ic.getValue() <= 0 || bu == null || bu.getValue() <= 0
                     || pu == null || pu.getValue() <= 0 || cat == null || cat.getValue() <= 0
-                    || out == null || out.getValue() <= 0) {
-                Theme.showError(this, "Lengkapi semua field yang wajib diisi.");
+                    || selectedOutlets.isEmpty()) {
+                Theme.showError(this, "Lengkapi semua field yang wajib diisi (minimal pilih 1 outlet).");
                 return;
             }
             try {
@@ -386,7 +379,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             cur.setBaseUomId(bu.getValue());
             cur.setPurchUomId(pu.getValue());
             cur.setItemCategoryId(cat.getValue());
-            cur.setOutletId(out.getValue());
+            cur.setOutletIds(selectedOutlets);
             try {
                 dao.update(cur);
                 loadTable();

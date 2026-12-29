@@ -155,8 +155,8 @@ public class ReportDAO {
                 + "ON r.item_resep_code = s.item_number WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (outletId > 0) {
-            sql.append(" AND mi.outlet_id = ?");
-            params.add(outletId);
+            sql.append(" AND JSON_CONTAINS(mi.outlet_id, CAST(? AS JSON))");
+            params.add(String.valueOf(outletId));
         }
         sql.append(" ORDER BY ext_qty DESC, r.resep_id DESC");
 

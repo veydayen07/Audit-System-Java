@@ -89,14 +89,17 @@ public class ReportsPanel extends JPanel implements Refreshable {
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.HORIZONTAL;
 
+        JLabel lblStartDate = Theme.fieldLabel("Start Date");
+        JLabel lblEndDate = Theme.fieldLabel("End Date");
+
         g.gridx = 0; g.gridy = 0; g.weightx = 0.28; g.insets = new Insets(0, 4, 4, 8);
         filterGrid.add(Theme.fieldLabel("Jenis Report"), g);
         g.gridx = 1; g.weightx = 0.24;
         filterGrid.add(Theme.fieldLabel("Outlet"), g);
         g.gridx = 2; g.weightx = 0.24;
-        filterGrid.add(Theme.fieldLabel("Start Date"), g);
+        filterGrid.add(lblStartDate, g);
         g.gridx = 3; g.weightx = 0.24; g.insets = new Insets(0, 4, 4, 4);
-        filterGrid.add(Theme.fieldLabel("End Date"), g);
+        filterGrid.add(lblEndDate, g);
 
         g.gridy = 1; g.insets = new Insets(0, 4, 10, 8);
         g.gridx = 0; filterGrid.add(cbType, g);
@@ -168,11 +171,25 @@ public class ReportsPanel extends JPanel implements Refreshable {
         add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         // Events
-        cbType.addActionListener(e -> loadReport());
+        Runnable updateDateFilterVisibility = () -> {
+            ReportTypeOption opt = (ReportTypeOption) cbType.getSelectedItem();
+            boolean showDates = opt == null || !"recipe".equals(opt.key);
+            lblStartDate.setVisible(showDates);
+            dpStartDate.setVisible(showDates);
+            lblEndDate.setVisible(showDates);
+            dpEndDate.setVisible(showDates);
+            filterGrid.revalidate();
+            filterGrid.repaint();
+        };
+        cbType.addActionListener(e -> {
+            updateDateFilterVisibility.run();
+            loadReport();
+        });
         cbOutlet.addActionListener(e -> loadReport());
         btnApply.addActionListener(e -> loadReport());
         btnJasper.addActionListener(e -> openJasperViewer());
 
+        updateDateFilterVisibility.run();
         refreshData();
     }
 
@@ -206,10 +223,11 @@ public class ReportsPanel extends JPanel implements Refreshable {
         if (opt == null) return;
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
         int outletId = out != null ? out.getValue() : -1;
-        String start = dpStartDate.getDateString();
-        String end = dpEndDate.getDateString();
+        boolean useDates = !"recipe".equals(opt.key);
+        String start = useDates ? dpStartDate.getDateString() : "";
+        String end = useDates ? dpEndDate.getDateString() : "";
 
-        if (!start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
+        if (useDates && !start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
             lastResult = null;
             Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
             return;
@@ -308,15 +326,20 @@ public class ReportsPanel extends JPanel implements Refreshable {
         loadReport();
         if (lastResult == null) return;
 
-        String start = dpStartDate.getDateString();
-        String end = dpEndDate.getDateString();
-        String periodeText = (!start.isEmpty() || !end.isEmpty())
-                ? (start.isEmpty() ? "..." : start) + " s/d " + (end.isEmpty() ? "..." : end)
-                : "Semua";
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
         String outletText = out != null ? out.getLabel() : "Semua Outlet";
 
-        String subtitle = "Periode: " + periodeText + " | Outlet: " + outletText;
+        String subtitle;
+        if ("recipe".equals(opt.key)) {
+            subtitle = "Outlet: " + outletText;
+        } else {
+            String start = dpStartDate.getDateString();
+            String end = dpEndDate.getDateString();
+            String periodeText = (!start.isEmpty() || !end.isEmpty())
+                    ? (start.isEmpty() ? "..." : start) + " s/d " + (end.isEmpty() ? "..." : end)
+                    : "Semua";
+            subtitle = "Periode: " + periodeText + " | Outlet: " + outletText;
+        }
         JasperReportService.showReport(this, opt.jrxml, opt.reportTitle, subtitle, lastResult.rows);
     }
 }

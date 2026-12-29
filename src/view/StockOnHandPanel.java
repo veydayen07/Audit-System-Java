@@ -5,7 +5,10 @@ import dao.OutletDAO;
 import dao.StockOnHandDAO;
 import java.awt.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.MasterItem;
@@ -43,6 +46,8 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final PaginationBar paginationBar;
 
     private List<StockOnHand> currentRows = java.util.Collections.emptyList();
+    private final Map<Integer, MasterItem> masterItemsById = new LinkedHashMap<>();
+    private List<Outlet> allOutlets = new ArrayList<>();
     private int currentPage = 1;
     private int perPage = 50;
     private String currentSearch = "";
@@ -184,7 +189,18 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         cbItem.addActionListener(e -> {
             if (updatingDropdowns) return;
             ComboItem sel = (ComboItem) cbItem.getSelectedItem();
-            txtItemDesc.setText(sel != null && sel.getValue() > 0 ? sel.getExtra1() : "");
+            int itemId = sel != null ? sel.getValue() : -1;
+            txtItemDesc.setText(itemId > 0 ? sel.getExtra1() : "");
+            if (!staffOutlet) {
+                updatingDropdowns = true;
+                try {
+                    ComboItem prevOut = (ComboItem) cbOutlet.getSelectedItem();
+                    int prevOutId = prevOut != null ? prevOut.getValue() : -1;
+                    populateOutletComboForItem(cbOutlet, itemId, prevOutId);
+                } finally {
+                    updatingDropdowns = false;
+                }
+            }
             updateCurrentStockState();
         });
         cbOutlet.addActionListener(e -> {
@@ -255,7 +271,9 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
             cbItem.removeAllItems();
             cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            masterItemsById.clear();
             for (MasterItem m : itemDao.findAllOrderByNumber()) {
+                masterItemsById.put(m.getItemId(), m);
                 ComboItem ci = new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc());
                 cbItem.addItem(ci);
                 if (m.getItemId() == prevItemId) {
@@ -267,15 +285,10 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
                 txtItemDesc.setText("");
             }
             if (!staffOutlet) {
-                cbOutlet.removeAllItems();
-                cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
-                for (Outlet o : outletDao.findAllOrderByName()) {
-                    ComboItem co = new ComboItem(o.getOutletId(), o.getOutletName());
-                    cbOutlet.addItem(co);
-                    if (o.getOutletId() == prevOutId) {
-                        cbOutlet.setSelectedItem(co);
-                    }
-                }
+                allOutlets = outletDao.findAllOrderByName();
+                ComboItem selectedItem = (ComboItem) cbItem.getSelectedItem();
+                int selectedItemId = selectedItem != null ? selectedItem.getValue() : -1;
+                populateOutletComboForItem(cbOutlet, selectedItemId, prevOutId);
             }
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -455,20 +468,20 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         }
         JTextField eDesc = Theme.readOnlyField("");
         eDesc.setText(cur.getItemDesc());
+        JComboBox<ComboItem> eOutlet = staffOutlet ? null : Theme.comboBox();
+        if (!staffOutlet) {
+            populateOutletComboForItem(eOutlet, cur.getItemId(), cur.getOutletId());
+        }
         eItem.addActionListener(ev -> {
             ComboItem s = (ComboItem) eItem.getSelectedItem();
-            eDesc.setText(s != null && s.getValue() > 0 ? s.getExtra1() : "");
-        });
-
-        JComboBox<ComboItem> eOutlet = null;
-        if (!staffOutlet) {
-            eOutlet = Theme.comboBox();
-            for (int i = 0; i < cbOutlet.getItemCount(); i++) {
-                ComboItem ci = cbOutlet.getItemAt(i);
-                eOutlet.addItem(ci);
-                if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
+            int selItemId = s != null ? s.getValue() : -1;
+            eDesc.setText(selItemId > 0 ? s.getExtra1() : "");
+            if (!staffOutlet) {
+                ComboItem curOut = (ComboItem) eOutlet.getSelectedItem();
+                int curOutId = curOut != null ? curOut.getValue() : -1;
+                populateOutletComboForItem(eOutlet, selItemId, curOutId);
             }
-        }
+        });
         JTextField eQty = Theme.numericField("Qty SoH");
         eQty.setText(Fmt.plainDec(cur.getQty()));
 
@@ -531,6 +544,25 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
                 Theme.showSuccess(this, "Data Stock on Hand berhasil dihapus.");
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
+            }
+        }
+    }
+
+    private void populateOutletComboForItem(JComboBox<ComboItem> target, int itemId, int preferredOutletId) {
+        target.removeAllItems();
+        target.addItem(new ComboItem(-1, "-- Select Outlet --"));
+        if (itemId <= 0) {
+            return;
+        }
+        MasterItem mi = masterItemsById.get(itemId);
+        List<Integer> allowedIds = mi != null ? mi.getOutletIds() : java.util.Collections.emptyList();
+        for (Outlet o : allOutlets) {
+            if (allowedIds.contains(o.getOutletId())) {
+                ComboItem co = new ComboItem(o.getOutletId(), o.getOutletName());
+                target.addItem(co);
+                if (o.getOutletId() == preferredOutletId) {
+                    target.setSelectedItem(co);
+                }
             }
         }
     }
