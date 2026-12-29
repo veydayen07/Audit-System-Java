@@ -6,7 +6,10 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
@@ -335,10 +338,16 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         JTextField eCurr = Theme.numericField("Current Cost"); eCurr.setText(Fmt.plainDec(cur.getCurrentCost()));
         JTextField ePrice = Theme.numericField("Price List"); ePrice.setText(Fmt.plainDec(cur.getPriceList()));
         JComboBox<ComboItem> eCat = cloneCombo(cbCategory, cur.getItemCategoryId());
+        List<Outlet> allOutlets = outletDao.findAllOrderByName();
+        Map<Integer, String> outletNameMap = new LinkedHashMap<>();
+        for (Outlet o : allOutlets) {
+            outletNameMap.put(o.getOutletId(), o.getOutletName());
+        }
         MultiSelectComboBox eOutlet = new MultiSelectComboBox("Select Outlet");
-        eOutlet.setItems(outletDao.findAllOrderByName().stream()
+        eOutlet.setItems(allOutlets.stream()
                 .map(o -> new ComboItem(o.getOutletId(), o.getOutletName())).toList());
-        eOutlet.setSelectedIds(cur.getOutletIds());
+        List<Integer> oldOutletIds = new ArrayList<>(cur.getOutletIds());
+        eOutlet.setSelectedIds(oldOutletIds);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(640, 380));
@@ -363,16 +372,53 @@ public class MasterItemPanel extends JPanel implements Refreshable {
                 Theme.showError(this, "Lengkapi semua field yang wajib diisi (minimal pilih 1 outlet).");
                 return;
             }
+            int qtyUom;
+            BigDecimal stdCost;
+            BigDecimal currCost;
+            BigDecimal priceList;
             try {
-                cur.setQtyPurchUom(Math.max(1, Fmt.wajibBulat(eQtyUom.getText(), "Qty UOM")));
-                cur.setStandartCost(Fmt.wajibHarga(eStd.getText(), "Standard Cost"));
-                cur.setCurrentCost(Fmt.wajibHarga(eCurr.getText(), "Current Cost"));
-                cur.setPriceList(Fmt.wajibHarga(ePrice.getText(), "Price List"));
+                qtyUom = Math.max(1, Fmt.wajibBulat(eQtyUom.getText(), "Qty UOM"));
+                stdCost = Fmt.wajibHarga(eStd.getText(), "Standard Cost");
+                currCost = Fmt.wajibHarga(eCurr.getText(), "Current Cost");
+                priceList = Fmt.wajibHarga(ePrice.getText(), "Price List");
             } catch (IllegalArgumentException ex) {
                 Theme.showError(this, ex.getMessage());
                 loadTable();
                 return;
             }
+
+            List<Integer> removedOutletIds = new ArrayList<>();
+            List<String> removedOutletNames = new ArrayList<>();
+            for (Integer oldId : oldOutletIds) {
+                if (!selectedOutlets.contains(oldId)) {
+                    removedOutletIds.add(oldId);
+                    removedOutletNames.add(outletNameMap.getOrDefault(oldId, "Outlet #" + oldId));
+                }
+            }
+            if (!removedOutletIds.isEmpty()) {
+                List<String> impact = dao.findConnectedFeaturesForOutlets(
+                        cur.getItemId(), cur.getItemNumber(), removedOutletIds);
+                StringBuilder msg = new StringBuilder();
+                msg.append("Peringatan: Anda melepaskan (uncheck) outlet berikut dari item ")
+                   .append(cur.getItemNumber()).append(":\n- ")
+                   .append(String.join(", ", removedOutletNames))
+                   .append("\n\nDampak pada fitur yang terhubung:\n");
+                for (String line : impact) {
+                    msg.append("• ").append(line).append("\n");
+                }
+                msg.append("\nData Stock on Hand (SOH) untuk outlet yang di-uncheck akan otomatis dihapus.\nLanjutkan menyimpan perubahan?");
+                int confirm = JOptionPane.showConfirmDialog(
+                        this, msg.toString(), "Peringatan Perubahan Outlet",
+                        JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (confirm != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
+
+            cur.setQtyPurchUom(qtyUom);
+            cur.setStandartCost(stdCost);
+            cur.setCurrentCost(currCost);
+            cur.setPriceList(priceList);
             cur.setItemNumber(eNum.getText().trim());
             cur.setItemDesc(eDesc.getText().trim());
             cur.setItemClassId(ic.getValue());
@@ -405,7 +451,19 @@ public class MasterItemPanel extends JPanel implements Refreshable {
     private void handleDelete(int row) {
         if (row < 0 || row >= currentRows.size()) return;
         MasterItem cur = currentRows.get(row);
-        if (Theme.confirmDelete(this, cur.getItemNumber() + " - " + cur.getItemDesc())) {
+        List<String> connected = dao.findConnectedFeatures(cur.getItemId(), cur.getItemNumber());
+        StringBuilder msg = new StringBuilder();
+        msg.append("Anda akan menghapus Master Item:\n")
+           .append(cur.getItemNumber()).append(" - ").append(cur.getItemDesc())
+           .append("\n\nPeringatan! Item Number ini terhubung dengan fitur-fitur berikut:\n");
+        for (String line : connected) {
+            msg.append("• ").append(line).append("\n");
+        }
+        msg.append("\nApakah Anda yakin ingin tetap menghapus Master Item ini?");
+        int confirm = JOptionPane.showConfirmDialog(
+                this, msg.toString(), "Peringatan Hapus Master Item",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
             try {
                 dao.delete(cur.getItemId());
                 loadTable();

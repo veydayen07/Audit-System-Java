@@ -192,6 +192,20 @@ public class MasterItemDAO {
                 ps.executeUpdate();
 
                 if (!m.getOutletIds().isEmpty()) {
+                    StringBuilder inPlaceholders = new StringBuilder();
+                    for (int i = 0; i < m.getOutletIds().size(); i++) {
+                        if (i > 0) inPlaceholders.append(",");
+                        inPlaceholders.append("?");
+                    }
+                    try (PreparedStatement delSohPs = c.prepareStatement(
+                            "DELETE FROM soh WHERE item_id = ? AND outlet_id NOT IN (" + inPlaceholders + ")")) {
+                        delSohPs.setInt(1, m.getItemId());
+                        for (int i = 0; i < m.getOutletIds().size(); i++) {
+                            delSohPs.setInt(i + 2, m.getOutletIds().get(i));
+                        }
+                        delSohPs.executeUpdate();
+                    }
+
                     try (PreparedStatement sohPs = c.prepareStatement(
                             "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())")) {
                         for (int outletId : m.getOutletIds()) {
@@ -227,6 +241,95 @@ public class MasterItemDAO {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menghapus Master Item: " + DBConnection.pesanError(e), e);
+        }
+    }
+
+    public List<String> findConnectedFeatures(int itemId, String itemNumber) {
+        List<String> info = new ArrayList<>();
+        try (Connection c = DBConnection.connect()) {
+            int soh = countByInt(c, "SELECT COUNT(*) FROM soh WHERE item_id = ?", itemId);
+            int resep = countByInt(c, "SELECT COUNT(*) FROM resep WHERE item_id = ?", itemId);
+            int audit = countByStr(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ?", itemNumber);
+            int recv = countByStr(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ?", itemNumber);
+            int sales = countByStr(c, "SELECT COUNT(*) FROM sales WHERE item_number = ?", itemNumber);
+
+            info.add("Stock on Hand (SOH): " + soh + " data");
+            info.add("Recipe & Bahan Baku (termasuk Report Recipe): " + resep + " data");
+            info.add("Audit Visit (termasuk Report Hasil Audit): " + audit + " data");
+            info.add("Receiving (termasuk Report Receiving): " + recv + " data");
+            info.add("Sales (termasuk Report Sales): " + sales + " data");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memeriksa keterhubungan item: " + DBConnection.pesanError(e), e);
+        }
+        return info;
+    }
+
+    public List<String> findConnectedFeaturesForOutlets(int itemId, String itemNumber, List<Integer> removedOutletIds) {
+        List<String> info = new ArrayList<>();
+        if (removedOutletIds == null || removedOutletIds.isEmpty()) {
+            return info;
+        }
+        StringBuilder placeholders = new StringBuilder();
+        for (int i = 0; i < removedOutletIds.size(); i++) {
+            if (i > 0) placeholders.append(",");
+            placeholders.append("?");
+        }
+        String inClause = "(" + placeholders + ")";
+        try (Connection c = DBConnection.connect()) {
+            int soh = countByIdAndOutlets(c, "SELECT COUNT(*) FROM soh WHERE item_id = ? AND outlet_id IN " + inClause, itemId, removedOutletIds);
+            int audit = countByStrAndOutlets(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ? AND outlet_id IN " + inClause, itemNumber, removedOutletIds);
+            int recv = countByStrAndOutlets(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ? AND outlet_id IN " + inClause, itemNumber, removedOutletIds);
+            int resep = countByInt(c, "SELECT COUNT(*) FROM resep WHERE item_id = ?", itemId);
+
+            info.add("Stock on Hand (SOH) yang akan terhapus otomatis: " + soh + " data");
+            info.add("Audit Visit pada outlet terkait: " + audit + " data");
+            info.add("Receiving pada outlet terkait: " + recv + " data");
+            info.add("Recipe & Report Recipe & Bahan Baku: " + resep + " data resep terkait item ini");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memeriksa keterhubungan outlet item: " + DBConnection.pesanError(e), e);
+        }
+        return info;
+    }
+
+    private int countByInt(Connection c, String sql, int val) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, val);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByStr(Connection c, String sql, String val) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, val);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByIdAndOutlets(Connection c, String sql, int itemId, List<Integer> outletIds) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            for (int i = 0; i < outletIds.size(); i++) {
+                ps.setInt(i + 2, outletIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByStrAndOutlets(Connection c, String sql, String itemNumber, List<Integer> outletIds) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, itemNumber);
+            for (int i = 0; i < outletIds.size(); i++) {
+                ps.setInt(i + 2, outletIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
         }
     }
 
