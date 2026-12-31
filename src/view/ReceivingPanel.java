@@ -449,9 +449,9 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             aliases.put("item_description", Arrays.asList("item_description", "item_desc", "description"));
             aliases.put("qty_shipped", List.of("qty_shipped"));
             aliases.put("qty_invoiced", List.of("qty_invoiced"));
-            aliases.put("u_of_m", Arrays.asList("u_of_m", "uom"));
+            aliases.put("u_of_m", Arrays.asList("u_of_m", "uom", "uofm"));
             aliases.put("unit_cost", List.of("unit_cost"));
-            aliases.put("extended_cost", List.of("extended_cost"));
+            aliases.put("extended_cost", Arrays.asList("extended_cost", "ext_cost"));
             aliases.put("vendor_id", List.of("vendor_id"));
             aliases.put("vendor_name", List.of("vendor_name"));
             aliases.put("posting_status", List.of("posting_status"));
@@ -460,7 +460,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             aliases.put("clas_flag", Arrays.asList("clas_flag", "class_flag"));
             aliases.put("item_category", List.of("item_category"));
             aliases.put("qty_uom", List.of("qty_uom"));
-            aliases.put("outlet", List.of("outlet"));
+            aliases.put("outlet", Arrays.asList("outlet", "outlet_name"));
             aliases.put("qty_return", List.of("qty_return"));
 
             Map<String, String> defaults = new LinkedHashMap<>();
@@ -472,12 +472,17 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             defaults.put("item_class_code", "P"); defaults.put("clas_flag", "Q"); defaults.put("item_category", "R");
             defaults.put("qty_uom", "S"); defaults.put("outlet", "T"); defaults.put("qty_return", "U");
 
-            ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "pop_receipt_number", "item_number");
+            ExcelImportUtil.validateExactColumns(rows.get(1), aliases,
+                    "pop_receipt_number", "pop_type", "receipt_date", "po_number", "item_number",
+                    "item_description", "qty_shipped", "qty_invoiced", "u_of_m", "unit_cost",
+                    "extended_cost", "vendor_id", "vendor_name", "posting_status", "posted_user_id",
+                    "item_class_code", "clas_flag", "item_category", "qty_uom", "outlet", "qty_return");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Receiving> parsed = new ArrayList<>();
             Map<String, Integer> outletIds = new OutletDAO().findIdByName();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
                 if (entry.getKey() == 1) continue;
+                int rowNum = entry.getKey();
                 Map<String, Object> row = entry.getValue();
                 String popNo = ExcelImportUtil.getStr(row, colMap.get("pop_receipt_number"));
                 String itemNo = ExcelImportUtil.getStr(row, colMap.get("item_number"));
@@ -488,18 +493,18 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 r.setPopType(ExcelImportUtil.getStr(row, colMap.get("pop_type")));
                 r.setReceiptDate(ExcelImportUtil.parseExcelDate(row.get(colMap.get("receipt_date"))));
                 if (r.getReceiptDate() == null) {
-                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": Receipt Date tidak terbaca.");
+                    throw new IllegalArgumentException("Baris " + rowNum + ": Receipt Date tidak terbaca atau format tanggal tidak valid.");
                 }
                 r.setPoNumber(ExcelImportUtil.getStr(row, colMap.get("po_number")));
                 r.setItemNumber(itemNo);
                 r.setItemDescription(ExcelImportUtil.getStr(row, colMap.get("item_description")));
-                r.setQtyShipped(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_shipped")), BigDecimal.ZERO));
-                BigDecimal qtyInv = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_invoiced")), BigDecimal.ZERO);
+                r.setQtyShipped(ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("qty_shipped")), BigDecimal.ZERO, "Qty Shipped", rowNum));
+                BigDecimal qtyInv = ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("qty_invoiced")), BigDecimal.ZERO, "Qty Invoiced", rowNum);
                 r.setQtyInvoiced(qtyInv);
                 r.setUOfM(ExcelImportUtil.getStr(row, colMap.get("u_of_m")));
-                BigDecimal unitCost = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("unit_cost")), BigDecimal.ZERO);
+                BigDecimal unitCost = ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("unit_cost")), BigDecimal.ZERO, "Unit Cost", rowNum);
                 r.setUnitCost(unitCost);
-                BigDecimal parsedExt = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("extended_cost")), BigDecimal.ZERO);
+                BigDecimal parsedExt = ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("extended_cost")), BigDecimal.ZERO, "Extended Cost", rowNum);
                 BigDecimal qtyHitung = qtyInv.signum() == 0 ? r.getQtyShipped() : qtyInv;
                 r.setExtendedCost(parsedExt.compareTo(BigDecimal.ZERO) > 0 ? parsedExt : qtyHitung.multiply(unitCost));
                 r.setVendorId(ExcelImportUtil.getStr(row, colMap.get("vendor_id")));
@@ -509,13 +514,11 @@ public class ReceivingPanel extends JPanel implements Refreshable {
                 r.setItemClassCode(ExcelImportUtil.getStr(row, colMap.get("item_class_code")));
                 r.setClasFlag(ExcelImportUtil.getStr(row, colMap.get("clas_flag")));
                 r.setItemCategory(ExcelImportUtil.getStr(row, colMap.get("item_category")));
-                r.setQtyUom(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_uom")), BigDecimal.ONE));
-                r.setOutlet(ExcelImportUtil.getStr(row, colMap.get("outlet")));
-                r.setOutletId(outletIds.get(r.getOutlet().toLowerCase()));
-                if (r.getOutletId() == null) {
-                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": outlet '" + r.getOutlet() + "' tidak ada di menu Outlets.");
-                }
-                r.setQtyReturn(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("qty_return")), BigDecimal.ZERO));
+                r.setQtyUom(ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("qty_uom")), BigDecimal.ONE, "Qty UOM", rowNum));
+                String namaOutlet = ExcelImportUtil.getStr(row, colMap.get("outlet"));
+                r.setOutlet(namaOutlet);
+                r.setOutletId(namaOutlet.isEmpty() ? null : outletIds.get(namaOutlet.toLowerCase()));
+                r.setQtyReturn(ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("qty_return")), BigDecimal.ZERO, "Qty Return", rowNum));
                 parsed.add(r);
             }
 

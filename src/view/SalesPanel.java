@@ -376,9 +376,9 @@ public class SalesPanel extends JPanel implements Refreshable {
             aliases.put("item_description", Arrays.asList("item_description", "item_desc", "description"));
             aliases.put("quantity", Arrays.asList("quantity", "qty"));
             aliases.put("unit_price", List.of("unit_price"));
-            aliases.put("extended_price", List.of("extended_price"));
+            aliases.put("extended_price", Arrays.asList("extended_price", "ext_price"));
             aliases.put("tanggal", Arrays.asList("tanggal", "date"));
-            aliases.put("outlet", List.of("outlet"));
+            aliases.put("outlet", Arrays.asList("outlet", "outlet_name"));
 
             Map<String, String> defaults = new LinkedHashMap<>();
             defaults.put("no_invoice", "A"); defaults.put("item_number", "B");
@@ -387,20 +387,23 @@ public class SalesPanel extends JPanel implements Refreshable {
             defaults.put("tanggal", "G");
             defaults.put("outlet", "H");
 
-            ExcelImportUtil.cekJudulKolom(rows.get(1), aliases, "no_invoice", "item_number");
+            ExcelImportUtil.validateExactColumns(rows.get(1), aliases,
+                    "no_invoice", "item_number", "item_description", "quantity",
+                    "unit_price", "extended_price", "tanggal", "outlet");
             Map<String, String> colMap = ExcelImportUtil.buildColumnMap(rows.get(1), aliases, defaults);
             List<Sales> parsed = new ArrayList<>();
             Map<String, Integer> outletIds = new OutletDAO().findIdByName();
             for (Map.Entry<Integer, Map<String, Object>> entry : rows.entrySet()) {
                 if (entry.getKey() == 1) continue;
+                int rowNum = entry.getKey();
                 Map<String, Object> row = entry.getValue();
                 String inv = ExcelImportUtil.getStr(row, colMap.get("no_invoice"));
                 String itemNo = ExcelImportUtil.getStr(row, colMap.get("item_number"));
                 if (inv.isEmpty() && itemNo.isEmpty()) continue;
 
-                int qty = (int) Math.round(ExcelImportUtil.parseExcelFloat(row.get(colMap.get("quantity")), BigDecimal.ZERO).doubleValue());
-                BigDecimal unitPrice = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("unit_price")), BigDecimal.ZERO);
-                BigDecimal parsedExt = ExcelImportUtil.parseExcelFloat(row.get(colMap.get("extended_price")), BigDecimal.ZERO);
+                int qty = ExcelImportUtil.parseStrictInt(row.get(colMap.get("quantity")), 0, "Quantity", rowNum);
+                BigDecimal unitPrice = ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("unit_price")), BigDecimal.ZERO, "Unit Price", rowNum);
+                BigDecimal parsedExt = ExcelImportUtil.parseStrictDecimal(row.get(colMap.get("extended_price")), BigDecimal.ZERO, "Extended Price", rowNum);
                 BigDecimal extPrice = parsedExt.compareTo(BigDecimal.ZERO) > 0 ? parsedExt : unitPrice.multiply(BigDecimal.valueOf(qty));
 
                 Sales s = new Sales();
@@ -411,13 +414,10 @@ public class SalesPanel extends JPanel implements Refreshable {
                 s.setUnitPrice(unitPrice);
                 s.setExtendedPrice(extPrice);
                 String namaOutlet = ExcelImportUtil.getStr(row, colMap.get("outlet"));
-                s.setOutletId(outletIds.get(namaOutlet.toLowerCase()));
-                if (s.getOutletId() == null) {
-                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": outlet '" + namaOutlet + "' tidak ada di menu Outlets.");
-                }
+                s.setOutletId(namaOutlet.isEmpty() ? null : outletIds.get(namaOutlet.toLowerCase()));
                 s.setTanggal(ExcelImportUtil.parseExcelDate(row.get(colMap.get("tanggal"))));
                 if (s.getTanggal() == null) {
-                    throw new IllegalArgumentException("Baris " + entry.getKey() + ": Tanggal tidak terbaca.");
+                    throw new IllegalArgumentException("Baris " + rowNum + ": Tanggal tidak terbaca atau format tanggal tidak valid.");
                 }
                 parsed.add(s);
             }

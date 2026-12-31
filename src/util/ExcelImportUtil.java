@@ -23,7 +23,7 @@ import org.apache.poi.ss.util.CellReference;
 public final class ExcelImportUtil {
 
     private static final Pattern EXCEL_DATE_FUNC =
-            Pattern.compile("^=+DATE\\(\\s*(\\d{4})\\s*,\\s*(\\d{1,2})\\s*,\\s*(\\d{1,2})\\s*\\)$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("^=*DATE\\(\\s*(\\d{4})\\s*,\\s*(\\d{1,2})\\s*,\\s*(\\d{1,2})\\s*\\)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern GROUPED_COMMAS = Pattern.compile("^-?\\d{1,3}(,\\d{3})+$");
 
     private ExcelImportUtil() {}
@@ -74,27 +74,24 @@ public final class ExcelImportUtil {
         if (type == CellType.FORMULA) {
             try {
                 CellValue cv = evaluator.evaluate(cell);
-                if (cv == null) return null;
-                switch (cv.getCellType()) {
-                    case NUMERIC:
-                        if (DateUtil.isCellDateFormatted(cell)) {
-                            return DateUtil.getJavaDate(cv.getNumberValue());
-                        }
-                        return cv.getNumberValue();
-                    case STRING:
-                        return cv.getStringValue();
-                    case BOOLEAN:
-                        return cv.getBooleanValue();
-                    default:
-                        return null;
+                if (cv != null) {
+                    switch (cv.getCellType()) {
+                        case NUMERIC:
+                            if (DateUtil.isCellDateFormatted(cell)) {
+                                return DateUtil.getJavaDate(cv.getNumberValue());
+                            }
+                            return cv.getNumberValue();
+                        case STRING:
+                            return cv.getStringValue();
+                        case BOOLEAN:
+                            return cv.getBooleanValue();
+                        default:
+                            break;
+                    }
                 }
-            } catch (Throwable ex) {
-                try {
-                    return cell.getStringCellValue();
-                } catch (Throwable ignored) {
-                    return cell.getCellFormula();
-                }
+            } catch (Throwable ignored) {
             }
+            return readCachedFormulaValue(cell);
         }
         switch (type) {
             case NUMERIC:
@@ -111,6 +108,31 @@ public final class ExcelImportUtil {
             default:
                 String txt = formatter.formatCellValue(cell);
                 return txt.isEmpty() ? null : txt;
+        }
+    }
+
+    private static Object readCachedFormulaValue(Cell cell) {
+        try {
+            CellType cached = cell.getCachedFormulaResultType();
+            switch (cached) {
+                case NUMERIC:
+                    if (DateUtil.isCellDateFormatted(cell)) {
+                        return cell.getDateCellValue();
+                    }
+                    return cell.getNumericCellValue();
+                case STRING:
+                    return cell.getStringCellValue();
+                case BOOLEAN:
+                    return cell.getBooleanCellValue();
+                default:
+                    break;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            return cell.getCellFormula();
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -202,6 +224,38 @@ public final class ExcelImportUtil {
         return map;
     }
 
+    public static void validateExactColumns(
+            Map<String, Object> headerRow,
+            Map<String, List<String>> aliases,
+            String... expectedKeys) {
+        if (headerRow == null || headerRow.isEmpty()) {
+            throw new IllegalArgumentException("Header pada baris 1 tidak ditemukan.");
+        }
+        Map<String, String> normalizedHeaders = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : headerRow.entrySet()) {
+            String raw = e.getValue() == null ? "" : e.getValue().toString().trim();
+            if (raw.isEmpty()) continue;
+            String norm = raw.toLowerCase(Locale.ROOT)
+                    .replaceAll("[^a-z0-9]+", "_")
+                    .replaceAll("^_+|_+$", "");
+            if (!norm.isEmpty()) {
+                normalizedHeaders.put(e.getKey(), norm);
+            }
+        }
+        if (normalizedHeaders.size() != expectedKeys.length) {
+            throw new IllegalArgumentException(
+                    "Jumlah kolom tidak sesuai: ditemukan " + normalizedHeaders.size()
+                    + " kolom, seharusnya " + expectedKeys.length + " kolom.");
+        }
+        List<String> headerNames = new ArrayList<>(normalizedHeaders.values());
+        for (String key : expectedKeys) {
+            if (Collections.disjoint(headerNames, aliases.get(key))) {
+                throw new IllegalArgumentException(
+                        "Kolom '" + key + "' tidak ditemukan atau namanya tidak sesuai format template.");
+            }
+        }
+    }
+
     public static void cekJudulKolom(Map<String, Object> judul, Map<String, List<String>> aliases, String... wajib) {
         List<String> ada = new ArrayList<>();
         if (judul != null) {
@@ -227,6 +281,62 @@ public final class ExcelImportUtil {
             }
         }
         return val.toString().trim();
+    }
+
+    public static BigDecimal parseStrictDecimal(Object value, BigDecimal defaultIfBlank, String label, int rowNum) {
+        if (value == null) return defaultIfBlank;
+        if (value instanceof Boolean || value instanceof java.util.Date) {
+            throw new IllegalArgumentException("Baris " + rowNum + ": kolom '" + label + "' harus bertipe angka.");
+        }
+        if (value instanceof Number) {
+            return BigDecimal.valueOf(((Number) value).doubleValue());
+        }
+        String str = value.toString().trim();
+        if (str.isEmpty()) return defaultIfBlank;
+
+        String sansCurrency = str.replaceFirst("^(?i)rp\\s*", "").trim();
+        if (!sansCurrency.matches("^-?[0-9.,]+$")) {
+            throw new IllegalArgumentException(
+                    "Baris " + rowNum + ": kolom '" + label + "' harus bertipe angka (nilai: '" + str + "').");
+        }
+        String normalized = normalizeNumberString(sansCurrency);
+        try {
+            return new BigDecimal(normalized);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Baris " + rowNum + ": kolom '" + label + "' tidak valid sebagai angka (nilai: '" + str + "').");
+        }
+    }
+
+    public static int parseStrictInt(Object value, int defaultIfBlank, String label, int rowNum) {
+        BigDecimal bd = parseStrictDecimal(value, BigDecimal.valueOf(defaultIfBlank), label, rowNum);
+        BigDecimal stripped = bd.stripTrailingZeros();
+        if (stripped.scale() > 0) {
+            throw new IllegalArgumentException(
+                    "Baris " + rowNum + ": kolom '" + label + "' harus berupa bilangan bulat (nilai: '" + bd.toPlainString() + "').");
+        }
+        try {
+            return stripped.intValueExact();
+        } catch (ArithmeticException ex) {
+            throw new IllegalArgumentException(
+                    "Baris " + rowNum + ": nilai kolom '" + label + "' di luar batas integer.");
+        }
+    }
+
+    private static String normalizeNumberString(String cleaned) {
+        if (cleaned.contains(",") && cleaned.contains(".")) {
+            if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+                return cleaned.replace(".", "").replace(",", ".");
+            }
+            return cleaned.replace(",", "");
+        }
+        if (cleaned.contains(",")) {
+            if (GROUPED_COMMAS.matcher(cleaned).matches()) {
+                return cleaned.replace(",", "");
+            }
+            return cleaned.replace(",", ".");
+        }
+        return cleaned;
     }
 
     public static BigDecimal parseExcelFloat(Object value, BigDecimal defaultVal) {
