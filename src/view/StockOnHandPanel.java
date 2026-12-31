@@ -28,11 +28,11 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final JComboBox<ComboItem> cbItem = Theme.comboBox();
     private final JTextField txtItemDesc = Theme.readOnlyField("Terisi otomatis sesuai nomor item");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
-    private final JRadioButton rbStockIn = new JRadioButton("Stock In (+)", true);
-    private final JRadioButton rbStockOut = new JRadioButton("Stock Out (-)");
+    private final JRadioButton rbStockIn = new JRadioButton("Transfer In (+)", true);
+    private final JRadioButton rbStockOut = new JRadioButton("Transfer Out (-)");
     private final JTextField txtCurrentQty = Theme.readOnlyField("0");
-    private final JTextField txtQty = Theme.numericField("Masukkan qty Stock In / Out");
-    private final JButton btnSubmit = Theme.primaryButton("+ Proses Stock In");
+    private final JTextField txtQty = Theme.numericField("Masukkan qty Transfer In / Out");
+    private final JButton btnSubmit = Theme.primaryButton("+ Proses Transfer In");
     private final boolean staffOutlet = SessionManager.get().isStaffOutlet();
     private final JPanel duplicateAlert = Theme.warningBanner("");
     private final JTextArea txtStockOutWarning = new JTextArea();
@@ -66,7 +66,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Stock on Hand"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Kelola penambahan (Stock In) dan pengurangan (Stock Out) stok per item dan outlet."));
+        titleBlock.add(Theme.pageSubtitle("Kelola penambahan (Transfer In) dan pengurangan (Transfer Out) stok per item dan outlet."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(14));
 
@@ -76,10 +76,10 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         content.add(duplicateAlert);
         content.add(Box.createVerticalStrut(8));
 
-        // Registration / Stock In & Stock Out Card
+        // Registration / Transfer In & Transfer Out Card
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("Stock In / Stock Out", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("Transfer In / Transfer Out", null), BorderLayout.NORTH);
 
         JPanel formBody = new JPanel(new BorderLayout(0, 8));
         formBody.setBackground(Color.WHITE);
@@ -283,7 +283,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
     private void updateCurrentStockState() {
         boolean isOut = rbStockOut.isSelected();
-        btnSubmit.setText(isOut ? "- Proses Stock Out" : "+ Proses Stock In");
+        btnSubmit.setText(isOut ? "- Proses Transfer Out" : "+ Proses Transfer In");
         btnSubmit.setBackground(isOut ? Theme.DANGER : Theme.PRIMARY);
 
         ComboItem it = (ComboItem) cbItem.getSelectedItem();
@@ -338,8 +338,8 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         boolean isOut = rbStockOut.isSelected();
         if (locked) {
             txtStockOutWarning.setText("Peringatan: Stok item " + itemLabel
-                    + " kosong (0 qty). Fitur Stock Out tidak dapat digunakan.\n"
-                    + "Input dan tombol proses dinonaktifkan — pilih Stock In (+) untuk menambah stok atau pilih item lain.");
+                    + " kosong (0 qty). Fitur Transfer Out tidak dapat digunakan.\n"
+                    + "Input dan tombol proses dinonaktifkan — pilih Transfer In (+) untuk menambah stok atau pilih item lain.");
             stockOutWarning.setVisible(true);
             txtQty.setText("");
             txtQty.putClientProperty("JTextField.placeholderText", "Form dinonaktifkan (stok 0 qty)");
@@ -352,7 +352,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             btnSubmit.setCursor(Cursor.getDefaultCursor());
         } else {
             stockOutWarning.setVisible(false);
-            txtQty.putClientProperty("JTextField.placeholderText", "Masukkan qty Stock In / Out");
+            txtQty.putClientProperty("JTextField.placeholderText", "Masukkan qty Transfer In / Out");
             txtQty.setEditable(true);
             txtQty.setEnabled(true);
             txtQty.setBackground(Color.WHITE);
@@ -413,7 +413,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             int outletId = staffOutlet ? requiredOutletId() : out.getValue();
             BigDecimal delta = Fmt.wajibAngka(txtQty.getText(), "Qty Transaksi");
             if (delta.compareTo(BigDecimal.ZERO) <= 0) {
-                Theme.showError(this, "Qty Stock In / Stock Out harus lebih besar dari 0.");
+                Theme.showError(this, "Qty Transfer In / Transfer Out harus lebih besar dari 0.");
                 return;
             }
             duplicateAlert.setVisible(false);
@@ -432,7 +432,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             currentPage = 1;
             loadTable();
             updateCurrentStockState();
-            Theme.showSuccess(this, (isOut ? "Stock Out" : "Stock In")
+            Theme.showSuccess(this, (isOut ? "Transfer Out" : "Transfer In")
                     + " berhasil diproses. Stok terbaru: " + Fmt.dec2(newQty));
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());

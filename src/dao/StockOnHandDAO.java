@@ -157,7 +157,7 @@ public class StockOnHandDAO {
                 return newQty == null ? qty : newQty;
             });
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal melakukan Stock In: " + DBConnection.pesanError(e), e);
+            throw new RuntimeException("Gagal melakukan Transfer In: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -172,10 +172,10 @@ public class StockOnHandDAO {
             return DBConnection.inTransaction(c -> {
                 BigDecimal curQty = fetchQtyLocked(c, itemId, outletId);
                 if (curQty == null || curQty.compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new IllegalStateException("Stok saat ini kosong (0 qty), tidak dapat melakukan Stock Out.");
+                    throw new IllegalStateException("Stok saat ini kosong (0 qty), tidak dapat melakukan Transfer Out.");
                 }
                 if (curQty.compareTo(qty) < 0) {
-                    throw new IllegalStateException("Qty Stock Out (" + qty.stripTrailingZeros().toPlainString()
+                    throw new IllegalStateException("Qty Transfer Out (" + qty.stripTrailingZeros().toPlainString()
                             + ") melebihi stok tersedia (" + curQty.stripTrailingZeros().toPlainString() + ").");
                 }
                 try (PreparedStatement up = c.prepareStatement(
@@ -185,14 +185,14 @@ public class StockOnHandDAO {
                     up.setInt(3, outletId);
                     up.setBigDecimal(4, qty);
                     if (up.executeUpdate() == 0) {
-                        throw new IllegalStateException("Stok tidak mencukupi untuk Stock Out.");
+                        throw new IllegalStateException("Stok tidak mencukupi untuk Transfer Out.");
                     }
                 }
                 BigDecimal newQty = fetchQtyLocked(c, itemId, outletId);
                 return newQty == null ? BigDecimal.ZERO : newQty;
             });
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal melakukan Stock Out: " + DBConnection.pesanError(e), e);
+            throw new RuntimeException("Gagal melakukan Transfer Out: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -218,7 +218,7 @@ public class StockOnHandDAO {
 
     private void requirePositiveQty(BigDecimal qty) {
         if (qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Qty Stock In/Out harus lebih besar dari 0.");
+            throw new IllegalArgumentException("Qty Transfer In/Out harus lebih besar dari 0.");
         }
     }
 
