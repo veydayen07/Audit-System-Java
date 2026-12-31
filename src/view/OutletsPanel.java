@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import model.Outlet;
 import util.Fmt;
 import util.PdfExportUtil;
@@ -65,15 +63,9 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
     @Override
     protected void onExportPdf(String search) {
         try {
-            JFileChooser fc = new JFileChooser();
             String defName = "Outlet_Report_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".pdf";
-            fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter("Dokumen PDF (*.pdf)", "pdf"));
-            if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-            File out = fc.getSelectedFile();
-            if (!out.getName().toLowerCase().endsWith(".pdf")) {
-                out = new File(out.getAbsolutePath() + ".pdf");
-            }
+            File out = Theme.chooseSaveFile(this, defName, "Dokumen PDF (*.pdf)", "pdf");
+            if (out == null) return;
             List<Outlet> rows = dao().findAllForExport(search);
             PdfExportUtil.exportOutlets(rows, search, out);
             Theme.showSuccess(this, "PDF berhasil diekspor ke:\n" + out.getAbsolutePath());

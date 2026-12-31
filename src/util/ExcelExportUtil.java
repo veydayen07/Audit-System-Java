@@ -1,6 +1,5 @@
 package util;
 
-import java.awt.Desktop;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
@@ -11,6 +10,7 @@ import model.MasterItem;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
+import static util.Fmt.nvl;
 
 /**
  * Utilitas ekspor laporan ke format Excel (.xlsx) menggunakan Apache POI.
@@ -140,7 +140,7 @@ public final class ExcelExportUtil {
             }
         }
 
-        openInViewer(outFile);
+        Theme.openInDesktop(outFile);
         return outFile;
     }
 
@@ -194,18 +194,5 @@ public final class ExcelExportUtil {
         Cell cell = row.createCell(col);
         cell.setCellValue(val != null ? val.doubleValue() : 0.0);
         cell.setCellStyle(style);
-    }
-
-    private static String nvl(String s) {
-        return s == null ? "" : s;
-    }
-
-    private static void openInViewer(File outFile) {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(outFile);
-            }
-        } catch (Exception ignored) {
-        }
     }
 }

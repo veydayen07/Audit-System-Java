@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import model.*;
 import util.*;
@@ -77,12 +76,12 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         formGrid.setBackground(Color.WHITE);
         formGrid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addPair(formGrid, 0, "Nomor Item", txtItemNumber, "Deskripsi Item", txtItemDesc);
-        addPair(formGrid, 1, "Kelas Item", cbItemClass, "UOM Dasar", cbBaseUom);
-        addPair(formGrid, 2, "UOM Pembelian", cbPurchUom, "Qty UOM", txtQtyUom);
-        addPair(formGrid, 3, "Biaya Standar", txtStdCost, "Biaya Saat Ini", txtCurrCost);
-        addPair(formGrid, 4, "Daftar Harga", txtPriceList, "Kategori Item", cbCategory);
-        addPair(formGrid, 5, "Outlet", msOutlet, null, null);
+        Theme.addFormPair(formGrid, 0, "Nomor Item", txtItemNumber, "Deskripsi Item", txtItemDesc);
+        Theme.addFormPair(formGrid, 1, "Kelas Item", cbItemClass, "UOM Dasar", cbBaseUom);
+        Theme.addFormPair(formGrid, 2, "UOM Pembelian", cbPurchUom, "Qty UOM", txtQtyUom);
+        Theme.addFormPair(formGrid, 3, "Biaya Standar", txtStdCost, "Biaya Saat Ini", txtCurrCost);
+        Theme.addFormPair(formGrid, 4, "Daftar Harga", txtPriceList, "Kategori Item", cbCategory);
+        Theme.addFormPair(formGrid, 5, "Outlet", msOutlet, null, null);
 
         JButton btnAdd = Theme.primaryButton("+ Tambah Item");
         GridBagConstraints bg = new GridBagConstraints();
@@ -182,31 +181,10 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
         });
         btnExport.addActionListener(e -> exportMenu.show(btnExport, 0, btnExport.getHeight()));
-        miExportPdf.addActionListener(e -> exportData("pdf", "PDF Documents (*.pdf)", false));
-        miExportExcel.addActionListener(e -> exportData("xlsx", "Excel Workbook (*.xlsx)", true));
+        miExportPdf.addActionListener(e -> exportData("pdf", false));
+        miExportExcel.addActionListener(e -> exportData("xlsx", true));
 
         refreshData();
-    }
-
-    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
-        grid.add(c1, g);
-
-        if (l2 != null && c2 != null) {
-            g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
-            grid.add(Theme.fieldLabel(l2), g);
-            g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
-            grid.add(c2, g);
-        }
     }
 
     @Override
@@ -361,12 +339,12 @@ public class MasterItemPanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(640, 380));
-        addPair(grid, 0, "Nomor Item", eNum, "Deskripsi Item", eDesc);
-        addPair(grid, 1, "Kelas Item", eClass, "UOM Dasar", eBaseUom);
-        addPair(grid, 2, "UOM Pembelian", ePurchUom, "Qty UOM", eQtyUom);
-        addPair(grid, 3, "Biaya Standar", eStd, "Biaya Saat Ini", eCurr);
-        addPair(grid, 4, "Daftar Harga", ePrice, "Kategori Item", eCat);
-        addPair(grid, 5, "Outlet", eOutlet, null, null);
+        Theme.addFormPair(grid, 0, "Nomor Item", eNum, "Deskripsi Item", eDesc);
+        Theme.addFormPair(grid, 1, "Kelas Item", eClass, "UOM Dasar", eBaseUom);
+        Theme.addFormPair(grid, 2, "UOM Pembelian", ePurchUom, "Qty UOM", eQtyUom);
+        Theme.addFormPair(grid, 3, "Biaya Standar", eStd, "Biaya Saat Ini", eCurr);
+        Theme.addFormPair(grid, 4, "Daftar Harga", ePrice, "Kategori Item", eCat);
+        Theme.addFormPair(grid, 5, "Outlet", eOutlet, null, null);
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Master Item", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
@@ -484,20 +462,15 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void exportData(String ext, String filterDesc, boolean isExcel) {
+    private void exportData(String ext, boolean isExcel) {
         String label = isExcel ? "Excel" : "PDF";
         try {
-            JFileChooser fc = new JFileChooser();
             String defName = "Master_Item_Report_"
                     + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
                     + "." + ext;
-            fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter(isExcel ? "File Excel (*.xlsx)" : "Dokumen PDF (*.pdf)", ext));
-            if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-            File out = fc.getSelectedFile();
-            if (!out.getName().toLowerCase().endsWith("." + ext)) {
-                out = new File(out.getAbsolutePath() + "." + ext);
-            }
+            String desc = isExcel ? "File Excel (*.xlsx)" : "Dokumen PDF (*.pdf)";
+            File out = Theme.chooseSaveFile(this, defName, desc, ext);
+            if (out == null) return;
             List<MasterItem> rows = dao.findAllForExport(currentSearch);
             if (isExcel) {
                 ExcelExportUtil.exportMasterItems(rows, currentSearch, out);

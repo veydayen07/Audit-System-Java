@@ -369,6 +369,76 @@ public final class Theme {
         return sp;
     }
 
+    public static void addFormPair(JPanel grid, int row, String label1, JComponent field1,
+                                   String label2, JComponent field2) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.5;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
+        grid.add(fieldLabel(label1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
+        grid.add(field1, g);
+
+        if (label2 != null && field2 != null) {
+            g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
+            grid.add(fieldLabel(label2), g);
+            g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
+            grid.add(field2, g);
+        }
+    }
+
+    public static void addFormTriple(JPanel grid, int row, String label1, JComponent field1,
+                                     String label2, JComponent field2, String label3, JComponent field3) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.333;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(5, 6, 2, 10);
+        grid.add(fieldLabel(label1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 6, 5, 10);
+        grid.add(field1, g);
+
+        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 10);
+        grid.add(fieldLabel(label2), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 10);
+        grid.add(field2, g);
+
+        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 6);
+        grid.add(fieldLabel(label3), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 6);
+        grid.add(field3, g);
+    }
+
+    public static java.io.File chooseSaveFile(Component parent, String defaultFileName,
+                                            String filterDescription, String extension) {
+        JFileChooser fc = new JFileChooser();
+        fc.setSelectedFile(new java.io.File(defaultFileName));
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(filterDescription, extension));
+        if (fc.showSaveDialog(parent) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+        java.io.File out = fc.getSelectedFile();
+        String suffix = "." + extension.toLowerCase();
+        if (!out.getName().toLowerCase().endsWith(suffix)) {
+            out = new java.io.File(out.getAbsolutePath() + suffix);
+        }
+        return out;
+    }
+
+    public static void openInDesktop(java.io.File file) {
+        try {
+            if (file != null && Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(file);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public static void showSuccess(Component parent, String msg) {
         JOptionPane.showMessageDialog(parent, msg, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
     }

@@ -70,19 +70,14 @@ public class SalesDAO {
         }
     }
 
+    private static final String INSERT_SQL =
+            "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal, outlet_id) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
     public void insert(Sales s) {
-        String sql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal, outlet_id) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, s.getNoInvoice());
-            ps.setString(2, s.getItemNumber());
-            ps.setString(3, s.getItemDescription());
-            ps.setInt(4, s.getQuantity());
-            ps.setBigDecimal(5, s.getUnitPrice());
-            ps.setBigDecimal(6, s.getExtendedPrice());
-            ps.setDate(7, s.getTanggal());
-            ps.setObject(8, s.getOutletId());
+             PreparedStatement ps = c.prepareStatement(INSERT_SQL)) {
+            bindInsert(ps, s);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah Sales: " + DBConnection.pesanError(e), e);
@@ -109,38 +104,35 @@ public class SalesDAO {
     }
 
     /**
-     * Mengganti seluruh data sales di dalam 1 transaksi SQL (persis seperti importSales di sales.php).
+     * Mengganti seluruh data sales di dalam 1 transaksi SQL.
      */
     public void replaceAllFromImport(List<Sales> rows) {
-        String insertSql = "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal, outlet_id) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection c = DBConnection.connect()) {
-            c.setAutoCommit(false);
-            try (Statement st = c.createStatement();
-                 PreparedStatement ps = c.prepareStatement(insertSql)) {
-                st.executeUpdate("DELETE FROM sales");
-                for (Sales s : rows) {
-                    ps.setString(1, s.getNoInvoice());
-                    ps.setString(2, s.getItemNumber());
-                    ps.setString(3, s.getItemDescription());
-                    ps.setInt(4, s.getQuantity());
-                    ps.setBigDecimal(5, s.getUnitPrice());
-                    ps.setBigDecimal(6, s.getExtendedPrice());
-                    ps.setDate(7, s.getTanggal());
-                    ps.setObject(8, s.getOutletId());
-                    ps.addBatch();
+        try {
+            DBConnection.inTransaction(c -> {
+                try (Statement st = c.createStatement();
+                     PreparedStatement ps = c.prepareStatement(INSERT_SQL)) {
+                    st.executeUpdate("DELETE FROM sales");
+                    for (Sales s : rows) {
+                        bindInsert(ps, s);
+                        ps.addBatch();
+                    }
+                    ps.executeBatch();
                 }
-                ps.executeBatch();
-                c.commit();
-            } catch (Exception ex) {
-                try { c.rollback(); } catch (SQLException ignored) {}
-                throw new RuntimeException("Gagal mengimpor file sales: " + ex.getMessage(), ex);
-            } finally {
-                try { c.setAutoCommit(true); } catch (SQLException ignored) {}
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage(), e);
+            });
+        } catch (Exception ex) {
+            throw new RuntimeException("Gagal mengimpor file sales: " + ex.getMessage(), ex);
         }
+    }
+
+    private void bindInsert(PreparedStatement ps, Sales s) throws SQLException {
+        ps.setString(1, s.getNoInvoice());
+        ps.setString(2, s.getItemNumber());
+        ps.setString(3, s.getItemDescription());
+        ps.setInt(4, s.getQuantity());
+        ps.setBigDecimal(5, s.getUnitPrice());
+        ps.setBigDecimal(6, s.getExtendedPrice());
+        ps.setDate(7, s.getTanggal());
+        ps.setObject(8, s.getOutletId());
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {

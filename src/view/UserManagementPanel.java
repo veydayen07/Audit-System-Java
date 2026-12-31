@@ -62,9 +62,9 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);
         form.setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
-        addPair(form, 0, "Nama Lengkap", txtFullName, "Username", txtUsername);
-        addPair(form, 1, "Password", txtPassword, "Role", cbRole);
-        addPair(form, 2, "Outlet", cbOutlet, "Status", cbStatus);
+        Theme.addFormPair(form, 0, "Nama Lengkap", txtFullName, "Username", txtUsername);
+        Theme.addFormPair(form, 1, "Password", txtPassword, "Role", cbRole);
+        Theme.addFormPair(form, 2, "Outlet", cbOutlet, "Status", cbStatus);
         cbOutlet.setToolTipText("Outlet wajib dipilih kecuali untuk role Superadmin atau Auditor.");
 
         JButton btnAdd = Theme.primaryButton("+ Tambah User");
@@ -155,27 +155,6 @@ public class UserManagementPanel extends JPanel implements Refreshable {
             }
         });
         refreshData();
-    }
-
-    private void addPair(JPanel form, int row, String label1, JComponent field1,
-            String label2, JComponent field2) {
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-        g.gridx = 0;
-        g.gridy = row * 2;
-        g.insets = new Insets(6, 8, 2, 12);
-        form.add(Theme.fieldLabel(label1), g);
-        g.gridy++;
-        g.insets = new Insets(0, 8, 6, 12);
-        form.add(field1, g);
-        g.gridx = 1;
-        g.gridy = row * 2;
-        g.insets = new Insets(6, 12, 2, 8);
-        form.add(Theme.fieldLabel(label2), g);
-        g.gridy++;
-        g.insets = new Insets(0, 12, 6, 8);
-        form.add(field2, g);
     }
 
     private void applySearch() {
@@ -291,9 +270,9 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
         JPanel form = new JPanel(new GridBagLayout());
         form.setPreferredSize(new Dimension(580, 280));
-        addPair(form, 0, "Nama Lengkap", fullName, "Username", username);
-        addPair(form, 1, "Password Baru", password, "Role", role);
-        addPair(form, 2, "Outlet", outlet, "Status", status);
+        Theme.addFormPair(form, 0, "Nama Lengkap", fullName, "Username", username);
+        Theme.addFormPair(form, 1, "Password Baru", password, "Role", role);
+        Theme.addFormPair(form, 2, "Outlet", outlet, "Status", status);
         outlet.setToolTipText("Outlet wajib dipilih kecuali untuk role Superadmin atau Auditor.");
         int result = JOptionPane.showConfirmDialog(this, form, "Edit User",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);

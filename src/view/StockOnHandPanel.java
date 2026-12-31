@@ -107,13 +107,13 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
-        addPair(grid, 0, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
+        Theme.addFormPair(grid, 0, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
         if (staffOutlet) {
-            addPair(grid, 1, "Tipe Transaksi", modePanel, "Stok Saat Ini (SOH)", txtCurrentQty);
+            Theme.addFormPair(grid, 1, "Tipe Transaksi", modePanel, "Stok Saat Ini (SOH)", txtCurrentQty);
             addSingle(grid, 2, "Qty Transaksi", txtQty);
         } else {
-            addPair(grid, 1, "Outlet", cbOutlet, "Tipe Transaksi", modePanel);
-            addPair(grid, 2, "Stok Saat Ini (SOH)", txtCurrentQty, "Qty Transaksi", txtQty);
+            Theme.addFormPair(grid, 1, "Outlet", cbOutlet, "Tipe Transaksi", modePanel);
+            Theme.addFormPair(grid, 2, "Stok Saat Ini (SOH)", txtCurrentQty, "Qty Transaksi", txtQty);
         }
 
         btnSubmit.setPreferredSize(new Dimension(185, 38));
@@ -222,22 +222,6 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         });
 
         refreshData();
-    }
-
-    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
-        grid.add(c1, g);
-        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
-        grid.add(Theme.fieldLabel(l2), g);
-        g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
-        grid.add(c2, g);
     }
 
     private void addSingle(JPanel grid, int row, String label, JComponent field) {
@@ -487,11 +471,11 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(520, 170));
-        addPair(grid, 0, "Nomor Item", eItem, "Deskripsi Item", eDesc);
+        Theme.addFormPair(grid, 0, "Nomor Item", eItem, "Deskripsi Item", eDesc);
         if (staffOutlet) {
             addSingle(grid, 1, "Qty SoH", eQty);
         } else {
-            addPair(grid, 1, "Outlet", eOutlet, "Qty SoH", eQty);
+            Theme.addFormPair(grid, 1, "Outlet", eOutlet, "Qty SoH", eQty);
         }
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Stock on Hand", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);

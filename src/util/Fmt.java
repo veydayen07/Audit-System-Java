@@ -11,51 +11,57 @@ import java.util.Locale;
 
 public final class Fmt {
 
-    private static final DecimalFormat MONEY_ID;
-    private static final DecimalFormat DEC2;
-    private static final DecimalFormat DEC4;
-    private static final DecimalFormat INT_FMT;
+    private static final DecimalFormatSymbols ID_SYMBOLS;
+    private static final DecimalFormatSymbols US_SYMBOLS = new DecimalFormatSymbols(Locale.US);
 
     static {
-        DecimalFormatSymbols id = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
-        id.setGroupingSeparator('.');
-        id.setDecimalSeparator(',');
-        MONEY_ID = new DecimalFormat("#,##0", id);
-        DEC2 = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.US));
-        DEC4 = new DecimalFormat("#,##0.####", new DecimalFormatSymbols(Locale.US));
-        INT_FMT = new DecimalFormat("#,##0", new DecimalFormatSymbols(Locale.US));
+        ID_SYMBOLS = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
+        ID_SYMBOLS.setGroupingSeparator('.');
+        ID_SYMBOLS.setDecimalSeparator(',');
     }
+
+    private static final ThreadLocal<DecimalFormat> MONEY_ID =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#,##0", ID_SYMBOLS));
+    private static final ThreadLocal<DecimalFormat> MONEY_ID_DEC =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.##", ID_SYMBOLS));
+    private static final ThreadLocal<DecimalFormat> DEC2 =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.##", US_SYMBOLS));
+    private static final ThreadLocal<DecimalFormat> DEC4 =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.####", US_SYMBOLS));
+    private static final ThreadLocal<DecimalFormat> INT_FMT =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#,##0", US_SYMBOLS));
 
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private Fmt() {}
 
+    public static String nvl(String s) {
+        return s == null ? "" : s;
+    }
+
+    public static BigDecimal nonNull(BigDecimal v) {
+        return v == null ? BigDecimal.ZERO : v;
+    }
+
     public static String rupiah(BigDecimal v) {
-        if (v == null) v = BigDecimal.ZERO;
-        return "Rp " + MONEY_ID.format(v);
+        return "Rp " + MONEY_ID.get().format(nonNull(v));
     }
 
     public static String rupiah2(BigDecimal v) {
-        if (v == null) v = BigDecimal.ZERO;
-        DecimalFormatSymbols id = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
-        id.setGroupingSeparator('.');
-        id.setDecimalSeparator(',');
-        return "Rp " + new DecimalFormat("#,##0.##", id).format(v);
+        return "Rp " + MONEY_ID_DEC.get().format(nonNull(v));
     }
 
     public static String intNum(long v) {
-        return INT_FMT.format(v);
+        return INT_FMT.get().format(v);
     }
 
     public static String dec2(BigDecimal v) {
-        if (v == null) v = BigDecimal.ZERO;
-        return DEC2.format(v);
+        return DEC2.get().format(nonNull(v));
     }
 
     public static String dec4(BigDecimal v) {
-        if (v == null) v = BigDecimal.ZERO;
-        return DEC4.format(v);
+        return DEC4.get().format(nonNull(v));
     }
 
     public static String plainDec(BigDecimal v) {
@@ -108,11 +114,13 @@ public final class Fmt {
 
     // Menolak huruf, isian kosong, dan angka minus
     public static BigDecimal wajibAngka(String teks, String nama) {
-        try {
-            BigDecimal angka = new BigDecimal(teks.replace(",", "").trim());
-            if (angka.signum() >= 0) return angka;
-        } catch (NumberFormatException e) {
-            // lanjut ke pesan error di bawah
+        if (teks != null) {
+            try {
+                BigDecimal angka = new BigDecimal(teks.replace(",", "").trim());
+                if (angka.signum() >= 0) return angka;
+            } catch (NumberFormatException ignore) {
+                // lanjut ke pesan error di bawah
+            }
         }
         throw new IllegalArgumentException(nama + " harus diisi angka 0 atau lebih.");
     }
@@ -128,6 +136,7 @@ public final class Fmt {
 
     // "12.500" dibaca 12500
     public static String rapikanHarga(String teks) {
+        if (teks == null) return "";
         return teks.trim().matches("\\d{1,3}(\\.\\d{3})+") ? teks.replace(".", "") : teks;
     }
 

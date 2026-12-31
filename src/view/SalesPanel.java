@@ -71,10 +71,10 @@ public class SalesPanel extends JPanel implements Refreshable {
         grid.setBackground(Color.WHITE);
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addPair(grid, 0, "No. Invoice", txtNoInvoice, "Nomor Item", txtItemNumber);
-        addPair(grid, 1, "Deskripsi Item", txtItemDesc, "Qty", txtQuantity);
-        addPair(grid, 2, "Harga Satuan", txtUnitPrice, "Total Harga", txtExtPrice);
-        addPair(grid, 3, "Tanggal", dpTanggal, "Outlet", cbOutlet);
+        Theme.addFormPair(grid, 0, "No. Invoice", txtNoInvoice, "Nomor Item", txtItemNumber);
+        Theme.addFormPair(grid, 1, "Deskripsi Item", txtItemDesc, "Qty", txtQuantity);
+        Theme.addFormPair(grid, 2, "Harga Satuan", txtUnitPrice, "Total Harga", txtExtPrice);
+        Theme.addFormPair(grid, 3, "Tanggal", dpTanggal, "Outlet", cbOutlet);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
@@ -180,22 +180,6 @@ public class SalesPanel extends JPanel implements Refreshable {
         });
 
         refreshData();
-    }
-
-    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
-        grid.add(c1, g);
-        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
-        grid.add(Theme.fieldLabel(l2), g);
-        g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
-        grid.add(c2, g);
     }
 
     @Override

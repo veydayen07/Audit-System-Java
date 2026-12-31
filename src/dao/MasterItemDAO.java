@@ -110,52 +110,22 @@ public class MasterItemDAO {
                 + "item_number, item_desc, itemclass_id, base_uom_id, purch_uom_id, "
                 + "standart_cost, current_cost, qty_purch_uom, price_list, item_category_id, outlet_id"
                 + ") VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        String sohSql = "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())";
-        try (Connection c = DBConnection.connect()) {
-            c.setAutoCommit(false);
-            try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, m.getItemNumber());
-                ps.setString(2, m.getItemDesc());
-                ps.setInt(3, m.getItemClassId());
-                ps.setInt(4, m.getBaseUomId());
-                ps.setInt(5, m.getPurchUomId());
-                ps.setBigDecimal(6, m.getStandartCost());
-                ps.setBigDecimal(7, m.getCurrentCost());
-                ps.setInt(8, m.getQtyPurchUom());
-                ps.setBigDecimal(9, m.getPriceList());
-                ps.setInt(10, m.getItemCategoryId());
-                ps.setString(11, toOutletIdsJson(m.getOutletIds()));
-                ps.executeUpdate();
-
+        try {
+            DBConnection.inTransaction(c -> {
                 int newItemId = -1;
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        newItemId = keys.getInt(1);
-                    }
-                }
-                if (newItemId > 0 && !m.getOutletIds().isEmpty()) {
-                    try (PreparedStatement sohPs = c.prepareStatement(sohSql)) {
-                        for (int outletId : m.getOutletIds()) {
-                            if (outletId > 0) {
-                                sohPs.setInt(1, newItemId);
-                                sohPs.setInt(2, outletId);
-                                sohPs.addBatch();
-                            }
+                try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                    bindMasterItemFields(ps, m);
+                    ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (keys.next()) {
+                            newItemId = keys.getInt(1);
                         }
-                        sohPs.executeBatch();
                     }
                 }
-                c.commit();
-            } catch (SQLException ex) {
-                try {
-                    c.rollback();
-                } catch (SQLException ignore) {}
-                throw ex;
-            } finally {
-                try {
-                    c.setAutoCommit(true);
-                } catch (SQLException ignore) {}
-            }
+                if (newItemId > 0) {
+                    insertInitialSoh(c, newItemId, m.getOutletIds());
+                }
+            });
         } catch (SQLException e) {
             throw new RuntimeException("Gagal menambah Master Item: " + DBConnection.pesanError(e), e);
         }
@@ -164,11 +134,10 @@ public class MasterItemDAO {
     public void update(MasterItem m) {
         String sql = "UPDATE master_item SET "
                 + "item_number=?, item_desc=?, itemclass_id=?, base_uom_id=?, purch_uom_id=?, "
-                + "qty_purch_uom=?, standart_cost=?, current_cost=?, price_list=?, "
+                + "standart_cost=?, current_cost=?, qty_purch_uom=?, price_list=?, "
                 + "item_category_id=?, outlet_id=? WHERE item_id=?";
-        try (Connection c = DBConnection.connect()) {
-            c.setAutoCommit(false);
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
+        try {
+            DBConnection.inTransaction(c -> {
                 // Kode item di receiving ikut diganti
                 try (PreparedStatement recv = c.prepareStatement("UPDATE receiving r "
                         + "JOIN master_item mi ON r.item_number = mi.item_number COLLATE utf8mb4_unicode_ci "
@@ -177,61 +146,68 @@ public class MasterItemDAO {
                     recv.setInt(2, m.getItemId());
                     recv.executeUpdate();
                 }
-                ps.setString(1, m.getItemNumber());
-                ps.setString(2, m.getItemDesc());
-                ps.setInt(3, m.getItemClassId());
-                ps.setInt(4, m.getBaseUomId());
-                ps.setInt(5, m.getPurchUomId());
-                ps.setInt(6, m.getQtyPurchUom());
-                ps.setBigDecimal(7, m.getStandartCost());
-                ps.setBigDecimal(8, m.getCurrentCost());
-                ps.setBigDecimal(9, m.getPriceList());
-                ps.setInt(10, m.getItemCategoryId());
-                ps.setString(11, toOutletIdsJson(m.getOutletIds()));
-                ps.setInt(12, m.getItemId());
-                ps.executeUpdate();
-
-                if (!m.getOutletIds().isEmpty()) {
-                    StringBuilder inPlaceholders = new StringBuilder();
-                    for (int i = 0; i < m.getOutletIds().size(); i++) {
-                        if (i > 0) inPlaceholders.append(",");
-                        inPlaceholders.append("?");
-                    }
-                    try (PreparedStatement delSohPs = c.prepareStatement(
-                            "DELETE FROM soh WHERE item_id = ? AND outlet_id NOT IN (" + inPlaceholders + ")")) {
-                        delSohPs.setInt(1, m.getItemId());
-                        for (int i = 0; i < m.getOutletIds().size(); i++) {
-                            delSohPs.setInt(i + 2, m.getOutletIds().get(i));
-                        }
-                        delSohPs.executeUpdate();
-                    }
-
-                    try (PreparedStatement sohPs = c.prepareStatement(
-                            "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())")) {
-                        for (int outletId : m.getOutletIds()) {
-                            if (outletId > 0) {
-                                sohPs.setInt(1, m.getItemId());
-                                sohPs.setInt(2, outletId);
-                                sohPs.addBatch();
-                            }
-                        }
-                        sohPs.executeBatch();
-                    }
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    bindMasterItemFields(ps, m);
+                    ps.setInt(12, m.getItemId());
+                    ps.executeUpdate();
                 }
-                c.commit();
-            } catch (SQLException ex) {
-                try {
-                    c.rollback();
-                } catch (SQLException ignore) {}
-                throw ex;
-            } finally {
-                try {
-                    c.setAutoCommit(true);
-                } catch (SQLException ignore) {}
-            }
+                if (!m.getOutletIds().isEmpty()) {
+                    deleteUncheckedSoh(c, m.getItemId(), m.getOutletIds());
+                    insertInitialSoh(c, m.getItemId(), m.getOutletIds());
+                }
+            });
         } catch (SQLException e) {
             throw new RuntimeException("Gagal mengubah Master Item: " + DBConnection.pesanError(e), e);
         }
+    }
+
+    private void bindMasterItemFields(PreparedStatement ps, MasterItem m) throws SQLException {
+        ps.setString(1, m.getItemNumber());
+        ps.setString(2, m.getItemDesc());
+        ps.setInt(3, m.getItemClassId());
+        ps.setInt(4, m.getBaseUomId());
+        ps.setInt(5, m.getPurchUomId());
+        ps.setBigDecimal(6, m.getStandartCost());
+        ps.setBigDecimal(7, m.getCurrentCost());
+        ps.setInt(8, m.getQtyPurchUom());
+        ps.setBigDecimal(9, m.getPriceList());
+        ps.setInt(10, m.getItemCategoryId());
+        ps.setString(11, toOutletIdsJson(m.getOutletIds()));
+    }
+
+    private void deleteUncheckedSoh(Connection c, int itemId, List<Integer> activeOutletIds) throws SQLException {
+        String sql = "DELETE FROM soh WHERE item_id = ? AND outlet_id NOT IN " + inClause(activeOutletIds.size());
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            for (int i = 0; i < activeOutletIds.size(); i++) {
+                ps.setInt(i + 2, activeOutletIds.get(i));
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertInitialSoh(Connection c, int itemId, List<Integer> outletIds) throws SQLException {
+        if (outletIds == null || outletIds.isEmpty()) return;
+        String sohSql = "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())";
+        try (PreparedStatement sohPs = c.prepareStatement(sohSql)) {
+            for (int outletId : outletIds) {
+                if (outletId > 0) {
+                    sohPs.setInt(1, itemId);
+                    sohPs.setInt(2, outletId);
+                    sohPs.addBatch();
+                }
+            }
+            sohPs.executeBatch();
+        }
+    }
+
+    private String inClause(int count) {
+        StringBuilder sb = new StringBuilder("(");
+        for (int i = 0; i < count; i++) {
+            if (i > 0) sb.append(",");
+            sb.append("?");
+        }
+        return sb.append(")").toString();
     }
 
     public void delete(int itemId) {
@@ -269,16 +245,11 @@ public class MasterItemDAO {
         if (removedOutletIds == null || removedOutletIds.isEmpty()) {
             return info;
         }
-        StringBuilder placeholders = new StringBuilder();
-        for (int i = 0; i < removedOutletIds.size(); i++) {
-            if (i > 0) placeholders.append(",");
-            placeholders.append("?");
-        }
-        String inClause = "(" + placeholders + ")";
+        String in = inClause(removedOutletIds.size());
         try (Connection c = DBConnection.connect()) {
-            int soh = countByIdAndOutlets(c, "SELECT COUNT(*) FROM soh WHERE item_id = ? AND outlet_id IN " + inClause, itemId, removedOutletIds);
-            int audit = countByStrAndOutlets(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ? AND outlet_id IN " + inClause, itemNumber, removedOutletIds);
-            int recv = countByStrAndOutlets(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ? AND outlet_id IN " + inClause, itemNumber, removedOutletIds);
+            int soh = countByIdAndOutlets(c, "SELECT COUNT(*) FROM soh WHERE item_id = ? AND outlet_id IN " + in, itemId, removedOutletIds);
+            int audit = countByStrAndOutlets(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ? AND outlet_id IN " + in, itemNumber, removedOutletIds);
+            int recv = countByStrAndOutlets(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ? AND outlet_id IN " + in, itemNumber, removedOutletIds);
             int resep = countByInt(c, "SELECT COUNT(*) FROM resep WHERE item_id = ?", itemId);
 
             info.add("Stock on Hand (SOH) yang akan terhapus otomatis: " + soh + " data");

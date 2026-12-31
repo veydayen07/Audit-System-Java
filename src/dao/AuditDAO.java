@@ -6,6 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import model.AuditVisit;
+import static util.Fmt.nonNull;
 
 public class AuditDAO {
 
@@ -198,10 +199,6 @@ public class AuditDAO {
             ps.setString(i, pat);
         }
         return 6;
-    }
-
-    private BigDecimal nonNull(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v;
     }
 
     private AuditVisit map(ResultSet rs) throws SQLException {

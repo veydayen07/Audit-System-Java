@@ -4,7 +4,6 @@ import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
-import java.awt.Desktop;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.time.LocalDateTime;
@@ -12,6 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import model.MasterItem;
 import model.Outlet;
+import static util.Fmt.nvl;
 
 /**
  * Ekspor laporan PDF menggunakan iTextPDF (meniru reports/export_master_item_pdf.php,
@@ -68,7 +68,7 @@ public final class PdfExportUtil {
         doc.add(table);
         addFooter(doc, "Master Item");
         doc.close();
-        openInViewer(outFile);
+        Theme.openInDesktop(outFile);
         return outFile;
     }
 
@@ -103,7 +103,7 @@ public final class PdfExportUtil {
         doc.add(table);
         addFooter(doc, "Outlet");
         doc.close();
-        openInViewer(outFile);
+        Theme.openInDesktop(outFile);
         return outFile;
     }
 
@@ -155,7 +155,7 @@ public final class PdfExportUtil {
         doc.add(table);
         addFooter(doc, "Analitik Dashboard");
         doc.close();
-        openInViewer(outFile);
+        Theme.openInDesktop(outFile);
         return outFile;
     }
 
@@ -235,18 +235,5 @@ public final class PdfExportUtil {
         footer.setAlignment(Element.ALIGN_CENTER);
         footer.setSpacingBefore(12f);
         doc.add(footer);
-    }
-
-    private static String nvl(String s) {
-        return s == null ? "" : s;
-    }
-
-    private static void openInViewer(File outFile) {
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(outFile);
-            }
-        } catch (Exception ignored) {
-        }
     }
 }

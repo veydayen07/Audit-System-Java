@@ -89,8 +89,8 @@ public class RecipePanel extends JPanel implements Refreshable {
         itemPair.add(cbMasterItem);
         itemPair.add(txtMasterItemDesc);
 
-        addTriple(grid, 0, "Kode Item Resep (Sales)", cbResepCode, "Deskripsi Resep", txtResepDesc, "Item (Master Item)", itemPair);
-        addTriple(grid, 1, "Berat Awal", txtInitialWeight, "Berat Akhir", txtFinalWeight, "Waste (%)", txtWaste);
+        Theme.addFormTriple(grid, 0, "Kode Item Resep (Sales)", cbResepCode, "Deskripsi Resep", txtResepDesc, "Item (Master Item)", itemPair);
+        Theme.addFormTriple(grid, 1, "Berat Awal", txtInitialWeight, "Berat Akhir", txtFinalWeight, "Waste (%)", txtWaste);
 
         GridBagConstraints gUom = new GridBagConstraints();
         gUom.fill = GridBagConstraints.HORIZONTAL;
@@ -199,36 +199,16 @@ public class RecipePanel extends JPanel implements Refreshable {
         refreshData();
     }
 
-    private void addTriple(JPanel grid, int row, String l1, JComponent c1,
-                           String l2, JComponent c2, String l3, JComponent c3) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.333;
-
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 6, 2, 10);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 6, 6, 10);
-        grid.add(c1, g);
-
-        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 10, 2, 10);
-        grid.add(Theme.fieldLabel(l2), g);
-        g.gridy = yInput; g.insets = new Insets(0, 10, 6, 10);
-        grid.add(c2, g);
-
-        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(6, 10, 2, 6);
-        grid.add(Theme.fieldLabel(l3), g);
-        g.gridy = yInput; g.insets = new Insets(0, 10, 6, 6);
-        grid.add(c3, g);
-    }
-
     private void attachWasteCalc(JTextField initF, JTextField finalF, JTextField wasteF) {
         DocumentListener dl = new DocumentListener() {
             void update() {
                 try {
                     double i = Double.parseDouble(initF.getText().trim());
                     double f = Double.parseDouble(finalF.getText().trim());
+                    if (i <= 0) {
+                        wasteF.setText("");
+                        return;
+                    }
                     BigDecimal w = BigDecimal.valueOf((i - f) / i * 100).setScale(2, RoundingMode.HALF_UP);
                     wasteF.setText(Fmt.plainDec(w));
                 } catch (NumberFormatException ex) {
@@ -390,8 +370,8 @@ public class RecipePanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(720, 230));
-        addTriple(grid, 0, "Kode Item Resep", eResepCode, "Deskripsi Resep", eResepDesc, "Item (Master Item)", itemPair);
-        addTriple(grid, 1, "Berat Awal", eInit, "Berat Akhir", eFinal, "Waste (%)", eWaste);
+        Theme.addFormTriple(grid, 0, "Kode Item Resep", eResepCode, "Deskripsi Resep", eResepDesc, "Item (Master Item)", itemPair);
+        Theme.addFormTriple(grid, 1, "Berat Awal", eInit, "Berat Akhir", eFinal, "Waste (%)", eWaste);
         GridBagConstraints gUom = new GridBagConstraints();
         gUom.fill = GridBagConstraints.HORIZONTAL; gUom.weightx = 0.333;
         gUom.gridx = 0; gUom.gridy = 4; gUom.insets = new Insets(6, 6, 2, 10);

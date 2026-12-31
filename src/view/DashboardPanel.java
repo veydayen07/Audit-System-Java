@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import util.DatePickerField;
 import util.Fmt;
@@ -288,15 +287,9 @@ public class DashboardPanel extends JPanel implements Refreshable {
         ReportTypeOption opt = (ReportTypeOption) cbType.getSelectedItem();
         if (opt == null) return;
         try {
-            JFileChooser fc = new JFileChooser();
             String defName = "Dashboard_" + opt.key + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".pdf";
-            fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter("Dokumen PDF (*.pdf)", "pdf"));
-            if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-            File out = fc.getSelectedFile();
-            if (!out.getName().toLowerCase().endsWith(".pdf")) {
-                out = new File(out.getAbsolutePath() + ".pdf");
-            }
+            File out = Theme.chooseSaveFile(this, defName, "Dokumen PDF (*.pdf)", "pdf");
+            if (out == null) return;
 
             List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), Integer.MAX_VALUE, 0);
             String[] kpiTitles = {"TOTAL NILAI SALES", "TOTAL NILAI RECEIVING", "DATA AUDIT", "QTY STOCK ON HAND"};

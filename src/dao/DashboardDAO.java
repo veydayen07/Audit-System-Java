@@ -6,6 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import util.Fmt;
+import static util.Fmt.nvl;
 
 /**
  * DAO untuk Dashboard (page/dashboard.php): summary KPI + laporan dinamis Sales / Receiving / Movement / SOH.
@@ -192,9 +193,5 @@ public class DashboardDAO {
             where.append(where.length() == 0 ? " WHERE " : " AND ").append(endCol).append(" <= ?");
             params.add(endDate.trim());
         }
-    }
-
-    private String nvl(String s) {
-        return s == null ? "" : s;
     }
 }

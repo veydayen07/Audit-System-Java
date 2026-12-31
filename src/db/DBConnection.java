@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Koneksi JDBC ke database audit_db (sama dengan aplikasi PHP Audit-System).
+ * Koneksi JDBC dan helper transaksi ke database audit_db.
  */
 public class DBConnection {
 
@@ -14,7 +14,18 @@ public class DBConnection {
     private static final String USER = "root";
     private static final String PASS = "";
 
+    @FunctionalInterface
+    public interface SqlWork<T> {
+        T execute(Connection c) throws SQLException;
+    }
+
+    @FunctionalInterface
+    public interface SqlAction {
+        void execute(Connection c) throws SQLException;
+    }
+
     public static String polaCari(String teks) {
+        if (teks == null) return "%%";
         return "%" + teks.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
     }
 
@@ -27,6 +38,36 @@ public class DBConnection {
         } catch (SQLException e) {
             throw new RuntimeException("Koneksi database audit_db gagal: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Menjalankan operasi SQL dalam satu transaksi dengan commit/rollback otomatis.
+     */
+    public static <T> T inTransaction(SqlWork<T> work) throws SQLException {
+        try (Connection c = connect()) {
+            c.setAutoCommit(false);
+            try {
+                T result = work.execute(c);
+                c.commit();
+                return result;
+            } catch (SQLException | RuntimeException ex) {
+                try {
+                    c.rollback();
+                } catch (SQLException ignore) {}
+                throw ex;
+            } finally {
+                try {
+                    c.setAutoCommit(true);
+                } catch (SQLException ignore) {}
+            }
+        }
+    }
+
+    public static void inTransaction(SqlAction action) throws SQLException {
+        inTransaction(c -> {
+            action.execute(c);
+            return null;
+        });
     }
 
     public static String pesanError(SQLException e) {

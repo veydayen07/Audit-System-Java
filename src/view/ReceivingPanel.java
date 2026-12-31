@@ -89,13 +89,13 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         grid.setBackground(Color.WHITE);
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addTriple(grid, 0, "No. POP Receipt", txtPopReceipt, "Tipe POP", txtPopType, "Tanggal Receipt", dpReceiptDate);
-        addTriple(grid, 1, "No. PO", txtPoNumber, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
-        addTriple(grid, 2, "Qty Dikirim", txtQtyShipped, "Qty Ditagih", txtQtyInvoiced, "Satuan (UOM)", txtUom);
-        addTriple(grid, 3, "Harga Satuan", txtUnitCost, "Total Biaya", txtExtendedCost, "ID Vendor", txtVendorId);
-        addTriple(grid, 4, "Nama Vendor", txtVendorName, "Status Posting", txtPostingStatus, "ID User Posting", txtPostedUser);
-        addTriple(grid, 5, "Kode Kelas Item", txtItemClassCode, "Penanda Kelas", txtClassFlag, "Kategori Item", txtItemCategory);
-        addTriple(grid, 6, "Qty UOM", txtQtyUom, "Outlet", cbOutlet, "Qty Retur", txtQtyReturn);
+        Theme.addFormTriple(grid, 0, "No. POP Receipt", txtPopReceipt, "Tipe POP", txtPopType, "Tanggal Receipt", dpReceiptDate);
+        Theme.addFormTriple(grid, 1, "No. PO", txtPoNumber, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
+        Theme.addFormTriple(grid, 2, "Qty Dikirim", txtQtyShipped, "Qty Ditagih", txtQtyInvoiced, "Satuan (UOM)", txtUom);
+        Theme.addFormTriple(grid, 3, "Harga Satuan", txtUnitCost, "Total Biaya", txtExtendedCost, "ID Vendor", txtVendorId);
+        Theme.addFormTriple(grid, 4, "Nama Vendor", txtVendorName, "Status Posting", txtPostingStatus, "ID User Posting", txtPostedUser);
+        Theme.addFormTriple(grid, 5, "Kode Kelas Item", txtItemClassCode, "Penanda Kelas", txtClassFlag, "Kategori Item", txtItemCategory);
+        Theme.addFormTriple(grid, 6, "Qty UOM", txtQtyUom, "Outlet", cbOutlet, "Qty Retur", txtQtyReturn);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
@@ -217,30 +217,6 @@ public class ReceivingPanel extends JPanel implements Refreshable {
         refreshData();
     }
 
-    private void addTriple(JPanel grid, int row, String l1, JComponent c1,
-                           String l2, JComponent c2, String l3, JComponent c3) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.333;
-
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(5, 6, 2, 10);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 6, 5, 10);
-        grid.add(c1, g);
-
-        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 10);
-        grid.add(Theme.fieldLabel(l2), g);
-        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 10);
-        grid.add(c2, g);
-
-        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 6);
-        grid.add(Theme.fieldLabel(l3), g);
-        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 6);
-        grid.add(c3, g);
-    }
-
     @Override
     public void refreshData() {
         loadDropdowns();
@@ -292,12 +268,15 @@ public class ReceivingPanel extends JPanel implements Refreshable {
     }
 
     private void handleAdd() {
+        ComboItem selectedItem = (ComboItem) cbItem.getSelectedItem();
+        ComboItem selectedOutlet = (ComboItem) cbOutlet.getSelectedItem();
         if (txtPopReceipt.getText().trim().isEmpty() || txtPopType.getText().trim().isEmpty()
-                || txtPoNumber.getText().trim().isEmpty() || cbItem.getSelectedIndex() <= 0
+                || txtPoNumber.getText().trim().isEmpty()
+                || selectedItem == null || selectedItem.getValue() <= 0
                 || txtItemDesc.getText().trim().isEmpty() || txtUom.getText().trim().isEmpty()
                 || txtVendorId.getText().trim().isEmpty() || txtVendorName.getText().trim().isEmpty()
                 || txtPostingStatus.getText().trim().isEmpty() || txtPostedUser.getText().trim().isEmpty()
-                || cbOutlet.getSelectedIndex() <= 0) {
+                || selectedOutlet == null || selectedOutlet.getValue() <= 0) {
             Theme.showError(this, "Lengkapi semua field wajib Receiving.");
             return;
         }
@@ -312,7 +291,7 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setPopType(txtPopType.getText().trim());
             r.setReceiptDate(receiptDate);
             r.setPoNumber(txtPoNumber.getText().trim());
-            r.setItemNumber(((ComboItem) cbItem.getSelectedItem()).getLabel());
+            r.setItemNumber(selectedItem.getLabel());
             r.setItemDescription(txtItemDesc.getText().trim());
             r.setQtyShipped(Fmt.wajibAngka(txtQtyShipped.getText(), "Qty Shipped"));
             BigDecimal qtyInvoiced = Fmt.wajibAngka(txtQtyInvoiced.getText(), "Qty Invoiced");
@@ -330,9 +309,8 @@ public class ReceivingPanel extends JPanel implements Refreshable {
             r.setClasFlag(txtClassFlag.getText().trim());
             r.setItemCategory(txtItemCategory.getText().trim());
             r.setQtyUom(Fmt.wajibAngka(txtQtyUom.getText(), "Qty UOM"));
-            ComboItem outlet = (ComboItem) cbOutlet.getSelectedItem();
-            r.setOutlet(outlet.getLabel());
-            r.setOutletId(outlet.getValue());
+            r.setOutlet(selectedOutlet.getLabel());
+            r.setOutletId(selectedOutlet.getValue());
             r.setQtyReturn(Fmt.wajibAngka(txtQtyReturn.getText(), "Qty Return"));
 
             dao.insert(r);

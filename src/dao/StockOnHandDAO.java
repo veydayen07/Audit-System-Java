@@ -134,9 +134,8 @@ public class StockOnHandDAO {
 
     public BigDecimal stockIn(int itemId, int outletId, BigDecimal qty) {
         requirePositiveQty(qty);
-        try (Connection c = DBConnection.connect()) {
-            c.setAutoCommit(false);
-            try {
+        try {
+            return DBConnection.inTransaction(c -> {
                 int updated;
                 try (PreparedStatement up = c.prepareStatement(
                         "UPDATE soh SET qty = qty + ?, date_soh = CURDATE() WHERE item_id = ? AND outlet_id = ?")) {
@@ -155,14 +154,8 @@ public class StockOnHandDAO {
                     }
                 }
                 BigDecimal newQty = fetchQtyLocked(c, itemId, outletId);
-                c.commit();
                 return newQty == null ? qty : newQty;
-            } catch (SQLException | RuntimeException ex) {
-                try { c.rollback(); } catch (SQLException ignore) {}
-                throw ex;
-            } finally {
-                try { c.setAutoCommit(true); } catch (SQLException ignore) {}
-            }
+            });
         } catch (SQLException e) {
             throw new RuntimeException("Gagal melakukan Stock In: " + DBConnection.pesanError(e), e);
         }
@@ -175,9 +168,8 @@ public class StockOnHandDAO {
 
     public BigDecimal stockOut(int itemId, int outletId, BigDecimal qty) {
         requirePositiveQty(qty);
-        try (Connection c = DBConnection.connect()) {
-            c.setAutoCommit(false);
-            try {
+        try {
+            return DBConnection.inTransaction(c -> {
                 BigDecimal curQty = fetchQtyLocked(c, itemId, outletId);
                 if (curQty == null || curQty.compareTo(BigDecimal.ZERO) <= 0) {
                     throw new IllegalStateException("Stok saat ini kosong (0 qty), tidak dapat melakukan Stock Out.");
@@ -197,14 +189,8 @@ public class StockOnHandDAO {
                     }
                 }
                 BigDecimal newQty = fetchQtyLocked(c, itemId, outletId);
-                c.commit();
                 return newQty == null ? BigDecimal.ZERO : newQty;
-            } catch (SQLException | RuntimeException ex) {
-                try { c.rollback(); } catch (SQLException ignore) {}
-                throw ex;
-            } finally {
-                try { c.setAutoCommit(true); } catch (SQLException ignore) {}
-            }
+            });
         } catch (SQLException e) {
             throw new RuntimeException("Gagal melakukan Stock Out: " + DBConnection.pesanError(e), e);
         }

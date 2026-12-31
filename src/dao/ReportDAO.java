@@ -5,6 +5,8 @@ import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
 import util.Fmt;
+import static util.Fmt.nonNull;
+import static util.Fmt.nvl;
 
 /**
  * DAO khusus modul Reports (6 laporan + data grafik XChart).
@@ -96,8 +98,8 @@ public class ReportDAO {
             while (rs.next()) {
                 String outlet = nvl(rs.getString("outlet_name"));
                 String itemNo = nvl(rs.getString("item_number"));
-                BigDecimal soh = nz(rs.getBigDecimal("soh_system"));
-                BigDecimal auditQty = nz(rs.getBigDecimal("audit_qty"));
+                BigDecimal soh = nonNull(rs.getBigDecimal("soh_system"));
+                BigDecimal auditQty = nonNull(rs.getBigDecimal("audit_qty"));
                 BigDecimal variance = auditQty.subtract(soh);
 
                 Map<String, Object> m = new LinkedHashMap<>();
@@ -176,8 +178,8 @@ public class ReportDAO {
             while (rs.next()) {
                 String resepCode = nvl(rs.getString("item_resep_code"));
                 String itemNo = nvl(rs.getString("item_number"));
-                BigDecimal waste = nz(rs.getBigDecimal("waste"));
-                BigDecimal extQty = nz(rs.getBigDecimal("ext_qty"));
+                BigDecimal waste = nonNull(rs.getBigDecimal("waste"));
+                BigDecimal extQty = nonNull(rs.getBigDecimal("ext_qty"));
 
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("item_resep_code", resepCode);
@@ -188,7 +190,7 @@ public class ReportDAO {
                 m.put("final_weight", Fmt.dec4(rs.getBigDecimal("final_weight")));
                 m.put("waste", Fmt.dec2(waste) + "%");
                 m.put("uom_name", nvl(rs.getString("uom_name")));
-                m.put("qty_sold", Fmt.intNum(nz(rs.getBigDecimal("qty_sold")).longValue()));
+                m.put("qty_sold", Fmt.intNum(nonNull(rs.getBigDecimal("qty_sold")).longValue()));
                 m.put("ext_qty", Fmt.dec4(extQty));
                 rows.add(m);
 
@@ -254,8 +256,8 @@ public class ReportDAO {
             while (rs.next()) {
                 String itemNo = nvl(rs.getString("item_number"));
                 String vendor = nvl(rs.getString("vendor_name"));
-                BigDecimal qtyShip = nz(rs.getBigDecimal("qty_shipped"));
-                BigDecimal extCost = nz(rs.getBigDecimal("extended_cost"));
+                BigDecimal qtyShip = nonNull(rs.getBigDecimal("qty_shipped"));
+                BigDecimal extCost = nonNull(rs.getBigDecimal("extended_cost"));
 
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("receipt_date", Fmt.date(rs.getDate("receipt_date")));
@@ -337,8 +339,8 @@ public class ReportDAO {
             while (rs.next()) {
                 String outlet = nvl(rs.getString("outlet_name"));
                 String itemNo = nvl(rs.getString("item_number"));
-                BigDecimal sohQty = nz(rs.getBigDecimal("soh_qty"));
-                BigDecimal val = nz(rs.getBigDecimal("stock_value"));
+                BigDecimal sohQty = nonNull(rs.getBigDecimal("soh_qty"));
+                BigDecimal val = nonNull(rs.getBigDecimal("stock_value"));
 
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("outlet_name", outlet);
@@ -346,7 +348,7 @@ public class ReportDAO {
                 m.put("item_desc", nvl(rs.getString("item_desc")));
                 m.put("date_soh", Fmt.date(rs.getDate("date_soh")));
                 m.put("soh_qty", Fmt.dec2(sohQty));
-                m.put("current_cost", Fmt.rupiah2(nz(rs.getBigDecimal("current_cost"))));
+                m.put("current_cost", Fmt.rupiah2(nonNull(rs.getBigDecimal("current_cost"))));
                 m.put("stock_value", Fmt.rupiah2(val));
                 rows.add(m);
 
@@ -412,7 +414,7 @@ public class ReportDAO {
             while (rs.next()) {
                 String itemNo = nvl(rs.getString("item_number"));
                 long qty = rs.getLong("quantity");
-                BigDecimal extPrice = nz(rs.getBigDecimal("extended_price"));
+                BigDecimal extPrice = nonNull(rs.getBigDecimal("extended_price"));
 
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("tanggal", Fmt.date(rs.getDate("tanggal")));
@@ -420,7 +422,7 @@ public class ReportDAO {
                 m.put("item_number", itemNo);
                 m.put("item_description", nvl(rs.getString("item_description")));
                 m.put("quantity", Fmt.intNum(qty));
-                m.put("unit_price", Fmt.rupiah2(nz(rs.getBigDecimal("unit_price"))));
+                m.put("unit_price", Fmt.rupiah2(nonNull(rs.getBigDecimal("unit_price"))));
                 m.put("extended_price", Fmt.rupiah2(extPrice));
                 rows.add(m);
 
@@ -474,13 +476,5 @@ public class ReportDAO {
 
     private boolean hasVal(String s) {
         return s != null && !s.trim().isEmpty();
-    }
-
-    private String nvl(String s) {
-        return s == null ? "" : s;
-    }
-
-    private BigDecimal nz(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v;
     }
 }
