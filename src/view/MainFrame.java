@@ -24,7 +24,7 @@ public class MainFrame extends JFrame {
     private boolean masterExpanded = true;
 
     private final JButton hdrDashboard = createHeaderLink("Dashboard");
-    private final JButton hdrAbout = createHeaderLink("About us");
+    private final JButton hdrAbout = createHeaderLink("Tentang Kami");
     private final JLabel lblUser = new JLabel();
 
     public MainFrame() {
@@ -78,7 +78,7 @@ public class MainFrame extends JFrame {
         title.setFont(Theme.font(Font.BOLD, 19));
         title.setForeground(Theme.PRIMARY);
 
-        JLabel sub = new JLabel("Enterprise Compliance");
+        JLabel sub = new JLabel("Sistem Kepatuhan & Audit");
         sub.setFont(Theme.font(Font.PLAIN, 12));
         sub.setForeground(Theme.TEXT_MUTED);
 
@@ -108,13 +108,13 @@ public class MainFrame extends JFrame {
         masterSubMenu.setLayout(new BoxLayout(masterSubMenu, BoxLayout.Y_AXIS));
         masterSubMenu.setOpaque(false);
         masterSubMenu.setBorder(BorderFactory.createEmptyBorder(2, 18, 4, 0));
-        addNavItem(masterSubMenu, "masterItem", "Master Items", true);
-        addNavItem(masterSubMenu, "itemCategory", "Item Category", true);
-        addNavItem(masterSubMenu, "itemClass", "Item Class", true);
-        addNavItem(masterSubMenu, "outlets", "Outlets", true);
-        addNavItem(masterSubMenu, "uom", "Unit of Measure", true);
-        addNavItem(masterSubMenu, "userManagement", "User Management", true);
-        addNavItem(masterSubMenu, "roleManagement", "Role Management", true);
+        addNavItem(masterSubMenu, "masterItem", "Master Item", true);
+        addNavItem(masterSubMenu, "itemCategory", "Kategori Item", true);
+        addNavItem(masterSubMenu, "itemClass", "Kelas Item", true);
+        addNavItem(masterSubMenu, "outlets", "Outlet", true);
+        addNavItem(masterSubMenu, "uom", "Satuan (UOM)", true);
+        addNavItem(masterSubMenu, "userManagement", "Manajemen User", true);
+        addNavItem(masterSubMenu, "roleManagement", "Manajemen Role", true);
         menu.add(masterSubMenu);
 
         addNavItem(menu, "receiving", "Receiving", false);
@@ -122,8 +122,8 @@ public class MainFrame extends JFrame {
         addNavItem(menu, "recipe", "Recipe", false);
         addNavItem(menu, "sales", "Sales", false);
         addNavItem(menu, "audit", "Audit", false);
-        addNavItem(menu, "reports", "Reports", false);
-        addNavItem(menu, "about", "About us", false);
+        addNavItem(menu, "reports", "Laporan", false);
+        addNavItem(menu, "about", "Tentang Kami", false);
 
         JScrollPane menuScroll = new JScrollPane(menu);
         menuScroll.setBorder(BorderFactory.createEmptyBorder());
@@ -138,7 +138,7 @@ public class MainFrame extends JFrame {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER_CARD),
                 BorderFactory.createEmptyBorder(10, 12, 14, 12)));
 
-        JButton btnLogout = new JButton("Logout");
+        JButton btnLogout = new JButton("Keluar");
         btnLogout.setFont(Theme.font(Font.BOLD, 13));
         btnLogout.setForeground(Theme.DANGER_DARK);
         btnLogout.setBackground(Theme.BG_SIDEBAR);
@@ -309,7 +309,7 @@ public class MainFrame extends JFrame {
             String role = sm.getRoleName().isEmpty() ? "User" : sm.getRoleName();
             lblUser.setText(sm.getCurrentUser().getFullName() + " (" + role + ")");
         } else {
-            lblUser.setText("Guest");
+            lblUser.setText("Tamu");
         }
     }
 

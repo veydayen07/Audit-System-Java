@@ -24,21 +24,21 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final DashboardDAO dao = new DashboardDAO();
 
     private final JLabel valSales = new JLabel("Rp 0");
-    private final JLabel subSales = new JLabel("0 sales transactions");
+    private final JLabel subSales = new JLabel("0 transaksi penjualan");
     private final JLabel valRecv = new JLabel("Rp 0");
-    private final JLabel subRecv = new JLabel("0 receipts recorded");
+    private final JLabel subRecv = new JLabel("0 data penerimaan");
     private final JLabel valAudit = new JLabel("0");
-    private final JLabel subAudit = new JLabel("Audit visits recorded");
+    private final JLabel subAudit = new JLabel("Kunjungan audit tercatat");
     private final JLabel valSoh = new JLabel("0");
-    private final JLabel subSoh = new JLabel("Total active items in stock");
+    private final JLabel subSoh = new JLabel("Total stok item aktif");
 
     private final JComboBox<ReportTypeOption> cbType = Theme.comboBox();
     private final DatePickerField dpStartDate = new DatePickerField(null, true);
     private final DatePickerField dpEndDate = new DatePickerField(null, true);
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
 
-    private final JLabel lblTableTitle = new JLabel("Sales Detailed Report");
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblTableTitle = new JLabel("Detail Laporan Sales");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel = new DefaultTableModel() {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
@@ -68,10 +68,10 @@ public class DashboardPanel extends JPanel implements Refreshable {
         JPanel titleBlock = new JPanel();
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
         titleBlock.setOpaque(false);
-        titleBlock.add(Theme.pageTitle("System Reports & Analytics"));
+        titleBlock.add(Theme.pageTitle("Laporan & Analitik Sistem"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Comprehensive summary of sales, receiving, audit records, and stock levels."));
-        JButton btnExport = Theme.primaryButton("Print / Export Report");
+        titleBlock.add(Theme.pageSubtitle("Ringkasan menyeluruh data sales, receiving, hasil audit, dan tingkat stok."));
+        JButton btnExport = Theme.primaryButton("Cetak / Export Laporan");
         topRow.add(titleBlock, BorderLayout.WEST);
         topRow.add(btnExport, BorderLayout.EAST);
         topRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
@@ -83,10 +83,10 @@ public class DashboardPanel extends JPanel implements Refreshable {
         kpiGrid.setOpaque(false);
         kpiGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
         kpiGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 108));
-        kpiGrid.add(buildKpiCard("Total Sales Amount", valSales, subSales, Theme.PRIMARY));
-        kpiGrid.add(buildKpiCard("Total Receiving Value", valRecv, subRecv, new Color(0x04, 0x78, 0x57)));
-        kpiGrid.add(buildKpiCard("Audit Records", valAudit, subAudit, new Color(0x1D, 0x4E, 0xD8)));
-        kpiGrid.add(buildKpiCard("Stock On Hand Qty", valSoh, subSoh, new Color(0xB4, 0x53, 0x09)));
+        kpiGrid.add(buildKpiCard("Total Nilai Sales", valSales, subSales, Theme.PRIMARY));
+        kpiGrid.add(buildKpiCard("Total Nilai Receiving", valRecv, subRecv, new Color(0x04, 0x78, 0x57)));
+        kpiGrid.add(buildKpiCard("Data Audit", valAudit, subAudit, new Color(0x1D, 0x4E, 0xD8)));
+        kpiGrid.add(buildKpiCard("Qty Stock on Hand", valSoh, subSoh, new Color(0xB4, 0x53, 0x09)));
         content.add(kpiGrid);
         content.add(Box.createVerticalStrut(18));
 
@@ -95,10 +95,10 @@ public class DashboardPanel extends JPanel implements Refreshable {
         filterCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         filterCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
 
-        cbType.addItem(new ReportTypeOption("sales", "Sales Report"));
-        cbType.addItem(new ReportTypeOption("receiving", "Receiving Report"));
-        cbType.addItem(new ReportTypeOption("audit", "Audit Report"));
-        cbType.addItem(new ReportTypeOption("soh", "Stock on Hand Report"));
+        cbType.addItem(new ReportTypeOption("sales", "Laporan Sales"));
+        cbType.addItem(new ReportTypeOption("receiving", "Laporan Receiving"));
+        cbType.addItem(new ReportTypeOption("audit", "Laporan Audit"));
+        cbType.addItem(new ReportTypeOption("soh", "Laporan Stock on Hand"));
         cbType.setPreferredSize(new Dimension(160, 36));
         dpStartDate.setPreferredSize(new Dimension(150, 36));
         dpEndDate.setPreferredSize(new Dimension(150, 36));
@@ -112,13 +112,13 @@ public class DashboardPanel extends JPanel implements Refreshable {
         g.fill = GridBagConstraints.HORIZONTAL;
 
         g.gridx = 0; g.gridy = 0; g.weightx = 0.26; g.insets = new Insets(0, 4, 4, 8);
-        filterBody.add(Theme.fieldLabel("Report Module"), g);
+        filterBody.add(Theme.fieldLabel("Modul Laporan"), g);
         g.gridx = 1; g.weightx = 0.22;
-        filterBody.add(Theme.fieldLabel("Start Date"), g);
+        filterBody.add(Theme.fieldLabel("Tanggal Mulai"), g);
         g.gridx = 2; g.weightx = 0.22;
-        filterBody.add(Theme.fieldLabel("End Date"), g);
+        filterBody.add(Theme.fieldLabel("Tanggal Akhir"), g);
         g.gridx = 3; g.weightx = 0.12;
-        filterBody.add(Theme.fieldLabel("Per Page"), g);
+        filterBody.add(Theme.fieldLabel("Per Halaman"), g);
         g.gridx = 4; g.weightx = 0.18;
         filterBody.add(new JLabel(""), g);
 
@@ -127,7 +127,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         g.gridx = 1; filterBody.add(dpStartDate, g);
         g.gridx = 2; filterBody.add(dpEndDate, g);
         g.gridx = 3; filterBody.add(cbPerPage, g);
-        JButton btnGen = Theme.primaryButton("Generate Report");
+        JButton btnGen = Theme.primaryButton("Tampilkan Laporan");
         g.gridx = 4; g.insets = new Insets(0, 4, 0, 4);
         filterBody.add(btnGen, g);
 
@@ -211,13 +211,13 @@ public class DashboardPanel extends JPanel implements Refreshable {
         try {
             DashboardDAO.Summary s = dao.loadSummary();
             valSales.setText(Fmt.rupiah(s.salesValue));
-            subSales.setText(Fmt.intNum(s.salesCount) + " sales transactions");
+            subSales.setText(Fmt.intNum(s.salesCount) + " transaksi penjualan");
             valRecv.setText(Fmt.rupiah(s.receivingValue));
-            subRecv.setText(Fmt.intNum(s.receivingCount) + " receipts recorded");
+            subRecv.setText(Fmt.intNum(s.receivingCount) + " data penerimaan");
             valAudit.setText(Fmt.intNum(s.auditCount));
-            subAudit.setText("Audit visits recorded");
+            subAudit.setText("Kunjungan audit tercatat");
             valSoh.setText(Fmt.intNum(s.sohQty.longValue()));
-            subSoh.setText("Total active items in stock");
+            subSoh.setText("Total stok item aktif");
             loadReportTable();
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -227,13 +227,13 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private String[] columnsFor(String type) {
         switch (type) {
             case "sales":
-                return new String[]{"No Invoice", "Item Number", "Item Description", "Quantity", "Unit Price", "Extended Price", "Date"};
+                return new String[]{"No Invoice", "Nomor Item", "Deskripsi Item", "Qty", "Harga Satuan", "Total Harga", "Tanggal"};
             case "receiving":
-                return new String[]{"Receipt No", "Date", "PO Number", "Item Number", "Description", "Qty Invoiced", "Extended Cost", "Vendor"};
+                return new String[]{"No. Receipt", "Tanggal", "No. PO", "Nomor Item", "Deskripsi", "Qty Invoiced", "Total Biaya", "Vendor"};
             case "audit":
-                return new String[]{"Outlet", "Item Number", "Item Description", "Periode", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance"};
+                return new String[]{"Outlet", "Nomor Item", "Deskripsi Item", "Periode", "Saldo Akhir", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Selisih"};
             default:
-                return new String[]{"SOH ID", "Item Number", "Item Description", "Outlet", "Stock Qty"};
+                return new String[]{"ID SOH", "Nomor Item", "Deskripsi Item", "Outlet", "Qty Stok"};
         }
     }
 
@@ -257,13 +257,13 @@ public class DashboardPanel extends JPanel implements Refreshable {
         String start = dpStartDate.getDateString();
         String end = dpEndDate.getDateString();
 
-        lblTableTitle.setText(opt.label.replace(" Report", "") + " Detailed Report");
+        lblTableTitle.setText("Detail " + opt.label);
         String[] cols = columnsFor(type);
         tableModel.setColumnIdentifiers(cols);
         Theme.applyColumnWidths(table, columnWidthsFor(type));
 
         if (!start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
-            Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
+            Theme.showError(this, "Tanggal Mulai tidak boleh lebih besar dari Tanggal Akhir.");
             return;
         }
         try {
@@ -277,7 +277,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             for (String[] r : rows) {
                 tableModel.addRow(r);
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !start.isEmpty() || !end.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -291,7 +291,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             JFileChooser fc = new JFileChooser();
             String defName = "Dashboard_" + opt.key + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".pdf";
             fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter("PDF Documents (*.pdf)", "pdf"));
+            fc.setFileFilter(new FileNameExtensionFilter("Dokumen PDF (*.pdf)", "pdf"));
             if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
             File out = fc.getSelectedFile();
             if (!out.getName().toLowerCase().endsWith(".pdf")) {
@@ -299,7 +299,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             }
 
             List<String[]> rows = dao.findReportRows(opt.key, dpStartDate.getDateString(), dpEndDate.getDateString(), Integer.MAX_VALUE, 0);
-            String[] kpiTitles = {"TOTAL SALES AMOUNT", "TOTAL RECEIVING VALUE", "AUDIT RECORDS", "STOCK ON HAND QTY"};
+            String[] kpiTitles = {"TOTAL NILAI SALES", "TOTAL NILAI RECEIVING", "DATA AUDIT", "QTY STOCK ON HAND"};
             String[] kpiValues = {valSales.getText(), valRecv.getText(), valAudit.getText(), valSoh.getText()};
             PdfExportUtil.exportDashboardReport(opt.label, columnsFor(opt.key), rows, kpiTitles, kpiValues, out);
             Theme.showSuccess(this, "Laporan PDF berhasil disimpan:\n" + out.getAbsolutePath());

@@ -14,12 +14,12 @@ public class FormLoginFrame extends JFrame {
 
     private final JTextField txtUsername = Theme.textField("Username");
     private final JPasswordField txtPassword = Theme.passwordField("Password");
-    private final JCheckBox chkRemember = new JCheckBox("Remember me");
+    private final JCheckBox chkRemember = new JCheckBox("Ingat saya");
     private final JLabel lblError = new JLabel(" ");
     private final Preferences pref = Preferences.userNodeForPackage(FormLoginFrame.class);
 
     public FormLoginFrame() {
-        setTitle("Login - AuditSystem");
+        setTitle("Masuk - AuditSystem");
         txtUsername.setText(pref.get("username", ""));
         chkRemember.setSelected(!txtUsername.getText().isEmpty());
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -52,7 +52,7 @@ public class FormLoginFrame extends JFrame {
         title.setForeground(Theme.TEXT_PRIMARY);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel sub = new JLabel("Enterprise Compliance Portal", SwingConstants.CENTER);
+        JLabel sub = new JLabel("Portal Kepatuhan & Audit Perusahaan", SwingConstants.CENTER);
         sub.setFont(Theme.font(Font.PLAIN, 13));
         sub.setForeground(Theme.TEXT_MUTED);
         sub.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -94,22 +94,22 @@ public class FormLoginFrame extends JFrame {
         chkRemember.setForeground(Theme.TEXT_MUTED);
         formFields.add(chkRemember, gbc);
 
-        JButton btnLogin = Theme.primaryButton("Sign In");
+        JButton btnLogin = Theme.primaryButton("Masuk");
         btnLogin.setMaximumSize(new Dimension(360, 40));
         btnLogin.setPreferredSize(new Dimension(340, 40));
         btnLogin.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel secureNote = new JLabel("Secure Access Only. Unauthorized entry is prohibited.", SwingConstants.CENTER);
+        JLabel secureNote = new JLabel("Akses Khusus Pengguna Terdaftar. Akses tanpa izin dilarang.", SwingConstants.CENTER);
         secureNote.setFont(Theme.font(Font.PLAIN, 12));
         secureNote.setForeground(Theme.TEXT_MUTED);
         secureNote.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JPanel regRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
         regRow.setOpaque(false);
-        JLabel noAcc = new JLabel("No administrator account?");
+        JLabel noAcc = new JLabel("Belum ada akun administrator?");
         noAcc.setFont(Theme.font(Font.PLAIN, 12));
         noAcc.setForeground(Theme.TEXT_MUTED);
-        JLabel regLink = new JLabel("Register first admin");
+        JLabel regLink = new JLabel("Daftarkan admin pertama");
         regLink.setFont(Theme.font(Font.BOLD, 12));
         regLink.setForeground(Theme.PRIMARY);
         regLink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

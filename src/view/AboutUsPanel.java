@@ -28,7 +28,7 @@ public class AboutUsPanel extends JPanel implements Refreshable {
 
         JPanel content = Theme.scrollableContentPanel();
 
-        JLabel title = new JLabel("Meet Our Team", SwingConstants.CENTER);
+        JLabel title = new JLabel("Tim Kami", SwingConstants.CENTER);
         title.setFont(Theme.font(Font.BOLD, 28));
         title.setForeground(Theme.TEXT_PRIMARY);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);

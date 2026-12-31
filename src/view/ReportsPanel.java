@@ -26,8 +26,8 @@ public class ReportsPanel extends JPanel implements Refreshable {
     private final DatePickerField dpEndDate = new DatePickerField(null, true);
 
     private final JPanel chartsContainer = new JPanel(new GridLayout(1, 2, 14, 0));
-    private final JLabel lblTableTitle = new JLabel("Report Preview");
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblTableTitle = new JLabel("Pratinjau Laporan");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel = new DefaultTableModel() {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
@@ -65,9 +65,9 @@ public class ReportsPanel extends JPanel implements Refreshable {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
         titleBlock.setOpaque(false);
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleBlock.add(Theme.pageTitle("Reports & Charts"));
+        titleBlock.add(Theme.pageTitle("Laporan & Grafik"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Cetak dan pratinjau 5 laporan utama dengan JasperViewer serta analisis grafik interaktif XChart."));
+        titleBlock.add(Theme.pageSubtitle("Cetak dan pratinjau 5 laporan utama beserta analisis grafik interaktif."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(16));
 
@@ -76,11 +76,11 @@ public class ReportsPanel extends JPanel implements Refreshable {
         filterCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         filterCard.add(Theme.cardHeader("Filter & Cetak/Print", null), BorderLayout.NORTH);
 
-        cbType.addItem(new ReportTypeOption("audit", "1. Report Hasil Audit", "report_audit.jrxml", "Report Hasil Audit"));
-        cbType.addItem(new ReportTypeOption("recipe", "2. Report Recipe & Bahan Baku", "report_recipe.jrxml", "Report Recipe & Bahan Baku"));
-        cbType.addItem(new ReportTypeOption("receiving", "3. Report Receiving", "report_receiving.jrxml", "Report Receiving"));
-        cbType.addItem(new ReportTypeOption("soh", "4. Report Stock on Hand", "report_soh.jrxml", "Report Stock on Hand"));
-        cbType.addItem(new ReportTypeOption("sales", "5. Report Sales", "report_sales.jrxml", "Report Sales"));
+        cbType.addItem(new ReportTypeOption("audit", "1. Laporan Hasil Audit", "report_audit.jrxml", "Laporan Hasil Audit"));
+        cbType.addItem(new ReportTypeOption("recipe", "2. Laporan Recipe & Bahan Baku", "report_recipe.jrxml", "Laporan Recipe & Bahan Baku"));
+        cbType.addItem(new ReportTypeOption("receiving", "3. Laporan Receiving", "report_receiving.jrxml", "Laporan Receiving"));
+        cbType.addItem(new ReportTypeOption("soh", "4. Laporan Stock on Hand", "report_soh.jrxml", "Laporan Stock on Hand"));
+        cbType.addItem(new ReportTypeOption("sales", "5. Laporan Sales", "report_sales.jrxml", "Laporan Sales"));
 
         JPanel filterGrid = new JPanel(new GridBagLayout());
         filterGrid.setBackground(Color.WHITE);
@@ -89,11 +89,11 @@ public class ReportsPanel extends JPanel implements Refreshable {
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel lblStartDate = Theme.fieldLabel("Start Date");
-        JLabel lblEndDate = Theme.fieldLabel("End Date");
+        JLabel lblStartDate = Theme.fieldLabel("Tanggal Mulai");
+        JLabel lblEndDate = Theme.fieldLabel("Tanggal Akhir");
 
         g.gridx = 0; g.gridy = 0; g.weightx = 0.28; g.insets = new Insets(0, 4, 4, 8);
-        filterGrid.add(Theme.fieldLabel("Jenis Report"), g);
+        filterGrid.add(Theme.fieldLabel("Jenis Laporan"), g);
         g.gridx = 1; g.weightx = 0.24;
         filterGrid.add(Theme.fieldLabel("Outlet"), g);
         g.gridx = 2; g.weightx = 0.24;
@@ -229,13 +229,13 @@ public class ReportsPanel extends JPanel implements Refreshable {
 
         if (useDates && !start.isEmpty() && !end.isEmpty() && start.compareTo(end) > 0) {
             lastResult = null;
-            Theme.showError(this, "Start Date tidak boleh lebih besar dari End Date.");
+            Theme.showError(this, "Tanggal Mulai tidak boleh lebih besar dari Tanggal Akhir.");
             return;
         }
         try {
             lastResult = dao.loadReport(opt.key, outletId, start, end);
             lblTableTitle.setText(opt.reportTitle);
-            lblRecordCount.setText(lastResult.rows.size() + " records");
+            lblRecordCount.setText(lastResult.rows.size() + " data");
 
             tableModel.setColumnIdentifiers(lastResult.columns);
             tableModel.setRowCount(0);

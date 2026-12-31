@@ -32,15 +32,15 @@ public final class PdfExportUtil {
         PdfWriter.getInstance(doc, new FileOutputStream(outFile));
         doc.open();
 
-        addBanner(doc, "Master Item Report", "Audit System — Master Item Data Export");
-        addMetaRow(doc, rows.size() + " items", search, "Master Item Listing");
+        addBanner(doc, "Laporan Master Item", "Audit System — Ekspor Data Master Item");
+        addMetaRow(doc, rows.size() + " item", search, "Daftar Master Item");
 
         float[] widths = {3f, 9f, 15f, 9f, 7f, 7f, 5f, 8f, 8f, 8f, 10f, 11f};
         PdfPTable table = new PdfPTable(widths);
         table.setWidthPercentage(100);
 
-        String[] headers = {"#", "Item Number", "Description", "Item Class", "Base UOM",
-                "Purch. UOM", "Qty UOM", "Std. Cost", "Curr. Cost", "Price List", "Category", "Outlet"};
+        String[] headers = {"#", "Nomor Item", "Deskripsi", "Kelas Item", "UOM Dasar",
+                "UOM Beli", "Qty UOM", "Biaya Std.", "Biaya Skrg.", "Daftar Harga", "Kategori", "Outlet"};
         for (int i = 0; i < headers.length; i++) {
             int align = (i == 0 || i == 6) ? Element.ALIGN_CENTER : ((i >= 7 && i <= 9) ? Element.ALIGN_RIGHT : Element.ALIGN_LEFT);
             table.addCell(headerCell(headers[i], align));
@@ -77,17 +77,17 @@ public final class PdfExportUtil {
         PdfWriter.getInstance(doc, new FileOutputStream(outFile));
         doc.open();
 
-        addBanner(doc, "Outlet Report", "Audit System — Outlet Data Export");
-        addMetaRow(doc, rows.size() + " outlets", search, "Outlet Listing");
+        addBanner(doc, "Laporan Outlet", "Audit System — Ekspor Data Outlet");
+        addMetaRow(doc, rows.size() + " outlet", search, "Daftar Outlet");
 
         float[] widths = {8f, 14f, 53f, 25f};
         PdfPTable table = new PdfPTable(widths);
         table.setWidthPercentage(100);
 
         table.addCell(headerCell("#", Element.ALIGN_CENTER));
-        table.addCell(headerCell("Outlet ID", Element.ALIGN_CENTER));
-        table.addCell(headerCell("Outlet Name", Element.ALIGN_LEFT));
-        table.addCell(headerCell("Created Date", Element.ALIGN_CENTER));
+        table.addCell(headerCell("ID Outlet", Element.ALIGN_CENTER));
+        table.addCell(headerCell("Nama Outlet", Element.ALIGN_LEFT));
+        table.addCell(headerCell("Tanggal Dibuat", Element.ALIGN_CENTER));
 
         int no = 1;
         for (Outlet r : rows) {
@@ -119,7 +119,7 @@ public final class PdfExportUtil {
         PdfWriter.getInstance(doc, new FileOutputStream(outFile));
         doc.open();
 
-        addBanner(doc, "System Reports & Analytics", "Audit System — " + reportTypeTitle);
+        addBanner(doc, "Laporan & Analitik Sistem", "Audit System — " + reportTypeTitle);
 
         PdfPTable kpiTable = new PdfPTable(4);
         kpiTable.setWidthPercentage(100);
@@ -153,7 +153,7 @@ public final class PdfExportUtil {
             table.addCell(emptyRow(columns.length));
         }
         doc.add(table);
-        addFooter(doc, "Dashboard Analytics");
+        addFooter(doc, "Analitik Dashboard");
         doc.close();
         openInViewer(outFile);
         return outFile;
@@ -181,10 +181,10 @@ public final class PdfExportUtil {
         PdfPTable meta = new PdfPTable(4);
         meta.setWidthPercentage(100);
         meta.setSpacingAfter(10f);
-        meta.addCell(metaCell("GENERATED ON", now));
-        meta.addCell(metaCell("TOTAL RECORDS", totalText));
-        meta.addCell(metaCell("SEARCH FILTER", filterVal));
-        meta.addCell(metaCell("REPORT TYPE", reportType));
+        meta.addCell(metaCell("DIBUAT PADA", now));
+        meta.addCell(metaCell("TOTAL DATA", totalText));
+        meta.addCell(metaCell("FILTER PENCARIAN", filterVal));
+        meta.addCell(metaCell("JENIS LAPORAN", reportType));
         doc.add(meta);
     }
 
@@ -219,7 +219,7 @@ public final class PdfExportUtil {
     }
 
     private static PdfPCell emptyRow(int cols) {
-        PdfPCell c = new PdfPCell(new Phrase("No records found.", FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 9f, TEXT_MUTED)));
+        PdfPCell c = new PdfPCell(new Phrase("Tidak ada data ditemukan.", FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 9f, TEXT_MUTED)));
         c.setColspan(cols);
         c.setPadding(14f);
         c.setHorizontalAlignment(Element.ALIGN_CENTER);
@@ -230,7 +230,7 @@ public final class PdfExportUtil {
     private static void addFooter(Document doc, String moduleName) throws DocumentException {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd MMMM yyyy, HH:mm:ss"));
         Paragraph footer = new Paragraph(
-                "This document is system-generated from the Audit System — " + moduleName + " module. " + now,
+                "Dokumen ini dibuat otomatis oleh Audit System — Modul " + moduleName + ". " + now,
                 FontFactory.getFont(FontFactory.HELVETICA, 7.5f, TEXT_MUTED));
         footer.setAlignment(Element.ALIGN_CENTER);
         footer.setSpacingBefore(12f);

@@ -370,11 +370,11 @@ public final class Theme {
     }
 
     public static void showSuccess(Component parent, String msg) {
-        JOptionPane.showMessageDialog(parent, msg, "Success", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(parent, msg, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void showError(Component parent, String msg) {
-        JOptionPane.showMessageDialog(parent, msg, "Error", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(parent, msg, "Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
     public static boolean confirmDelete(Component parent, String label) {

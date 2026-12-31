@@ -18,7 +18,7 @@ public class MultiSelectComboBox extends JPanel {
     private final JButton triggerBtn = new JButton();
     private final JPopupMenu popup = new JPopupMenu();
     private final JTextField txtSearch = new JTextField();
-    private final JCheckBox cbSelectAll = new JCheckBox("Select All");
+    private final JCheckBox cbSelectAll = new JCheckBox("Pilih Semua");
     private final JPanel listPanel = new JPanel();
     private final JScrollPane scrollPane;
 
@@ -249,7 +249,7 @@ public class MultiSelectComboBox extends JPanel {
             triggerBtn.setToolTipText(null);
         } else {
             String joined = String.join(", ", names);
-            triggerBtn.setText(names.size() <= 2 ? joined : names.size() + " outlets selected");
+            triggerBtn.setText(names.size() <= 2 ? joined : names.size() + " outlet dipilih");
             triggerBtn.setForeground(Theme.TEXT_PRIMARY);
             triggerBtn.setToolTipText(joined);
         }

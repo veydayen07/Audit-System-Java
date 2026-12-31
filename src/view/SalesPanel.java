@@ -25,18 +25,18 @@ public class SalesPanel extends JPanel implements Refreshable {
 
     private final SalesDAO dao = new SalesDAO();
 
-    private final JTextField txtNoInvoice = Theme.textField("Enter invoice number");
-    private final JTextField txtItemNumber = Theme.textField("Enter item number");
-    private final JTextField txtItemDesc = Theme.textField("Enter item description");
-    private final JTextField txtQuantity = Theme.integerField("Enter quantity");
-    private final JTextField txtUnitPrice = Theme.numericField("Enter unit price");
-    private final JTextField txtExtPrice = Theme.readOnlyField("Auto-fill extended price based on qty & unit price");
+    private final JTextField txtNoInvoice = Theme.textField("Masukkan nomor invoice");
+    private final JTextField txtItemNumber = Theme.textField("Masukkan nomor item");
+    private final JTextField txtItemDesc = Theme.textField("Masukkan deskripsi item");
+    private final JTextField txtQuantity = Theme.integerField("Masukkan qty");
+    private final JTextField txtUnitPrice = Theme.numericField("Masukkan harga satuan");
+    private final JTextField txtExtPrice = Theme.readOnlyField("Otomatis berdasarkan qty & harga satuan");
     private final DatePickerField dpTanggal = new DatePickerField(LocalDate.now(), false);
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
 
-    private final JTextField txtSearch = Theme.textField("Search invoice / item...");
+    private final JTextField txtSearch = Theme.textField("Cari invoice / item...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -58,28 +58,28 @@ public class SalesPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Sales"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Manage Sales"));
+        titleBlock.add(Theme.pageSubtitle("Kelola Data Penjualan (Sales)"));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(18));
 
         // Registration Card
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("+ New Sales Registration", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("+ Tambah Data Sales Baru", null), BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addPair(grid, 0, "No Invoice", txtNoInvoice, "Item Number", txtItemNumber);
-        addPair(grid, 1, "Item Description", txtItemDesc, "Qty", txtQuantity);
-        addPair(grid, 2, "Unit Price", txtUnitPrice, "Extended Price", txtExtPrice);
+        addPair(grid, 0, "No. Invoice", txtNoInvoice, "Nomor Item", txtItemNumber);
+        addPair(grid, 1, "Deskripsi Item", txtItemDesc, "Qty", txtQuantity);
+        addPair(grid, 2, "Harga Satuan", txtUnitPrice, "Total Harga", txtExtPrice);
         addPair(grid, 3, "Tanggal", dpTanggal, "Outlet", cbOutlet);
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
-        JButton btnImport = Theme.successButton("Import Excel");
-        JButton btnAdd = Theme.primaryButton("+ Add Sale");
+        JButton btnImport = Theme.successButton("Impor Excel");
+        JButton btnAdd = Theme.primaryButton("+ Tambah Sales");
         btnRow.add(btnImport);
         btnRow.add(btnAdd);
 
@@ -98,7 +98,7 @@ public class SalesPanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Sales List");
+        JLabel tblTitle = new JLabel("Daftar Sales");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -116,7 +116,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
         btnReset.setPreferredSize(new Dimension(66, 32));
-        JButton btnDeleteAll = Theme.dangerButton("Delete All");
+        JButton btnDeleteAll = Theme.dangerButton("Hapus Semua");
         btnDeleteAll.setPreferredSize(new Dimension(Math.max(108, btnDeleteAll.getPreferredSize().width), 32));
 
         JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
@@ -137,8 +137,8 @@ public class SalesPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "No Invoice", "Item Number", "Item Description", "Quantity",
-                "Unit Price", "Extended Price", "Tanggal", "Actions"
+                "No. Invoice", "Nomor Item", "Deskripsi Item", "Qty",
+                "Harga Satuan", "Total Harga", "Tanggal", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 7; }
         };
@@ -207,7 +207,7 @@ public class SalesPanel extends JPanel implements Refreshable {
     private void loadOutlets() {
         try {
             cbOutlet.removeAllItems();
-            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            cbOutlet.addItem(new ComboItem(-1, "-- Pilih Outlet --"));
             for (Outlet o : new OutletDAO().findAllOrderByName()) {
                 cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
             }
@@ -232,7 +232,7 @@ public class SalesPanel extends JPanel implements Refreshable {
                     Fmt.date(s.getTanggal()), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -243,7 +243,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         String inv = txtNoInvoice.getText().trim();
         String itemNo = txtItemNumber.getText().trim();
         if (inv.isEmpty() || itemNo.isEmpty() || txtQuantity.getText().trim().isEmpty() || txtUnitPrice.getText().trim().isEmpty()) {
-            Theme.showError(this, "No Invoice, Item Number, Qty, dan Unit Price wajib diisi.");
+            Theme.showError(this, "No. Invoice, Nomor Item, Qty, dan Harga Satuan wajib diisi.");
             return;
         }
         ComboItem outlet = (ComboItem) cbOutlet.getSelectedItem();
@@ -255,7 +255,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         BigDecimal price;
         try {
             qty = Fmt.wajibBulat(txtQuantity.getText(), "Qty");
-            price = Fmt.wajibHarga(txtUnitPrice.getText(), "Unit Price");
+            price = Fmt.wajibHarga(txtUnitPrice.getText(), "Harga Satuan");
         } catch (IllegalArgumentException ex) {
             Theme.showError(this, ex.getMessage());
             return;
@@ -362,7 +362,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         fileRow.add(btnBrowse, BorderLayout.EAST);
         panel.add(fileRow);
 
-        int res = JOptionPane.showConfirmDialog(this, panel, "Import Sales Excel", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int res = JOptionPane.showConfirmDialog(this, panel, "Impor Excel Sales", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
         if (chosen[0] == null) {
             Theme.showError(this, "Silakan pilih file untuk diimpor.");

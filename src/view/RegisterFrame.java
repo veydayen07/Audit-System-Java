@@ -12,13 +12,13 @@ import util.Theme;
  */
 public class RegisterFrame extends JFrame {
 
-    private final JTextField txtFullName = Theme.textField("Full Name");
+    private final JTextField txtFullName = Theme.textField("Nama Lengkap");
     private final JTextField txtUsername = Theme.textField("Username");
     private final JPasswordField txtPassword = Theme.passwordField("Password");
     private final JLabel lblStatus = new JLabel(" ");
 
     public RegisterFrame() {
-        setTitle("Register - AuditSystem");
+        setTitle("Registrasi - AuditSystem");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setSize(540, 650);
         setMinimumSize(new Dimension(480, 580));
@@ -40,7 +40,7 @@ public class RegisterFrame extends JFrame {
         title.setForeground(Theme.TEXT_PRIMARY);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel sub = new JLabel("Enterprise Compliance Portal", SwingConstants.CENTER);
+        JLabel sub = new JLabel("Portal Kepatuhan & Audit Perusahaan", SwingConstants.CENTER);
         sub.setFont(Theme.font(Font.PLAIN, 13));
         sub.setForeground(Theme.TEXT_MUTED);
         sub.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -58,7 +58,7 @@ public class RegisterFrame extends JFrame {
         gbc.weightx = 1.0;
 
         gbc.gridy = 0; gbc.insets = new Insets(0, 0, 4, 0);
-        formFields.add(Theme.fieldLabel("Full Name"), gbc);
+        formFields.add(Theme.fieldLabel("Nama Lengkap"), gbc);
         gbc.gridy = 1; gbc.insets = new Insets(0, 0, 10, 0);
         txtFullName.setPreferredSize(new Dimension(340, 38));
         formFields.add(txtFullName, gbc);
@@ -90,12 +90,12 @@ public class RegisterFrame extends JFrame {
         gbc.gridy = 6; gbc.insets = new Insets(0, 0, 8, 0);
         formFields.add(optRow, gbc);
 
-        JButton btnSignUp = Theme.primaryButton("Sign Up");
+        JButton btnSignUp = Theme.primaryButton("Daftar");
         btnSignUp.setMaximumSize(new Dimension(360, 40));
         btnSignUp.setPreferredSize(new Dimension(340, 40));
         btnSignUp.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel secureNote = new JLabel("Secure Access Only. Unauthorized entry is prohibited.", SwingConstants.CENTER);
+        JLabel secureNote = new JLabel("Akses Khusus Pengguna Terdaftar. Akses tanpa izin dilarang.", SwingConstants.CENTER);
         secureNote.setFont(Theme.font(Font.PLAIN, 12));
         secureNote.setForeground(Theme.TEXT_MUTED);
         secureNote.setAlignmentX(Component.CENTER_ALIGNMENT);

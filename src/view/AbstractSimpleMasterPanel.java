@@ -18,7 +18,7 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
     protected final JTextField txtNewName;
     protected final JTextField txtSearch;
     protected final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    protected final JLabel lblRecordCount = new JLabel("0 records");
+    protected final JLabel lblRecordCount = new JLabel("0 data");
     protected final DefaultTableModel tableModel;
     protected final JTable table;
     protected final PaginationBar paginationBar;
@@ -120,7 +120,7 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         rg.fill = GridBagConstraints.HORIZONTAL;
         regBody.add(Box.createHorizontalGlue(), rg);
 
-        JLabel helper = new JLabel("Helper Text: Use standardized industry naming conventions for audit clarity.");
+        JLabel helper = new JLabel("Catatan: Gunakan penamaan yang standar dan konsisten agar mudah diaudit.");
         helper.setFont(Theme.font(Font.PLAIN, 11));
         helper.setForeground(Theme.TEXT_MUTED);
         rg.gridx = 0; rg.gridy = 2; rg.gridwidth = 3;
@@ -177,8 +177,8 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(showCreatedDate
-                ? new Object[]{idColHeader, nameColHeader, "Created Date", "Actions"}
-                : new Object[]{idColHeader, nameColHeader, "Actions"}, 0) {
+                ? new Object[]{idColHeader, nameColHeader, "Tanggal Dibuat", "Aksi"}
+                : new Object[]{idColHeader, nameColHeader, "Aksi"}, 0) {
             @Override public boolean isCellEditable(int r, int c) {
                 return c == (showCreatedDate ? 3 : 2);
             }
@@ -252,7 +252,7 @@ public abstract class AbstractSimpleMasterPanel extends JPanel implements Refres
                         ? new Object[]{r[0], r[1], r[2], ""}
                         : new Object[]{r[0], r[1], ""});
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());

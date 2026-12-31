@@ -28,15 +28,15 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
     public OutletsPanel() {
         super(
             "Outlet",
-            "Manage your outlets and their associated audit items here.",
-            "New Outlet Registration",
-            "Outlet Name",
-            "e.g. Outlet Jakarta Pusat, Outlet Bandung...",
-            "Add Outlet",
-            "Existing Outlets",
-            "Search outlet name or ID...",
-            "Outlet ID",
-            "Outlet Name",
+            "Kelola daftar outlet dan data terkaitnya di sini.",
+            "Tambah Outlet Baru",
+            "Nama Outlet",
+            "cth. Outlet Jakarta Pusat, Outlet Bandung...",
+            "Tambah Outlet",
+            "Daftar Outlet",
+            "Cari nama atau ID outlet...",
+            "ID Outlet",
+            "Nama Outlet",
             "Edit Outlet",
             new String[][]{
                 {"Hierarchy Rules", "Outlets are the top-level location classification for audit items, receiving, sales, and stock on hand."},
@@ -68,7 +68,7 @@ public class OutletsPanel extends AbstractSimpleMasterPanel {
             JFileChooser fc = new JFileChooser();
             String defName = "Outlet_Report_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".pdf";
             fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter("PDF Documents (*.pdf)", "pdf"));
+            fc.setFileFilter(new FileNameExtensionFilter("Dokumen PDF (*.pdf)", "pdf"));
             if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
             File out = fc.getSelectedFile();
             if (!out.getName().toLowerCase().endsWith(".pdf")) {

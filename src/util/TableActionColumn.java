@@ -34,7 +34,7 @@ public final class TableActionColumn {
             JButton edit = makeBtn("Edit", Theme.PRIMARY, Color.WHITE);
             panel.add(edit);
         }
-        JButton del = makeBtn("Delete", Theme.DANGER, Color.WHITE);
+        JButton del = makeBtn("Hapus", Theme.DANGER, Color.WHITE);
         panel.add(del);
         return panel;
     }
@@ -86,7 +86,7 @@ public final class TableActionColumn {
                 });
                 panel.add(editBtn);
             }
-            JButton delBtn = makeBtn("Delete", Theme.DANGER, Color.WHITE);
+            JButton delBtn = makeBtn("Hapus", Theme.DANGER, Color.WHITE);
             delBtn.addActionListener(e -> {
                 int row = editingRow;
                 fireEditingStopped();

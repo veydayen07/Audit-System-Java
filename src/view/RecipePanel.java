@@ -29,17 +29,17 @@ public class RecipePanel extends JPanel implements Refreshable {
     private final UomDAO uomDao = new UomDAO();
 
     private final JComboBox<SalesMenuChoice> cbResepCode = Theme.comboBox();
-    private final JTextField txtResepDesc = Theme.readOnlyField("Auto-fill berdasarkan Item Resep Code");
+    private final JTextField txtResepDesc = Theme.readOnlyField("Terisi otomatis sesuai Kode Item Resep");
     private final JComboBox<ComboItem> cbMasterItem = Theme.comboBox();
-    private final JTextField txtMasterItemDesc = Theme.readOnlyField("Item Description");
+    private final JTextField txtMasterItemDesc = Theme.readOnlyField("Deskripsi Item");
     private final JTextField txtInitialWeight = Theme.numericField("0.00");
     private final JTextField txtFinalWeight = Theme.numericField("0.00");
-    private final JTextField txtWaste = Theme.readOnlyField("Auto-fill: (Initial - Final) / Initial x 100");
+    private final JTextField txtWaste = Theme.readOnlyField("Otomatis: (Berat Awal - Berat Akhir) / Berat Awal x 100");
     private final JComboBox<ComboItem> cbUom = Theme.comboBox();
 
-    private final JTextField txtSearch = Theme.textField("Search resep, item...");
+    private final JTextField txtSearch = Theme.textField("Cari resep, item...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -78,7 +78,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         // Registration Card
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("+ New Recipe", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("+ Tambah Recipe Baru", null), BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
@@ -89,8 +89,8 @@ public class RecipePanel extends JPanel implements Refreshable {
         itemPair.add(cbMasterItem);
         itemPair.add(txtMasterItemDesc);
 
-        addTriple(grid, 0, "Item Resep Code (Sales)", cbResepCode, "Item Description", txtResepDesc, "Item (Master Item)", itemPair);
-        addTriple(grid, 1, "Initial Weight", txtInitialWeight, "Final Weight", txtFinalWeight, "Waste (%)", txtWaste);
+        addTriple(grid, 0, "Kode Item Resep (Sales)", cbResepCode, "Deskripsi Resep", txtResepDesc, "Item (Master Item)", itemPair);
+        addTriple(grid, 1, "Berat Awal", txtInitialWeight, "Berat Akhir", txtFinalWeight, "Waste (%)", txtWaste);
 
         GridBagConstraints gUom = new GridBagConstraints();
         gUom.fill = GridBagConstraints.HORIZONTAL;
@@ -100,7 +100,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         gUom.gridy = 5; gUom.insets = new Insets(0, 6, 6, 10);
         grid.add(cbUom, gUom);
 
-        JButton btnAdd = Theme.primaryButton("+ Add Recipe");
+        JButton btnAdd = Theme.primaryButton("+ Tambah Recipe");
         GridBagConstraints gBtn = new GridBagConstraints();
         gBtn.gridx = 1; gBtn.gridy = 5; gBtn.gridwidth = 2; gBtn.anchor = GridBagConstraints.EAST;
         gBtn.insets = new Insets(0, 10, 6, 6);
@@ -116,7 +116,7 @@ public class RecipePanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Recipe Records");
+        JLabel tblTitle = new JLabel("Daftar Recipe");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -134,7 +134,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
         btnReset.setPreferredSize(new Dimension(66, 32));
-        JButton btnDeleteAll = Theme.dangerButton("Delete All");
+        JButton btnDeleteAll = Theme.dangerButton("Hapus Semua");
         btnDeleteAll.setPreferredSize(new Dimension(Math.max(108, btnDeleteAll.getPreferredSize().width), 32));
 
         JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
@@ -155,8 +155,8 @@ public class RecipePanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "Item Resep Code", "Resep Desc", "Item Number", "Item Description",
-                "Initial Weight", "Final Weight", "Waste (%)", "UOM", "Qty Sold", "Ext Qty", "Actions"
+                "Kode Item Resep", "Deskripsi Resep", "Nomor Item", "Deskripsi Item",
+                "Berat Awal", "Berat Akhir", "Waste (%)", "UOM", "Qty Terjual", "Total Qty", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 10; }
         };
@@ -252,17 +252,17 @@ public class RecipePanel extends JPanel implements Refreshable {
     private void loadDropdowns() {
         try {
             cbResepCode.removeAllItems();
-            cbResepCode.addItem(new SalesMenuChoice("-- Select Item Resep Code --", ""));
+            cbResepCode.addItem(new SalesMenuChoice("-- Pilih Kode Item Resep --", ""));
             for (String[] row : salesDao.findDistinctMenuItems()) {
                 cbResepCode.addItem(new SalesMenuChoice(row[0], row[1]));
             }
             cbMasterItem.removeAllItems();
-            cbMasterItem.addItem(new ComboItem(-1, "-- Item Number --"));
+            cbMasterItem.addItem(new ComboItem(-1, "-- Nomor Item --"));
             for (MasterItem m : itemDao.findAllOrderByNumber()) {
                 cbMasterItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc()));
             }
             cbUom.removeAllItems();
-            cbUom.addItem(new ComboItem(-1, "-- Select UOM --"));
+            cbUom.addItem(new ComboItem(-1, "-- Pilih UOM --"));
             for (Uom u : uomDao.findAllOrderByName()) {
                 cbUom.addItem(new ComboItem(u.getUomId(), u.getUomName()));
             }
@@ -290,7 +290,7 @@ public class RecipePanel extends JPanel implements Refreshable {
                     Fmt.intNum(r.getQtySold().longValue()), Fmt.dec4(r.getExtQty()), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -299,10 +299,10 @@ public class RecipePanel extends JPanel implements Refreshable {
 
     private boolean beratValid(String teksAwal, String teksAkhir) {
         try {
-            BigDecimal awal = Fmt.wajibAngka(teksAwal, "Initial Weight");
-            BigDecimal akhir = Fmt.wajibAngka(teksAkhir, "Final Weight");
+            BigDecimal awal = Fmt.wajibAngka(teksAwal, "Berat Awal");
+            BigDecimal akhir = Fmt.wajibAngka(teksAkhir, "Berat Akhir");
             if (awal.signum() > 0 && akhir.compareTo(awal) <= 0) return true;
-            Theme.showError(this, "Initial Weight harus lebih dari 0 dan tidak boleh lebih kecil dari Final Weight.");
+            Theme.showError(this, "Berat Awal harus lebih dari 0 dan tidak boleh lebih kecil dari Berat Akhir.");
         } catch (IllegalArgumentException ex) {
             Theme.showError(this, ex.getMessage());
         }
@@ -316,7 +316,7 @@ public class RecipePanel extends JPanel implements Refreshable {
         if (rc == null || rc.itemNumber.startsWith("--") || mi == null || mi.getValue() <= 0
                 || uom == null || uom.getValue() <= 0
                 || txtInitialWeight.getText().trim().isEmpty() || txtFinalWeight.getText().trim().isEmpty()) {
-            Theme.showError(this, "Lengkapi Item Resep Code, Master Item, Initial/Final Weight, dan UOM.");
+            Theme.showError(this, "Lengkapi Kode Item Resep, Master Item, Berat Awal/Akhir, dan UOM.");
             return;
         }
         if (!beratValid(txtInitialWeight.getText(), txtFinalWeight.getText())) return;
@@ -373,8 +373,8 @@ public class RecipePanel extends JPanel implements Refreshable {
             if (s != null && s.getValue() > 0) eItemDesc.setText(s.getExtra1());
         });
 
-        JTextField eInit = Theme.numericField("Initial Weight"); eInit.setText(Fmt.plainDec(cur.getInitialWeight()));
-        JTextField eFinal = Theme.numericField("Final Weight"); eFinal.setText(Fmt.plainDec(cur.getFinalWeight()));
+        JTextField eInit = Theme.numericField("Berat Awal"); eInit.setText(Fmt.plainDec(cur.getInitialWeight()));
+        JTextField eFinal = Theme.numericField("Berat Akhir"); eFinal.setText(Fmt.plainDec(cur.getFinalWeight()));
         JTextField eWaste = Theme.readOnlyField("Waste (%)"); eWaste.setText(Fmt.plainDec(cur.getWaste()));
         attachWasteCalc(eInit, eFinal, eWaste);
 
@@ -390,8 +390,8 @@ public class RecipePanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(720, 230));
-        addTriple(grid, 0, "Item Resep Code", eResepCode, "Item Description", eResepDesc, "Item (Master Item)", itemPair);
-        addTriple(grid, 1, "Initial Weight", eInit, "Final Weight", eFinal, "Waste (%)", eWaste);
+        addTriple(grid, 0, "Kode Item Resep", eResepCode, "Deskripsi Resep", eResepDesc, "Item (Master Item)", itemPair);
+        addTriple(grid, 1, "Berat Awal", eInit, "Berat Akhir", eFinal, "Waste (%)", eWaste);
         GridBagConstraints gUom = new GridBagConstraints();
         gUom.fill = GridBagConstraints.HORIZONTAL; gUom.weightx = 0.333;
         gUom.gridx = 0; gUom.gridy = 4; gUom.insets = new Insets(6, 6, 2, 10);

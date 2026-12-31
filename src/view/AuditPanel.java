@@ -30,20 +30,20 @@ public class AuditPanel extends JPanel implements Refreshable {
 
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JComboBox<ItemChoice> cbItem = Theme.comboBox();
-    private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill berdasarkan Item Number");
-    private final JTextField txtUom = Theme.readOnlyField("Auto-fill Base UoM");
-    private final JTextField txtQtyPurchUom = Theme.readOnlyField("Auto-fill Qty Purchase UoM");
+    private final JTextField txtItemDesc = Theme.readOnlyField("Terisi otomatis sesuai Nomor Item");
+    private final JTextField txtUom = Theme.readOnlyField("Terisi otomatis UOM Dasar");
+    private final JTextField txtQtyPurchUom = Theme.readOnlyField("Terisi otomatis Qty UOM Pembelian");
     private final MonthPickerField mpPeriode = new MonthPickerField(YearMonth.now());
-    private final JTextField txtEndBalance = Theme.numericField("Input manual / auto dari bulan sebelumnya", true, true);
+    private final JTextField txtEndBalance = Theme.numericField("Input manual / otomatis dari bulan sebelumnya", true, true);
     private final JTextField txtReceiving = Theme.readOnlyField("0");
     private final JTextField txtSales = Theme.readOnlyField("0");
     private final JTextField txtPemakaian = Theme.numericField("0");
     private final JTextField txtWaste = Theme.numericField("0");
     private final JTextField txtSoh = Theme.readOnlyField("0");
 
-    private final JTextField txtSearch = Theme.textField("Search outlet, item, periode...");
+    private final JTextField txtSearch = Theme.textField("Cari outlet, item, periode...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -70,7 +70,7 @@ public class AuditPanel extends JPanel implements Refreshable {
 
         @Override
         public String toString() {
-            return item == null ? "-- Select Item Number --" : item.getItemNumber();
+            return item == null ? "-- Pilih Nomor Item --" : item.getItemNumber();
         }
     }
 
@@ -93,18 +93,18 @@ public class AuditPanel extends JPanel implements Refreshable {
         // Registration Card (3-column grid, 4 rows)
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("+ New Audit", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("+ Tambah Audit Baru", null), BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
         grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addTriple(grid, 0, "Outlet Name", cbOutlet, "Item Number", cbItem, "Item Description", txtItemDesc);
-        addTriple(grid, 1, "UoM", txtUom, "Qty Purchase UoM", txtQtyPurchUom, "Periode Bulan", mpPeriode);
-        addTriple(grid, 2, "End Balance", txtEndBalance, "Receiving", txtReceiving, "Sales", txtSales);
+        addTriple(grid, 0, "Nama Outlet", cbOutlet, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
+        addTriple(grid, 1, "UOM", txtUom, "Qty UOM Beli", txtQtyPurchUom, "Periode Bulan", mpPeriode);
+        addTriple(grid, 2, "Saldo Akhir", txtEndBalance, "Receiving", txtReceiving, "Sales", txtSales);
         addTriple(grid, 3, "Pemakaian", txtPemakaian, "Waste", txtWaste, "SOH", txtSoh);
 
-        JButton btnAdd = Theme.primaryButton("+ Add New Audit");
+        JButton btnAdd = Theme.primaryButton("+ Tambah Data Audit");
         btnAdd.setPreferredSize(new Dimension(Math.max(185, btnAdd.getPreferredSize().width + 12), 36));
         btnAdd.setMinimumSize(btnAdd.getPreferredSize());
         GridBagConstraints bg = new GridBagConstraints();
@@ -122,7 +122,7 @@ public class AuditPanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Audit Records");
+        JLabel tblTitle = new JLabel("Daftar Data Audit");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -158,8 +158,8 @@ public class AuditPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "No", "Outlet Name", "Item Number", "Item Description", "UoM", "Qty Purchase UoM",
-                "Periode Bulan", "End Balance", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance", "Actions"
+                "No", "Nama Outlet", "Nomor Item", "Deskripsi Item", "UOM", "Qty UOM Beli",
+                "Periode Bulan", "Saldo Akhir", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Selisih", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 15; }
         };
@@ -258,7 +258,7 @@ public class AuditPanel extends JPanel implements Refreshable {
             String prevItemNo = (prevItem != null && prevItem.item != null) ? prevItem.item.getItemNumber() : null;
 
             cbOutlet.removeAllItems();
-            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
+            cbOutlet.addItem(new ComboItem(-1, "-- Pilih Outlet --"));
             for (Outlet o : outletDao.findAllOrderByName()) {
                 ComboItem ci = new ComboItem(o.getOutletId(), o.getOutletName());
                 cbOutlet.addItem(ci);
@@ -413,7 +413,7 @@ public class AuditPanel extends JPanel implements Refreshable {
                     ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -424,19 +424,19 @@ public class AuditPanel extends JPanel implements Refreshable {
         ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
         ItemChoice itemChoice = (ItemChoice) cbItem.getSelectedItem();
         if (out == null || out.getValue() <= 0 || itemChoice == null || itemChoice.item == null) {
-            Theme.showError(this, "Outlet Name dan Item Number wajib dipilih.");
+            Theme.showError(this, "Nama Outlet dan Nomor Item wajib dipilih.");
             return;
         }
         String rawEnd = txtEndBalance.getText().trim();
         if (rawEnd.isEmpty()) {
-            Theme.showError(this, "End Balance wajib diisi.");
+            Theme.showError(this, "Saldo Akhir wajib diisi.");
             return;
         }
         BigDecimal endBalance;
         try {
             endBalance = new BigDecimal(rawEnd.replace(",", ""));
         } catch (NumberFormatException ex) {
-            Theme.showError(this, "Format End Balance harus berupa angka yang valid.");
+            Theme.showError(this, "Format Saldo Akhir harus berupa angka yang valid.");
             return;
         }
         String rawPemakaian = txtPemakaian.getText().trim();
@@ -487,7 +487,7 @@ public class AuditPanel extends JPanel implements Refreshable {
             currentPage = 1;
             loadTable();
             Theme.showSuccess(this, "Data Audit berhasil disimpan (Audit: " + Fmt.dec4(auditQty)
-                    + ", Variance: " + Fmt.dec4(variance) + ").");
+                    + ", Selisih: " + Fmt.dec4(variance) + ").");
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
         }

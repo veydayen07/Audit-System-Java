@@ -86,12 +86,12 @@
             </rectangle>
             <staticText><reportElement x="0" y="0" width="70" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Tanggal]]></text></staticText>
             <staticText><reportElement x="70" y="0" width="98" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[POP Receipt]]></text></staticText>
-            <staticText><reportElement x="168" y="0" width="88" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[PO Number]]></text></staticText>
-            <staticText><reportElement x="256" y="0" width="80" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item No]]></text></staticText>
-            <staticText><reportElement x="336" y="0" width="138" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Item Description]]></text></staticText>
-            <staticText><reportElement x="474" y="0" width="60" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Qty Ship]]></text></staticText>
+            <staticText><reportElement x="168" y="0" width="88" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[No. PO]]></text></staticText>
+            <staticText><reportElement x="256" y="0" width="80" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[No. Item]]></text></staticText>
+            <staticText><reportElement x="336" y="0" width="138" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Deskripsi Item]]></text></staticText>
+            <staticText><reportElement x="474" y="0" width="60" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Qty Kirim]]></text></staticText>
             <staticText><reportElement x="534" y="0" width="42" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[UOM]]></text></staticText>
-            <staticText><reportElement x="576" y="0" width="94" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Extended Cost]]></text></staticText>
+            <staticText><reportElement x="576" y="0" width="94" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Total Biaya]]></text></staticText>
             <staticText><reportElement x="670" y="0" width="132" height="22"/><box leftPadding="3" rightPadding="3"><pen lineWidth="0.5" lineColor="#475569"/></box><textElement verticalAlignment="Middle"><font size="8.5" isBold="true"/></textElement><text><![CDATA[Vendor]]></text></staticText>
         </band>
     </columnHeader>
@@ -137,9 +137,9 @@
                 <textFieldExpression><![CDATA[$P{PRINTER_ROLE} + ","]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="0" y="76" width="200" height="16"/>
-                <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font fontName="SansSerif" size="9.5" isBold="true"/>
+                <reportElement x="0" y="76" width="240" height="16"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle">
+                    <font fontName="SansSerif" size="9"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{PRINTER_NAME}]]></textFieldExpression>
             </textField>

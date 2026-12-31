@@ -26,7 +26,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final OutletDAO outletDao = new OutletDAO();
 
     private final JComboBox<ComboItem> cbItem = Theme.comboBox();
-    private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill item description based on item number");
+    private final JTextField txtItemDesc = Theme.readOnlyField("Terisi otomatis sesuai nomor item");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JRadioButton rbStockIn = new JRadioButton("Stock In (+)", true);
     private final JRadioButton rbStockOut = new JRadioButton("Stock Out (-)");
@@ -38,9 +38,9 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final JTextArea txtStockOutWarning = new JTextArea();
     private final JPanel stockOutWarning = buildStockOutWarningBanner();
 
-    private final JTextField txtSearch = Theme.textField("Search item, outlet...");
+    private final JTextField txtSearch = Theme.textField("Cari item, outlet...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -107,7 +107,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
-        addPair(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc);
+        addPair(grid, 0, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
         if (staffOutlet) {
             addPair(grid, 1, "Tipe Transaksi", modePanel, "Stok Saat Ini (SOH)", txtCurrentQty);
             addSingle(grid, 2, "Qty Transaksi", txtQty);
@@ -133,7 +133,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Stock on Hand List");
+        JLabel tblTitle = new JLabel("Daftar Stock on Hand");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -169,7 +169,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "SOH ID", "Item Number", "Item Description", "Outlet", "Qty", "Actions"
+                "ID SOH", "Nomor Item", "Deskripsi Item", "Outlet", "Qty", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 5; }
         };
@@ -270,7 +270,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
             int prevOutId = prevOut != null ? prevOut.getValue() : -1;
 
             cbItem.removeAllItems();
-            cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            cbItem.addItem(new ComboItem(-1, "-- Pilih Nomor Item --"));
             masterItemsById.clear();
             for (MasterItem m : itemDao.findAllOrderByNumber()) {
                 masterItemsById.put(m.getItemId(), m);
@@ -397,7 +397,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
                     s.getSohId(), s.getItemNumber(), s.getItemDesc(), s.getOutletName(), Fmt.dec2(s.getQty()), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -487,7 +487,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(520, 170));
-        addPair(grid, 0, "Item Number", eItem, "Item Description", eDesc);
+        addPair(grid, 0, "Nomor Item", eItem, "Deskripsi Item", eDesc);
         if (staffOutlet) {
             addSingle(grid, 1, "Qty SoH", eQty);
         } else {
@@ -550,7 +550,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
     private void populateOutletComboForItem(JComboBox<ComboItem> target, int itemId, int preferredOutletId) {
         target.removeAllItems();
-        target.addItem(new ComboItem(-1, "-- Select Outlet --"));
+        target.addItem(new ComboItem(-1, "-- Pilih Outlet --"));
         if (itemId <= 0) {
             return;
         }

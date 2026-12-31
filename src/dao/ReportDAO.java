@@ -134,7 +134,7 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Outlet", "Item No", "Item Description", "Periode", "End Bal", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Variance"},
+                new String[]{"Outlet", "No. Item", "Deskripsi Item", "Periode", "Saldo Akhir", "Receiving", "Sales", "Pemakaian", "Waste", "SOH", "Audit", "Selisih"},
                 new int[]{135, 95, 165, 80, 85, 85, 85, 90, 80, 90, 90, 95},
                 new String[]{"outlet_name", "item_number", "item_desc", "periode", "end_balance", "receiving", "sales", "pemakaian", "waste", "soh", "audit_qty", "variance"},
                 rows,
@@ -162,10 +162,10 @@ public class ReportDAO {
 
         List<Map<String, ?>> rows = new ArrayList<>();
         ChartSeriesData chart = new ChartSeriesData();
-        chart.barTitle = "SUMIFS Ext Qty Bahan Baku per Item Number (Top 10)";
-        chart.barXTitle = "Item Number";
-        chart.barYTitle = "Total Ext Qty";
-        chart.barSeries1Name = "Total Ext Qty";
+        chart.barTitle = "Total Pemakaian Bahan Baku per Nomor Item (Top 10)";
+        chart.barXTitle = "Nomor Item";
+        chart.barYTitle = "Total Qty";
+        chart.barSeries1Name = "Total Qty";
         chart.pieTitle = "Proporsi Waste (%) per Resep";
 
         Map<String, BigDecimal> extByItem = new LinkedHashMap<>();
@@ -209,7 +209,7 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Resep Code", "Resep Desc", "Item No", "Item Description", "Init Weight", "Final Weight", "Waste (%)", "UOM", "Qty Sold", "Ext Qty"},
+                new String[]{"Kode Resep", "Deskripsi Resep", "No. Item", "Deskripsi Item", "Berat Awal", "Berat Akhir", "Waste (%)", "UOM", "Qty Terjual", "Total Qty"},
                 new int[]{110, 160, 100, 170, 95, 95, 80, 70, 80, 100},
                 new String[]{"item_resep_code", "resep_desc", "item_number", "item_desc", "initial_weight", "final_weight", "waste", "uom_name", "qty_sold", "ext_qty"},
                 rows,
@@ -239,10 +239,10 @@ public class ReportDAO {
 
         List<Map<String, ?>> rows = new ArrayList<>();
         ChartSeriesData chart = new ChartSeriesData();
-        chart.barTitle = "Total Qty Shipped per Item (Top 10)";
-        chart.barXTitle = "Item Number";
-        chart.barYTitle = "Qty Shipped";
-        chart.barSeries1Name = "Qty Shipped";
+        chart.barTitle = "Total Qty Dikirim per Item (Top 10)";
+        chart.barXTitle = "Nomor Item";
+        chart.barYTitle = "Qty Dikirim";
+        chart.barSeries1Name = "Qty Dikirim";
         chart.pieTitle = "Distribusi Nilai Receiving per Vendor (Top 8)";
 
         Map<String, BigDecimal> itemQty = new LinkedHashMap<>();
@@ -291,7 +291,7 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Receipt Date", "POP Receipt No", "PO Number", "Item No", "Item Description", "Qty Shipped", "UOM", "Extended Cost", "Vendor Name"},
+                new String[]{"Tgl Receipt", "No. POP Receipt", "No. PO", "No. Item", "Deskripsi Item", "Qty Dikirim", "UOM", "Total Biaya", "Nama Vendor"},
                 new int[]{95, 130, 120, 110, 180, 90, 65, 125, 170},
                 new String[]{"receipt_date", "pop_receipt_number", "po_number", "item_number", "item_description", "qty_shipped", "u_of_m", "extended_cost", "vendor_name"},
                 rows,
@@ -325,8 +325,8 @@ public class ReportDAO {
         ChartSeriesData chart = new ChartSeriesData();
         chart.barTitle = "Top 10 Item Stock on Hand (Qty)";
         chart.barXTitle = "Item";
-        chart.barYTitle = "SOH Qty";
-        chart.barSeries1Name = "SOH Qty";
+        chart.barYTitle = "Qty SOH";
+        chart.barSeries1Name = "Qty SOH";
         chart.pieTitle = "Valuasi Persediaan per Outlet (Rp)";
 
         Map<String, BigDecimal> outletVal = new LinkedHashMap<>();
@@ -368,7 +368,7 @@ public class ReportDAO {
         });
 
         return new ReportResult(
-                new String[]{"Outlet", "Item No", "Item Description", "SOH Date", "SOH Qty", "Current Cost", "Stock Value"},
+                new String[]{"Outlet", "No. Item", "Deskripsi Item", "Tanggal SOH", "Qty SOH", "Biaya Saat Ini", "Nilai Stok"},
                 new int[]{165, 115, 220, 105, 105, 135, 145},
                 new String[]{"outlet_name", "item_number", "item_desc", "date_soh", "soh_qty", "current_cost", "stock_value"},
                 rows,
@@ -398,9 +398,9 @@ public class ReportDAO {
         List<Map<String, ?>> rows = new ArrayList<>();
         ChartSeriesData chart = new ChartSeriesData();
         chart.barTitle = "Top 10 Menu/Item Terlaris (Qty Terjual)";
-        chart.barXTitle = "Item Number";
-        chart.barYTitle = "Quantity";
-        chart.barSeries1Name = "Qty Sold";
+        chart.barXTitle = "Nomor Item";
+        chart.barYTitle = "Qty";
+        chart.barSeries1Name = "Qty Terjual";
         chart.pieTitle = "Kontribusi Omzet Sales per Item (Top 8)";
 
         Map<String, Long> qtyByItem = new LinkedHashMap<>();
@@ -451,7 +451,7 @@ public class ReportDAO {
                 });
 
         return new ReportResult(
-                new String[]{"Tanggal", "No Invoice", "Item Number", "Item Description", "Quantity", "Unit Price", "Extended Price"},
+                new String[]{"Tanggal", "No. Invoice", "Nomor Item", "Deskripsi Item", "Qty", "Harga Satuan", "Total Harga"},
                 new int[]{95, 140, 110, 260, 85, 120, 130},
                 new String[]{"tanggal", "no_invoice", "item_number", "item_description", "quantity", "unit_price", "extended_price"},
                 rows,

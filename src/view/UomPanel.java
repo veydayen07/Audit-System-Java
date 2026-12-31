@@ -20,16 +20,16 @@ public class UomPanel extends AbstractSimpleMasterPanel {
 
     public UomPanel() {
         super(
-            "Unit of Measurement",
-            "Manage units of measurement (UOM) used for inventory tracking.",
-            "New UOM Registration",
-            "UOM Name",
-            "e.g. Pcs, Box, Kg, Liter, Meter...",
-            "Add UOM",
-            "Existing Units of Measurement",
-            "Search UOM name or ID...",
-            "UOM ID",
-            "UOM Name",
+            "Satuan (UOM)",
+            "Kelola satuan ukuran (UOM) yang digunakan untuk pencatatan stok.",
+            "Tambah UOM Baru",
+            "Nama UOM",
+            "cth. PCS, BOX, KG, LITER, GRAM...",
+            "Tambah UOM",
+            "Daftar Satuan (UOM)",
+            "Cari nama atau ID UOM...",
+            "ID UOM",
+            "Nama UOM",
             "Edit UOM",
             new String[][]{
                 {"Standardization", "Ensure standard units are defined to prevent confusion during stock counts and audit verifications."},

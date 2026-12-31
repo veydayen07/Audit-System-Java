@@ -20,17 +20,17 @@ public class ItemClassPanel extends AbstractSimpleMasterPanel {
 
     public ItemClassPanel() {
         super(
-            "Item Class",
-            "Manage and categorize audit items through hierarchical class structures.",
-            "New Class Registration",
-            "Item Class Name",
-            "e.g. Laboratory Equipment, IT Assets...",
-            "Add Class",
-            "Existing Item Classes",
-            "Search class name or ID...",
-            "Class ID",
-            "Class Name",
-            "Edit Item Class",
+            "Kelas Item",
+            "Kelola dan kelompokkan item audit berdasarkan struktur kelas item.",
+            "Tambah Kelas Baru",
+            "Nama Kelas Item",
+            "cth. Bahan Baku, Perlengkapan, Aset...",
+            "Tambah Kelas",
+            "Daftar Kelas Item",
+            "Cari nama atau ID kelas...",
+            "ID Kelas",
+            "Nama Kelas",
+            "Edit Kelas Item",
             new String[][]{
                 {"Hierarchy Rules", "Class names must be unique within the organization registry. Changes to class IDs require system administrator approval."},
                 {"Audit Trail", "Every modification to an Item Class is recorded with a timestamp and modifying auditor."},

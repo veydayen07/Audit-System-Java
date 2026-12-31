@@ -36,9 +36,9 @@ public class PaginationBar extends JPanel {
         int firstRow = totalRows > 0 ? offset + 1 : 0;
         int lastRow = Math.min(offset + perPage, totalRows);
 
-        String filteredTag = filtered ? " <span style='color:#00288E;'>(filtered)</span>" : "";
+        String filteredTag = filtered ? " <span style='color:#00288E;'>(difilter)</span>" : "";
         infoLabel.setText(String.format(
-                "<html>Showing <b>%s</b> &ndash; <b>%s</b> of <b>%s</b> records%s</html>",
+                "<html>Menampilkan <b>%s</b> &ndash; <b>%s</b> dari <b>%s</b> data%s</html>",
                 Fmt.intNum(firstRow), Fmt.intNum(lastRow), Fmt.intNum(totalRows), filteredTag));
 
         buttonsPanel.removeAll();

@@ -22,15 +22,15 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private final UserDAO userDAO = new UserDAO();
     private final RoleDAO roleDAO = new RoleDAO();
     private final OutletDAO outletDAO = new OutletDAO();
-    private final JTextField txtFullName = Theme.textField("Full name");
+    private final JTextField txtFullName = Theme.textField("Nama lengkap");
     private final JTextField txtUsername = Theme.textField("Username");
     private final JPasswordField txtPassword = Theme.passwordField("Password");
     private final JComboBox<ComboItem> cbRole = Theme.comboBox();
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
     private final JComboBox<String> cbStatus = Theme.comboBox();
-    private final JTextField txtSearch = Theme.textField("Search name, username, role...");
+    private final JTextField txtSearch = Theme.textField("Cari nama, username, role...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -50,24 +50,24 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
         titleBlock.setOpaque(false);
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleBlock.add(Theme.pageTitle("User Management"));
+        titleBlock.add(Theme.pageTitle("Manajemen User"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Create and manage application users and outlet access."));
+        titleBlock.add(Theme.pageSubtitle("Buat dan kelola akun pengguna aplikasi serta akses outlet."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(18));
 
         JPanel formCard = Theme.cardPanel();
         formCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formCard.add(Theme.cardHeader("+ New User", null), BorderLayout.NORTH);
+        formCard.add(Theme.cardHeader("+ Tambah User Baru", null), BorderLayout.NORTH);
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);
         form.setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
-        addPair(form, 0, "Full Name", txtFullName, "Username", txtUsername);
+        addPair(form, 0, "Nama Lengkap", txtFullName, "Username", txtUsername);
         addPair(form, 1, "Password", txtPassword, "Role", cbRole);
         addPair(form, 2, "Outlet", cbOutlet, "Status", cbStatus);
-        cbOutlet.setToolTipText("Outlet is required unless the role is Superadmin or Auditor.");
+        cbOutlet.setToolTipText("Outlet wajib dipilih kecuali untuk role Superadmin atau Auditor.");
 
-        JButton btnAdd = Theme.primaryButton("+ Add User");
+        JButton btnAdd = Theme.primaryButton("+ Tambah User");
         GridBagConstraints action = new GridBagConstraints();
         action.gridx = 0;
         action.gridy = 6;
@@ -83,7 +83,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         tableCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tableTitle = new JLabel("Existing Users");
+        JLabel tableTitle = new JLabel("Daftar User");
         tableTitle.setFont(Theme.font(Font.BOLD, 15));
         tableTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -118,7 +118,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         tableCard.add(tableHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-            "User ID", "Full Name", "Username", "Role", "Outlet", "Status", "Actions"
+            "ID User", "Nama Lengkap", "Username", "Role", "Outlet", "Status", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int row, int column) { return column == 6; }
         };
@@ -201,7 +201,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
 
     private void fillRoleDropdown(JComboBox<ComboItem> combo, Integer selectedRoleId) {
         combo.removeAllItems();
-        combo.addItem(new ComboItem(-1, "-- Select Role --"));
+        combo.addItem(new ComboItem(-1, "-- Pilih Role --"));
         for (Role role : roleDAO.findAllOrderByName()) {
             combo.addItem(new ComboItem(role.getRoleId(), role.getRoleName()));
             if (selectedRoleId != null && selectedRoleId == role.getRoleId()) {
@@ -212,7 +212,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
 
     private void fillOutletDropdown(JComboBox<ComboItem> combo, Integer selectedOutletId) {
         combo.removeAllItems();
-        combo.addItem(new ComboItem(-1, "-- Select Outlet --"));
+        combo.addItem(new ComboItem(-1, "-- Pilih Outlet --"));
         for (Outlet outlet : outletDAO.findAllOrderByName()) {
             combo.addItem(new ComboItem(outlet.getOutletId(), outlet.getOutletName()));
             if (selectedOutletId != null && selectedOutletId == outlet.getOutletId()) {
@@ -235,7 +235,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
                     user.getOutletName() == null ? "-" : user.getOutletName(), user.getStatus(), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -271,11 +271,11 @@ public class UserManagementPanel extends JPanel implements Refreshable {
     private void openEditModal(int row) {
         if (row < 0 || row >= currentRows.size()) return;
         User current = currentRows.get(row);
-        JTextField fullName = Theme.textField("Full name");
+        JTextField fullName = Theme.textField("Nama lengkap");
         fullName.setText(current.getFullName());
         JTextField username = Theme.textField("Username");
         username.setText(current.getUsername());
-        JPasswordField password = Theme.passwordField("Leave blank to keep current password");
+        JPasswordField password = Theme.passwordField("Kosongkan jika tidak ingin mengganti password");
         JComboBox<ComboItem> role = Theme.comboBox();
         JComboBox<ComboItem> outlet = Theme.comboBox();
         JComboBox<String> status = Theme.comboBox();
@@ -291,10 +291,10 @@ public class UserManagementPanel extends JPanel implements Refreshable {
         }
         JPanel form = new JPanel(new GridBagLayout());
         form.setPreferredSize(new Dimension(580, 280));
-        addPair(form, 0, "Full Name", fullName, "Username", username);
-        addPair(form, 1, "New Password", password, "Role", role);
+        addPair(form, 0, "Nama Lengkap", fullName, "Username", username);
+        addPair(form, 1, "Password Baru", password, "Role", role);
         addPair(form, 2, "Outlet", outlet, "Status", status);
-        outlet.setToolTipText("Outlet is required unless the role is Superadmin or Auditor.");
+        outlet.setToolTipText("Outlet wajib dipilih kecuali untuk role Superadmin atau Auditor.");
         int result = JOptionPane.showConfirmDialog(this, form, "Edit User",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) return;
@@ -331,7 +331,7 @@ public class UserManagementPanel extends JPanel implements Refreshable {
                 || username == null || username.trim().isEmpty()
                 || role == null || role.getValue() <= 0
                 || status == null) {
-            Theme.showError(this, "Lengkapi Full Name, Username, Role, dan Status.");
+            Theme.showError(this, "Lengkapi Nama Lengkap, Username, Role, dan Status.");
             return false;
         }
         if (password == null || (requirePassword && password.isEmpty())) {

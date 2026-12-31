@@ -20,17 +20,17 @@ public class ItemCategoryPanel extends AbstractSimpleMasterPanel {
 
     public ItemCategoryPanel() {
         super(
-            "Item Category",
-            "Manage your item categories and their associated items here.",
-            "New Category Registration",
-            "Category Name",
-            "e.g. Electronics, Office Supplies, Hardware...",
-            "Add Category",
-            "Existing Categories",
-            "Search category name or ID...",
-            "Category ID",
-            "Category Name",
-            "Edit Item Category",
+            "Kategori Item",
+            "Kelola kategori item dan pengelompokannya di sini.",
+            "Tambah Kategori Baru",
+            "Nama Kategori",
+            "cth. Makanan, Minuman, Kemasan...",
+            "Tambah Kategori",
+            "Daftar Kategori",
+            "Cari nama atau ID kategori...",
+            "ID Kategori",
+            "Nama Kategori",
+            "Edit Kategori Item",
             new String[][]{
                 {"Hierarchy Rules", "Item categories organize inventory items into logical groupings for reporting and inventory audits."},
                 {"Audit Trail", "Every modification to an Item Category is recorded with a timestamp and system logs."},
