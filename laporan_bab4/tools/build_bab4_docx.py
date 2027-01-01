@@ -656,13 +656,19 @@ def build():
     add_list_item(doc, "F.", "Tampilan Layar", left_cm=0.75, hanging_cm=0.75, bold_all=True,
                   spacing=1.5, keep_with_next=True, space_after=4, page_break_before=True)
 
-    # 1 screenshot per Portrait page (max width 14.0 cm) without changing aspect ratio
-    first_screen = True
+    # Page 65 holds Login (14.0 x 14.47 cm). Starting from Dashboard (pair_idx 0..61),
+    # pack exactly 2 screenshots (same 14.0 cm width) per A4 Portrait page.
+    screen_seq = -1
 
     def add_screen_page(role_heading_info, menu_lbl, menu_title, img_rel_path, cap_title, logical_h, font_px=12.0):
-        nonlocal first_screen
-        need_break = not first_screen
-        first_screen = False
+        nonlocal screen_seq
+        if screen_seq < 0:
+            # First screen: Login (tall Portrait image, own page after F. Tampilan Layar)
+            need_break = False
+            screen_seq = 0
+        else:
+            need_break = (screen_seq % 2 == 0)
+            screen_seq += 1
 
         break_on_role = need_break and (role_heading_info is not None)
         break_on_menu = need_break and (role_heading_info is None) and (menu_lbl is not None)
@@ -671,11 +677,11 @@ def build():
         if role_heading_info is not None:
             r_num, r_name = role_heading_info
             add_list_item(doc, r_num, r_name, left_cm=1.4, hanging_cm=0.6, bold_all=True,
-                          spacing=1.5, keep_with_next=True, size_pt=12, space_after=2,
+                          spacing=1.25, keep_with_next=True, size_pt=12, space_after=1,
                           page_break_before=break_on_role)
         if menu_lbl is not None:
             add_list_item(doc, menu_lbl, menu_title, left_cm=2.0, hanging_cm=0.6, bold_all=True,
-                          spacing=1.5, keep_with_next=True, size_pt=12, space_after=4,
+                          spacing=1.25, keep_with_next=True, size_pt=12, space_after=2,
                           page_break_before=break_on_menu)
 
         fm.add_figure(
