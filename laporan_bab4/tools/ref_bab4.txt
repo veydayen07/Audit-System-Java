@@ -1,0 +1,297 @@
+=== FILE: Laporan_KKP_THE_REAL_FINISH END.docx ===
+Section 0: width=21.00cm, height=29.70cm, orient=PORTRAIT (0), margins(L=4.00, R=3.00, T=4.00, B=3.00), diff_first=True, hdr_pg=False (), ftr_pg=True ()
+Section 1: width=21.00cm, height=29.70cm, orient=PORTRAIT (0), margins(L=4.00, R=3.00, T=4.00, B=3.00), diff_first=True, hdr_pg=False (), ftr_pg=True ()
+Section 2: width=21.00cm, height=29.70cm, orient=PORTRAIT (0), margins(L=4.00, R=3.00, T=4.00, B=3.00), diff_first=True, hdr_pg=False (), ftr_pg=True ()
+Section 3: width=21.00cm, height=29.70cm, orient=PORTRAIT (0), margins(L=4.00, R=3.00, T=4.00, B=3.00), diff_first=True, hdr_pg=True (), ftr_pg=True ()
+Section 4: width=21.00cm, height=29.70cm, orient=PORTRAIT (0), margins(L=4.00, R=3.00, T=4.00, B=3.00), diff_first=True, hdr_pg=True (), ftr_pg=True ()
+DocDefaults: <w:docDefaults xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:sl="http://schemas.openxmlformats.org/schemaLibrary/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:lc="http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas" xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns="http://schemas.microsoft.com/office/tasks/2019/documenttasks" xmlns:cr="http://schemas.microsoft.com/office/comments/2020/reactions"><w:rPrDefault><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="3" w:line="259" w:lineRule="auto"/><w:ind w:left="392" w:hanging="10"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults>
+P330 (style=Heading 1, jc=, , , , font=,sz=,b=False,i=False): BAB IV
+PEMBAHASAN 
+P332 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Proses bisnis 
+P333 (style=Normal, jc=, li=0.50cm, fi=0.75cm, line=480,rule=auto,sb=,sa=, font=,sz=,b=False,i=False): Proses bisnis yang sedang berjalan saat ini adalah proses pembuatan Sistem monitoring stok Daging Impor di Meatshop Pasartani Indoguna Cinere Berbasis Java. Sistem baru bertujuan untuk mempermudah karyawan mencatat stok daging. Dalam Perancangan Sistem Informasi Daging Impor di Meatshop Pasartani Indoguna Cinere Berbasis Java mempunyai satu user yaitu Pegawai. Pegawai mempunyai hak akses untuk dapat mengelola pendataan seperti pendataan daging masuk dan daging keluar di Meatshop Pasartani Indoguna Cinere. 
+P334 (style=Normal, jc=, li=0.50cm, fi=0.67cm, line=480,rule=auto,sb=,sa=, font=,sz=,b=False,i=False): Berikut ini adalah penjelasan secara garis besar yang digambarkan dalam proses bisnis yang sedang berjalan pada Meatshop Pasartani Indoguna Cinere, yaitu : 
+P335 (style=Normal [numId=31, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Pembuatan data daging masuk meliputi proses yang mencatat data daging  dan merekam informasi terkait penerimaan daging di Meatshop Pasar tani Indoguna Cinere. 
+P336 (style=Normal [numId=31, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Pembuatan data daging keluar yaitu meliputi proses yang mencatat data daging dan mendokumentasikan data distribusi daging di Meatshop Pasar Tani Indoguna Cinere. 
+P337 (style=Normal [numId=31, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Proses menyimpan data supplier di Meatshop pasartani Indoguna cinere agar lebih akurat dan tidak kesulitan dalam melacak riwayat transaksi atau mengidentifikasi pemasok utama. 
+P338 (style=Normal [numId=31, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Pencetakan laporan berfungsi untuk mencetak dan menyediakan seluruh laporan untuk keperluan dokumentasi di Meatshop Pasar Tani Indoguna Cinere. 
+P340 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Aturan Bisnis 
+P341 (style=Normal, jc=, li=0.50cm, fi=0.75cm, line=480,rule=auto,sb=,sa=, font=,sz=,b=False,i=False): Sistem ini dirancang untuk mengintegrasikan dua fungsi utama, yaitu pencatatan daging masuk dan daging keluar dalam satu platform terpadu. Sistem ini menggunakan database terpusat yang memungkinkan sinkronisasi data dari kedua fungsi tersebut. Tujuannya adalah untuk mempermudah karyawan dalam pengelolaan dan pembaruan data stok, sehingga menghasilkan laporan yang lebih cepat dan akurat. Hal ini dirancang khusus untuk mendukung operasional Meatshop Pasartani Indoguna Cinere agar kepala toko dapat menerima laporan yang komprehensif dan andal. 
+P342 (style=Normal, jc=, li=0.50cm, fi=0.75cm, line=480,rule=auto,sb=,sa=, font=,sz=,b=False,i=False): Aplikasi ini akan mengotomatisasi proses pencatatan stok dan pengelolaan data, mengintegrasikan berbagai fungsi dalam satu sistem berbasis Java. Dengan sistem ini, informasi daging masuk dan keluar, data pemasok/supplier, serta laporan operasional dapat diakses dengan mudah. Selain mengurangi risiko kesalahan, sistem ini juga membantu mempercepat pengolahan data, sehingga mendukung operasional toko yang lebih efektif dan efisien. 
+P348 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Dekomposisi Fungsi 
+P349 (style=Normal, jc=, li=1.50cm, fi=0.67cm, , font=,sz=,b=False,i=False):  IMG(12.36cm x 9.57cm) saved=laporan_bab4/tools/ref_images\img_001.png
+P351 (style=Normal, jc=center, , , line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Gambar 4. 1 Dekomposisi Fungsi 
+P352 (style=Normal, jc=center, , , line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P354 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Pemodelan Perangkat Lunak 
+P355 (style=Normal [numId=29, ilvl=0], jc=both, li=1.14cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Unified Modeling Language (UML) 
+P356 (style=Normal, jc=both, li=1.27cm, fi=1.27cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): UML (Unified Modeling Language) adalah ‘bahasa’ pemodelan untuk sistem atau perangkat lunak yang berparadigma ‘berorientasi objek”. Pemodelan (modeling) sesungguhnya digunakan untuk penyederhanaan permasalahan-permasalahan yang kompleks sedemikian rupa sehingga lebih mudah dipelajari dan dipahami. 
+P360 (style=Normal [numId=22, ilvl=0], jc=both, li=2.00cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Use Case Diagram 
+P361 (style=Normal, jc=both, li=2.00cm, fi=0.54cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Use Case diagram adalah diagram yang bersifat status yang memperlihatkan himpunan use case dan aktor-aktor (suatu jenis khusus dari kelas). Diagram ini memiliki 2 fungsi, yaitu mendefinisikan fitur apa yang harus disediakan oleh sistem dan menyatakan sifat sistem dari sudut pandang user. 
+P362 (style=Normal, jc=both, li=2.00cm, fi=0.60cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.16cm x 12.49cm) saved=laporan_bab4/tools/ref_images\img_002.png
+P363 (style=Normal, jc=center, , , line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Gambar 4. 2 Use Case Diagram 
+P364 (style=Normal, jc=center, li=2.00cm, fi=0.67cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P365 (style=Normal [numId=22, ilvl=0], jc=both, li=2.00cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram 
+P366 (style=Normal, jc=both, li=2.00cm, fi=0.54cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Menurut Tohari dalam Tabrani dan Aghniya (2019:45, hlm 162), mendefinisikan bahwa, activity diagram memodelkan workflow proses bisnis dan urutan aktifitas dalam sebuah proses. Diagram ini sangat mirip dengan flowchart karena memodelkan workflow dari suatu aktifitas lainnya atau dari aktifitas ke status”. Menurut Novitasari (2018, hlm 162), pengertian “activity diagram adalah pemodelan yang dilakukan pada suatu sistem dan menggambarkan aktivitas sistem berjalan. Activity diagram digunakan sebagai penjelelasan aktivitas program tanpa melihat koding atau tampilan. 
+P368 (style=Normal [numId=43, ilvl=0], jc=left, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=160, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Login 
+P369 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.47cm x 9.12cm) saved=laporan_bab4/tools/ref_images\img_003.png
+P370 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 3 Activity Diagram Login 
+P371 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P374 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Akun 
+P375 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.16cm x 19.32cm) saved=laporan_bab4/tools/ref_images\img_004.png
+P376 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 4 Activity Diagram Akun 
+P377 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P379 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Master 
+P380 (style=Normal, jc=left, li=2.50cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.69cm x 11.06cm) saved=laporan_bab4/tools/ref_images\img_005.png
+P381 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 5 Activity Diagram Master 
+P382 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P386 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Supplier 
+P387 (style=Normal, jc=left, li=2.50cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.57cm x 16.03cm) saved=laporan_bab4/tools/ref_images\img_006.png
+P388 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 6 Activity Diagram Supplier 
+P389 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P395 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Pelanggan 
+P396 (style=Normal, jc=left, li=2.50cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.89cm x 17.24cm) saved=laporan_bab4/tools/ref_images\img_007.png
+P397 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 7 Activity Diagram Pelanggan 
+P398 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P403 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Pegawai 
+P404 (style=Normal, jc=left, li=2.50cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.66cm x 17.65cm) saved=laporan_bab4/tools/ref_images\img_008.png
+P405 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 8 Activity Diagram Pegawai 
+P406 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P409 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Barang 
+P410 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.51cm x 16.69cm) saved=laporan_bab4/tools/ref_images\img_009.png
+P411 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 9 Activity Diagram Barangi 
+P412 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P415 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Kategori Barang 
+P416 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.65cm x 16.93cm) saved=laporan_bab4/tools/ref_images\img_010.png
+P417 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 10 Activity Diagram Kategori  Barang 
+P418 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P421 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Transaksi 
+P422 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.56cm x 9.19cm) saved=laporan_bab4/tools/ref_images\img_011.png
+P423 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 11 Activity Diagram Transaksi 
+P424 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P428 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Barang Masuk 
+P429 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.36cm x 16.47cm) saved=laporan_bab4/tools/ref_images\img_012.png
+P430 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 12 Activity Diagram Barang Masuk 
+P431 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P435 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Barang Keluar 
+P436 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.51cm x 16.69cm) saved=laporan_bab4/tools/ref_images\img_013.png
+P437 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 13 Activity Diagram Barang Keluar 
+P438 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P442 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Pemesanan 
+P443 (style=Normal, jc=left, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.34cm x 15.45cm) saved=laporan_bab4/tools/ref_images\img_014.png
+P444 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 14 Activity Diagram Pemesanan 
+P445 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P449 (style=Normal [numId=72, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Activity Diagram Cetak Laporan 
+P450 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.17cm x 8.49cm) saved=laporan_bab4/tools/ref_images\img_015.png
+P451 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 15 Activity Cetak Laporan 
+P452 (style=Normal, jc=center, li=2.75cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P454 (style=Normal [numId=22, ilvl=0], jc=both, li=2.00cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram 
+P455 (style=Normal, jc=both, li=2.00cm, fi=0.54cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Sequence diagram adalah salah satu jenis diagram dalam Unified Modeling Language (UML) yang digunakan untuk memodelkan alur atau interaksi antar objek dalam suatu sistem. Diagram ini menampilkan interaksi tersebut secara kronologis, menggambarkan bagaimana objek saling berkomunikasi dan bekerja sama untuk mencapai tujuan tertentu. 
+P456 (style=Normal, jc=both, li=2.00cm, fi=0.54cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Fokus utama dari sequence diagram adalah pada urutan pesan (messages) yang dikirimkan antar objek. Pesan-pesan ini menunjukkan langkah-langkah yang diperlukan untuk menjalankan suatu proses atau fungsi tertentu dalam sistem, sehingga mempermudah pemahaman alur kerja sistem secara menyeluruh. 
+P457 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Login 
+P458 (style=Normal, jc=left, li=2.63cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.70cm x 8.55cm) saved=laporan_bab4/tools/ref_images\img_016.png
+P459 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 16 Sequence Diagram Login 
+P460 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P462 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Akun 
+P463 (style=Normal, jc=left, li=2.63cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.45cm x 8.22cm) saved=laporan_bab4/tools/ref_images\img_017.png
+P464 (style=Normal, jc=center, li=2.63cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 17 Sequence Diagram Akun 
+P465 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P468 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Master 
+P469 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.45cm x 6.85cm) saved=laporan_bab4/tools/ref_images\img_018.png
+P470 (style=Normal, jc=center, li=2.63cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 18 Sequence Diagram Master 
+P471 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P473 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Supplier 
+P474 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.34cm x 10.77cm) saved=laporan_bab4/tools/ref_images\img_019.png
+P475 (style=Normal, jc=center, li=2.63cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 19 Sequence Diagram Supplier 
+P476 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P478 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Pelanggan 
+P479 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.50cm x 8.37cm) saved=laporan_bab4/tools/ref_images\img_020.png
+P480 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 20 Sequence Diagram Pelanggan 
+P481 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P483 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Pegawai 
+P484 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.32cm x 8.98cm) saved=laporan_bab4/tools/ref_images\img_021.png
+P485 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 21 Sequence Diagram Pegawai 
+P486 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P488 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Barang 
+P489 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.21cm x 8.85cm) saved=laporan_bab4/tools/ref_images\img_022.png
+P490 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 22 Sequence Diagram Barang 
+P491 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P493 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Kategori Barang 
+P494 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.24cm x 9.02cm) saved=laporan_bab4/tools/ref_images\img_023.png
+P495 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 23 Sequence Diagram Kategori Barang 
+P496 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P497 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Transaksi 
+P498 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.24cm x 6.70cm) saved=laporan_bab4/tools/ref_images\img_024.png
+P499 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 24 Sequence Diagram Transaksi 
+P500 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P502 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Barang Masuk 
+P503 (style=Normal, jc=left, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.28cm x 11.43cm) saved=laporan_bab4/tools/ref_images\img_025.png
+P504 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 25 Sequence Diagram Barang Masuk 
+P505 (style=Normal, jc=center, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P506 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Barang Keluar 
+P507 (style=Normal, jc=left, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.17cm x 10.05cm) saved=laporan_bab4/tools/ref_images\img_026.png
+P508 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 26 Sequence Diagram Barang Keluar 
+P509 (style=Normal, jc=center, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P511 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Pemesanan 
+P512 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.39cm x 8.01cm) saved=laporan_bab4/tools/ref_images\img_027.png
+P513 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 27 Sequence Diagram Pemesanan 
+P514 (style=Normal, jc=center, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P515 (style=Normal [numId=36, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Sequence Diagram Cetak Laporan 
+P516 (style=Normal, jc=left, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(11.44cm x 6.52cm) saved=laporan_bab4/tools/ref_images\img_028.png
+P517 (style=Normal, jc=center, li=2.75cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 28 Sequence Diagram Cetak Laporan 
+P518 (style=Normal, jc=center, li=3.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P520 (style=Normal [numId=22, ilvl=0], jc=both, li=2.00cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Class Diagram 
+P521 (style=Normal, jc=both, li=2.00cm, fi=0.54cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Class diagram merupakan jenis diagram yang digunakan dalam menggambarkan objek sekaligus hubungan sistem dan struktur statisnya. Biasanya diagram ini juga dipakai dalam membuat desain database untuk menyimpan data, domain sistem, dan struktur sistem secara keseluruhan. Menurut (Sukamto & Shalahuddin, 2018:141, hlm 15) menjelaskan bahwa “Diagram kelas atau Class diagram menggambarkan struktur sistem dari segi pendefinisian kelas-kelas yang akan dibuat untuk membangun sistem. Kelas memiliki apa yang disebut atribut dan metode atau operasi”. 
+P522 (style=Normal, jc=both, li=2.00cm, fi=0.60cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.28cm x 16.18cm) saved=laporan_bab4/tools/ref_images\img_029.png
+P523 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 29 Class Diagram 
+P524 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P526 (style=Normal, jc=, li=2.00cm, fi=0.67cm, line=480,rule=auto,sb=,sa=, font=,sz=,b=True,i=False): Penjelasan : 
+P527 (style=Normal [numId=35, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Login 
+P528 (style=Normal [numId=24, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Atribut : Username dan password 
+P529 (style=Normal [numId=24, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Metode : Validasi login 
+P530 (style=Normal [numId=24, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Relasi : Terhubung ke Dashboard (relasi asosiasi), karena login diperlukan untuk mengakses dashboard sistem. 
+P531 (style=Normal [numId=24, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Fungsi : Mengamankan akses sistem agar hanya pengguna terdaftar yang dapat masuk dan memulai sesi pengguna yang valid 
+P532 (style=Normal [numId=35, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Master 
+P533 (style=Normal [numId=25, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Atribut : Supplier, Pelanggan, Pegawai dan Barang 
+P534 (style=Normal [numId=25, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Metode : Tambah(), Ubah(), Hapus() dan Menyimpan() 
+P535 (style=Normal [numId=25, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Relasi : Terhubung ke Dashboard (relasi agregasi), karena data master merupakan bagian dari fitur yang diakses di dashboard dan juga terhubung ke Transaksi, karena data barang digunakan dalam proses transaksi. 
+P536 (style=Normal [numId=25, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Fungsi : Memastikan data yang digunakan dalam sistem selalu terbarui dan valid dan mendukung proses transaksi dengan data master yang akurat. 
+P537 (style=Normal [numId=35, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Dashboard 
+P538 (style=Normal [numId=26, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Atribut : Dashboard, Profile, Data Master, Transaksi, Cetak Laporan 
+P539 (style=Normal [numId=26, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Metode : Melihat(), Membuat() 
+P540 (style=Normal [numId=26, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Relasi : Berhubungan dengan semua kelas lain, termasuk Data Master, Transaksi, dan Laporan, karena dashboard menjadi pusat akses ke modul-modul tersebut. 
+P541 (style=Normal [numId=26, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Fungsi : Menjadi pusat navigasi untuk mengakses semua modul system dan memberikan gambaran umum sistem, seperti total barang masuk/keluar, data pelanggan, dll. 
+P542 (style=Normal [numId=35, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Transksi 
+P543 (style=Normal [numId=27, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Atribut : Barang Masuk, Barang Keluar,Pemesanan 
+P544 (style=Normal [numId=27, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Metode : Mengubah(), Menyimpan(), Menghapus() 
+P545 (style=Normal [numId=27, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Relasi : Terhubung ke Data Master (relasi komposisi), karena transaksi memerlukan data barang yang sudah ada ke Laporan, karena transaksi akan dirangkum dalam laporan yang dicetak. 
+P546 (style=Normal [numId=27, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Fungsi : Memastikan semua aktivitas barang tercatat dengan baik, baik masuk maupun keluar. 
+P547 (style=Normal [numId=35, ilvl=0], jc=both, li=2.75cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan 
+P548 (style=Normal [numId=28, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Atribut : Fungsi untuk menghasilkan laporan aktivitas sistem. 
+P549 (style=Normal [numId=28, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Metode : Melihat(), Mencetak() 
+P550 (style=Normal [numId=28, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Relasi : Terhubung ke Dashboard (relasi agregasi), karena cetak laporan dapat diakses dari dashboard dan terhubung ke Transaksi, karena data transaksi digunakan untuk menghasilkan laporan. 
+P551 (style=Normal [numId=28, ilvl=0], jc=both, li=3.50cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Fungsi : Menyediakan rangkuman aktivitas sistem untuk keperluan audit atau manajemen dan membantu pengambilan keputusan berdasarkan data historis barang masuk/keluar. 
+P554 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Rancangan Layar 
+P555 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Menu Login 
+P556 (style=Normal, jc=left, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.90cm x 6.90cm) saved=laporan_bab4/tools/ref_images\img_030.png
+P557 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 30 Menu Login 
+P558 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P559 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Dashboard 
+P560 (style=Normal, jc=left, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(13.06cm x 8.15cm) saved=laporan_bab4/tools/ref_images\img_031.png
+P561 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 31 Dashboard 
+P562 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P565 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Akun Login 
+P566 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.39cm x 9.26cm) saved=laporan_bab4/tools/ref_images\img_032.png
+P567 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 32 Akun Login 
+P568 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P569 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Supplier 
+P570 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.06cm x 7.29cm) saved=laporan_bab4/tools/ref_images\img_033.png
+P571 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 33 Data Supplier 
+P572 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P574 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Pelanggan 
+P575 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.05cm x 8.36cm) saved=laporan_bab4/tools/ref_images\img_034.png
+P576 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 34 Data Pelanggan 
+P577 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P578 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Petugas 
+P579 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.12cm x 8.64cm) saved=laporan_bab4/tools/ref_images\img_035.png
+P580 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 35 Data Petugas 
+P581 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P583 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Barang 
+P584 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.54cm x 7.65cm) saved=laporan_bab4/tools/ref_images\img_036.png
+P585 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 36 Data Barang 
+P586 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P587 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Kategori Barang 
+P588 (style=Normal, jc=both, li=1.25cm, fi=0.02cm, line=240,rule=auto,sb=0,sa=200, font=Times New Roman,sz=9.0,b=True,i=True):  IMG(12.44cm x 8.74cm) saved=laporan_bab4/tools/ref_images\img_037.png
+P589 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 37 Kategori Barang 
+P590 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P592 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Transaksi Barang Masuk 
+P593 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.21cm x 7.83cm) saved=laporan_bab4/tools/ref_images\img_038.png
+P594 (style=Normal, jc=center, , , , font=,sz=,b=False,i=False): Gambar 4. 38 Transaksi Barang Masuk 
+P595 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P596 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Transaksi Barang Keluar 
+P597 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(11.85cm x 8.32cm) saved=laporan_bab4/tools/ref_images\img_039.png
+P598 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 39 Transaksi Barang Keluar 
+P599 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P601 (style=Normal [numId=38, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan 
+P602 (style=Normal, jc=both, li=1.00cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.87cm x 6.73cm) saved=laporan_bab4/tools/ref_images\img_040.png
+P603 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 40 Cetak Laporan 
+P604 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P605 (style=Normal [numId=39, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Data Pesanan 
+P606 (style=Normal, jc=left, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(12.85cm x 9.13cm) saved=laporan_bab4/tools/ref_images\img_041.png
+P608 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 41 Cetak Data Pesanan 
+P609 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P611 (style=Normal [numId=40, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Data Transaksi Masuk 
+P612 (style=Normal, jc=left, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(12.92cm x 9.19cm) saved=laporan_bab4/tools/ref_images\img_042.png
+P614 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 42 Cetak Data Transaksi Masuk 
+P615 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P616 (style=Normal [numId=41, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Barang Keluar 
+P617 (style=Normal, jc=left, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(12.87cm x 8.75cm) saved=laporan_bab4/tools/ref_images\img_043.png
+P619 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 43 Cetak Barang Keluar 
+P620 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P622 (style=Normal [numId=73, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Data Persediaan Barang 
+P623 (style=Normal, jc=left, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=,b=False,i=False):  IMG(12.71cm x 9.01cm) saved=laporan_bab4/tools/ref_images\img_044.png
+P624 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 44 Cetak Data Persediaan Barang 
+P625 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P627 (style=Heading 2 [numId=48, ilvl=0], jc=, li=0.50cm, fi=0.63cm, , font=,sz=,b=True,i=False): Tampilan Layar 
+P628 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Login 
+P629 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(11.92cm x 7.15cm) saved=laporan_bab4/tools/ref_images\img_045.png
+P630 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 45 Tampilan Layar Login 
+P631 (style=Normal, jc=center, li=1.25cm, fi=0.67cm, line=240,rule=auto,sb=,sa=, font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P632 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Dashboard 
+P633 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.62cm x 7.51cm) saved=laporan_bab4/tools/ref_images\img_046.png
+P634 (style=Normal, jc=center, li=1.00cm, fi=0.00cm, line=240,rule=auto,sb=,sa=0, font=,sz=11.0,b=False,i=False): Gambar 4. 46 Tampilan Layar Dashboard 
+P635 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P636 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Akun 
+P637 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.63cm x 8.86cm) saved=laporan_bab4/tools/ref_images\img_047.png
+P638 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 47 Tampilan Layar Akun 
+P639 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P641 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Supplier 
+P642 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.11cm x 8.47cm) saved=laporan_bab4/tools/ref_images\img_048.png
+P643 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 48 Tampilan Layar Data Supplier 
+P644 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P645 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Pelanggan 
+P646 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.10cm x 7.67cm) saved=laporan_bab4/tools/ref_images\img_049.png
+P647 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 49 Tampilan Layar Data Pelanggan 
+P648 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P651 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Petugas 
+P652 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.23cm x 8.14cm) saved=laporan_bab4/tools/ref_images\img_050.png
+P653 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 50 Tampilan Layar Data Petugas 
+P654 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P655 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Data Barang 
+P656 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.22cm x 8.06cm) saved=laporan_bab4/tools/ref_images\img_051.png
+P657 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 51 Tampilan Layar Data Barang 
+P658 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P660 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Kategori Barang 
+P661 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.06cm x 8.00cm) saved=laporan_bab4/tools/ref_images\img_052.png
+P662 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 52 Tampilan Layar Kategori Barang 
+P663 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P664 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Transaksi Barang Masuk 
+P665 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.05cm x 9.90cm) saved=laporan_bab4/tools/ref_images\img_053.png
+P666 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 53 Tampilan Transaksi Barang Masuk 
+P667 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P668 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Transaksi Barang Keluar 
+P669 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(11.95cm x 9.97cm) saved=laporan_bab4/tools/ref_images\img_054.png
+P670 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 54 Tampilan Layar Transaksi Barang Keluar 
+P671 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Sumber : Dokumen Penulis 
+P672 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Pemesanan Barang 
+P673 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(11.97cm x 6.01cm) saved=laporan_bab4/tools/ref_images\img_055.png
+P674 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 55 Tampilan Layar Pemesanan Barang 
+P675 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P678 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan 
+P679 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(11.91cm x 6.55cm) saved=laporan_bab4/tools/ref_images\img_056.png
+P680 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 56 Tampilan Layar Cetak Laporan 
+P681 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P682 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan Data Persediaan Barang 
+P683 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.01cm x 9.25cm) saved=laporan_bab4/tools/ref_images\img_057.jpg
+P684 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 57 Tampilan Layar Cetak Laporan Data Persediaan Barang 
+P685 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P687 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan Data Barang Masuk 
+P688 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.24cm x 8.92cm) saved=laporan_bab4/tools/ref_images\img_058.jpg
+P689 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 58 Tampilan Layar Cetak Laporan Data Barang Masuk 
+P690 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P691 (style=Normal [numId=42, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan Data Barang Keluar 
+P692 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=12.0,b=True,i=True):  IMG(12.33cm x 9.07cm) saved=laporan_bab4/tools/ref_images\img_059.jpg
+P693 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 59 Tampilan Layar Cetak Laporan Data Barang Keluar 
+P694 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=0, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
+P695 (style=Normal [numId=73, ilvl=0], jc=both, li=1.25cm, fi=0.63cm, line=480,rule=auto,sb=0,sa=0, font=Times New Roman,sz=12.0,b=True,i=True): Cetak Laporan Data Pesanan 
+P696 (style=Normal, jc=both, li=1.25cm, fi=0.00cm, line=480,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True):  IMG(12.74cm x 14.57cm) saved=laporan_bab4/tools/ref_images\img_060.jpg
+P697 (style=Normal, jc=center, , , , font=,sz=11.0,b=False,i=False): Gambar 4. 60 Tampilan Layar Cetak Laporan Data Pesanan 
+P698 (style=Normal, jc=center, li=1.25cm, fi=0.00cm, line=240,rule=auto,sb=0,sa=3, font=Times New Roman,sz=11.0,b=True,i=True): Sumber : Dokumen Penulis 
