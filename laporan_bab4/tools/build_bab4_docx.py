@@ -651,13 +651,12 @@ def build():
         )
 
     # =========================================================================
-    # F. Tampilan Layar (Landscape sections, 1 screenshot per page, no paragraphs)
+    # F. Tampilan Layar (Semua halaman Portrait A4 sama seperti halaman 1-64)
     # =========================================================================
-    switch_to_landscape(doc)
-    add_list_item(doc, "F.", "Tampilan Layar", left_cm=0.4, hanging_cm=0.55, bold_all=True,
-                  spacing=1.15, keep_with_next=True, size_pt=12, space_after=1)
+    add_list_item(doc, "F.", "Tampilan Layar", left_cm=0.75, hanging_cm=0.75, bold_all=True,
+                  spacing=1.5, keep_with_next=True, space_after=4, page_break_before=True)
 
-    # Helper to add role section & menu screenshots cleanly one per Landscape page
+    # 1 screenshot per Portrait page (max width 14.0 cm) without changing aspect ratio
     first_screen = True
 
     def add_screen_page(role_heading_info, menu_lbl, menu_title, img_rel_path, cap_title, logical_h, font_px=12.0):
@@ -671,29 +670,20 @@ def build():
 
         if role_heading_info is not None:
             r_num, r_name = role_heading_info
-            add_list_item(doc, r_num, r_name, left_cm=0.9, hanging_cm=0.55, bold_all=True,
-                          spacing=1.0, keep_with_next=True, size_pt=11, space_after=0,
+            add_list_item(doc, r_num, r_name, left_cm=1.4, hanging_cm=0.6, bold_all=True,
+                          spacing=1.5, keep_with_next=True, size_pt=12, space_after=2,
                           page_break_before=break_on_role)
         if menu_lbl is not None:
-            add_list_item(doc, menu_lbl, menu_title, left_cm=1.4, hanging_cm=0.5, bold_all=True,
-                          spacing=1.0, keep_with_next=True, size_pt=11, space_after=0,
+            add_list_item(doc, menu_lbl, menu_title, left_cm=2.0, hanging_cm=0.6, bold_all=True,
+                          spacing=1.5, keep_with_next=True, size_pt=12, space_after=4,
                           page_break_before=break_on_menu)
-
-        if role_heading_info is not None and logical_h < 540:
-            avail_h = 11.40
-        elif role_heading_info is not None:
-            avail_h = 11.95
-        elif menu_lbl is not None:
-            avail_h = 12.35
-        else:
-            avail_h = 12.50
 
         fm.add_figure(
             doc,
             f"laporan_bab4/screenshot/{img_rel_path}",
             cap_title,
-            "Landscape", 23.5, avail_h, font_px, 6.0, logical_h_ref=logical_h,
-            compact=True, page_break_before=break_on_img
+            "Portrait", 14.0, 17.5, font_px, 6.0, logical_h_ref=logical_h,
+            compact=False, page_break_before=break_on_img
         )
 
     def resolve_menu_shots(slug, key, label, title, logical_h):
