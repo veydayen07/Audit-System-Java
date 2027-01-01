@@ -39,17 +39,17 @@ def set_cell_run_font(run, size_pt=12, bold=False, italic=False, name="Times New
 
 
 def add_formatted_runs(p, text, size_pt=12, base_bold=False):
-    """Supports *italic* inline segments cleanly and strips any backticks."""
-    clean = text.replace("`", "")
+    """Supports *italic* inline segments cleanly without clashing with UML '1..*'."""
+    clean = text.replace("`", "").replace("1..*", "1..\uE000")
     parts = re.split(r"(\*[^*]+\*)", clean)
     for part in parts:
         if not part:
             continue
         if part.startswith("*") and part.endswith("*") and len(part) > 2:
-            r = p.add_run(part[1:-1])
+            r = p.add_run(part[1:-1].replace("\uE000", "*"))
             set_cell_run_font(r, size_pt=size_pt, bold=base_bold, italic=True)
         else:
-            r = p.add_run(part)
+            r = p.add_run(part.replace("\uE000", "*"))
             set_cell_run_font(r, size_pt=size_pt, bold=base_bold, italic=False)
 
 
@@ -271,11 +271,11 @@ def build():
 
     add_body_p(
         doc,
-        "Sistem Audit Persediaan PT Hiro Group Indonesia merupakan aplikasi desktop berbasis Java *Swing* "
-        "yang dikembangkan pada lingkungan NetBeans dan terhubung ke basis data MySQL (`audit_db`) "
+        "Sistem Audit Persediaan PT Hiro Group Indonesia merupakan aplikasi desktop berbasis Java Swing "
+        "yang dikembangkan pada lingkungan NetBeans dan terhubung ke basis data MySQL (audit_db) "
         "untuk menggantikan rekapitulasi manual persediaan lintas cabang restoran. Tujuan utama sistem "
         "ini adalah menjaga akurasi catatan stok bahan baku, mempercepat proses audit bulanan di setiap "
-        "outlet, mengendalikan susut bahan baku (*waste*) pada resep menu, serta menyajikan laporan "
+        "*outlet*, mengendalikan susut bahan baku (*waste*) pada resep menu, serta menyajikan laporan "
         "operasional resmi yang siap dicetak beserta rincian grafik.",
         first_line_cm=1.0
     )
@@ -283,11 +283,11 @@ def build():
     add_body_p(
         doc,
         "Pengguna aplikasi terbagi menjadi tiga peran (*role*) dengan hak akses yang terpisah, yaitu "
-        "*Superadmin*, *Auditor*, dan *Staff Outlet*. *Superadmin* memiliki otoritas penuh atas seluruh "
-        "modul mulai dari pemantauan *Dashboard*, pengelolaan tujuh menu *Master Data* (termasuk *Manajemen User* "
-        "dan *Manajemen Role*), pengelolaan transaksi stok, pelaksanaan audit bulanan, hingga pencetakan "
-        "laporan resmi. *Auditor* memiliki akses operasional penuh pada *Dashboard*, lima data master inti "
-        "(*Master Item*, *Kategori Item*, *Kelas Item*, *Outlet*, dan *Satuan (UOM)*), seluruh modul transaksi, "
+        "*Superadmin*, Auditor, dan *Staff Outlet*. *Superadmin* memiliki otoritas penuh atas seluruh "
+        "modul mulai dari pemantauan *Dashboard*, pengelolaan tujuh menu *Master* Data (termasuk Manajemen *User* "
+        "dan Manajemen *Role*), pengelolaan transaksi stok, pelaksanaan audit bulanan, hingga pencetakan "
+        "laporan resmi. Auditor memiliki akses operasional penuh pada *Dashboard*, lima data master inti "
+        "(*Master Item*, Kategori Item, Kelas Item, *Outlet*, dan Satuan (UOM)), seluruh modul transaksi, "
         "audit bulanan, dan pelaporan, namun tidak dapat mengakses pengelolaan akun maupun peran pengguna. "
         "Sementara itu, *Staff Outlet* dibatasi hanya dapat mengakses menu *Stock on Hand* khusus cabang "
         "tempat akun tersebut ditugaskan.",
@@ -297,13 +297,13 @@ def build():
     add_body_p(doc, "Adapun alur proses bisnis utama yang dijalankan di dalam sistem meliputi:", space_after=0)
 
     proses_utama = [
-        "Autentikasi pengguna dengan verifikasi *hash* kata sandi *BCrypt* dan pemetaan menu sesuai *role*.",
-        "Pengelolaan data master pendukung (*Kategori Item*, *Kelas Item*, *Outlet*, *Satuan (UOM)*, *Manajemen User*, dan *Manajemen Role*) serta pendaftaran *Master Item* yang dapat dialokasikan ke banyak *outlet* sekaligus menggunakan format array JSON.",
-        "Pencatatan transaksi penerimaan barang dari vendor (*Receiving*) serta penjualan menu harian (*Sales*), baik melalui input formulir maupun impor massal berkas Excel (*Apache POI*).",
-        "Pengelolaan mutasi perpindahan stok (*Transfer In* dan *Transfer Out*) pada modul *Stock on Hand* secara terfilter sesuai daftar outlet milik item atau outlet asal *Staff Outlet*.",
+        "Autentikasi pengguna dengan verifikasi *hash* kata sandi BCrypt dan pemetaan menu sesuai *role*.",
+        "Pengelolaan data master pendukung (Kategori Item, Kelas Item, *Outlet*, Satuan (UOM), Manajemen *User*, dan Manajemen *Role*) serta pendaftaran *Master Item* yang dapat dialokasikan ke banyak *outlet* sekaligus menggunakan format *array* JSON.",
+        "Pencatatan transaksi penerimaan barang dari vendor (*Receiving*) serta penjualan menu harian (*Sales*), baik melalui input formulir maupun impor massal berkas Excel (Apache POI).",
+        "Pengelolaan mutasi perpindahan stok (*Transfer In* dan *Transfer Out*) pada modul *Stock on Hand* secara tersaring sesuai daftar *outlet* milik item atau *outlet* asal *Staff Outlet*.",
         "Pendefinisian komposisi bahan baku menu pada modul *Recipe* sekaligus perhitungan persentase *waste* serta konversi pemakaian bahan berdasarkan kuantitas penjualan (*Sales*).",
-        "Pelaksanaan proses *Audit* bulanan untuk merekonsiliasi saldo awal, penerimaan, penjualan berbasis resep, pemakaian manual, dan *waste* terhadap stok fisik aktual di gudang outlet.",
-        "Pemantauan indikator kinerja pada *Dashboard* serta pratinjau grafik *XChart* dan pencetakan lima laporan resmi ber-kop perusahaan melalui *JasperViewer* serta ekspor PDF maupun Excel.",
+        "Pelaksanaan proses audit bulanan untuk merekonsiliasi saldo awal, penerimaan, penjualan berbasis resep, pemakaian manual, dan *waste* terhadap stok fisik aktual di gudang *outlet*.",
+        "Pemantauan indikator kinerja pada *Dashboard* serta pratinjau grafik XChart dan pencetakan lima laporan resmi ber-kop perusahaan melalui JasperViewer serta ekspor PDF maupun Excel.",
     ]
     for idx, item in enumerate(proses_utama, start=1):
         add_list_item(doc, f"{idx}.", item, left_cm=1.5, hanging_cm=0.65, bold_label=False)
@@ -320,7 +320,7 @@ def build():
         "Pada saat masuk sistem, hanya akun berstatus *Active* yang diizinkan membuka jendela utama aplikasi, "
         "sedangkan status aktif akun terus dipantau secara berkala selama sesi berjalan. Untuk menjaga pemisahan "
         "wewenang, akun *Staff Outlet* wajib terikat pada satu cabang tertentu dan sistem menyembunyikan pilihan "
-        "outlet lain agar pencatatan mutasi *Transfer In* maupun *Transfer Out* hanya menyentuh stok cabang "
+        "*outlet* lain agar pencatatan mutasi *Transfer In* maupun *Transfer Out* hanya menyentuh stok cabang "
         "tersebut. Pengurangan stok pada transaksi *Transfer Out* juga ditolak apabila stok saat ini bernilai nol "
         "atau melebihi ketersediaan stok aktual pada tabel saldo gudang.",
         first_line_cm=1.0
@@ -329,10 +329,10 @@ def build():
     add_body_p(
         doc,
         "Pada pengolahan data induk barang, nomor item bersifat unik dan tidak boleh diduplikasi, namun setiap "
-        "item dapat dihubungkan ke banyak outlet sekaligus melalui daftar pilihan berganda yang disimpan sebagai "
-        "struktur JSON. Penambahan atau pengeditan daftar outlet pada *Master Item* secara otomatis mensinkronkan "
-        "tabel stok berjalan, yakni membuat catatan stok awal bernilai nol untuk outlet yang baru dipilih serta "
-        "menghapus catatan stok outlet yang dibatalkan pilihannya setelah pengguna menyetujui konfirmasi dampak. "
+        "item dapat dihubungkan ke banyak *outlet* sekaligus melalui daftar pilihan berganda yang disimpan sebagai "
+        "struktur JSON. Penambahan atau pengeditan daftar *outlet* pada *Master Item* secara otomatis menyinkronkan "
+        "tabel stok berjalan, yakni membuat catatan stok awal bernilai nol untuk *outlet* yang baru dipilih serta "
+        "menghapus catatan stok *outlet* yang dibatalkan pilihannya setelah pengguna menyetujui konfirmasi dampak. "
         "Sebaliknya, penghapusan *Master Item* dilindungi dengan peringatan keterkaitan terhadap transaksi stok, "
         "resep, penerimaan, penjualan, dan riwayat audit yang terhubung.",
         first_line_cm=1.0
@@ -343,9 +343,9 @@ def build():
         "Pada perhitungan bahan baku dan rekonsiliasi audit bulanan, persentase susut bahan (*waste*) dihitung "
         "secara otomatis dari selisih berat awal terhadap berat akhir dibagi berat awal lalu dikalikan seratus "
         "persen, sedangkan total pemakaian bahan berdasarkan penjualan diperoleh dari perkalian jumlah menu terjual "
-        "dengan berat awal bahan pada resep terkait. Ketika auditor melakukan pencatatan *Audit* untuk kombinasi "
-        "outlet, item, dan periode bulan tertentu, sistem menarik saldo akhir bulan sebelumnya secara otomatis, "
-        "menjumlahkan penerimaan barang serta kebutuhan resep, lalu menghitung stok sistem (*SOH Sistem*) dari hasil "
+        "dengan berat awal bahan pada resep terkait. Ketika auditor melakukan pencatatan audit untuk kombinasi "
+        "*outlet*, item, dan periode bulan tertentu, sistem menarik saldo akhir bulan sebelumnya secara otomatis, "
+        "menjumlahkan penerimaan barang serta kebutuhan resep, lalu menghitung stok sistem (SOH Sistem) dari hasil "
         "penjumlahan saldo akhir dan penerimaan dikurangi penjumlahan penjualan, pemakaian manual, dan *waste* manual. "
         "Nilai stok sistem tersebut selanjutnya dibandingkan dengan kuantitas fisik *Stock on Hand* untuk memperoleh "
         "selisih akhir (*variance*), sementara proses pencetakan laporan resmi mewajibkan pengisian nama serta "
@@ -354,18 +354,16 @@ def build():
     )
 
     # =========================================================================
-    # C. Dekomposisi Fungsi (Landscape section for wide crisp tree >= 8.6 pt)
+    # C. Dekomposisi Fungsi (Halaman A4 normal Portrait seperti halaman lainnya)
     # =========================================================================
-    switch_to_landscape(doc)
     add_list_item(doc, "C.", "Dekomposisi Fungsi", left_cm=0.75, hanging_cm=0.75, bold_all=True,
-                  spacing=1.2, keep_with_next=True, space_after=2)
+                  spacing=1.5, keep_with_next=True, space_after=4, page_break_before=True)
     fm.add_figure(
         doc,
         "laporan_bab4/diagrams/dekomposisi_fungsi.png",
         "Diagram Dekomposisi Fungsi Sistem Audit Persediaan Hiro Group",
-        "Landscape", 23.5, 11.9, 36.0, 8.0
+        "Portrait", 14.0, 17.5, 36.0, 8.0
     )
-    switch_to_portrait(doc)
 
     # =========================================================================
     # D. Pemodelan Perangkat Lunak
@@ -395,7 +393,7 @@ def build():
         "pemodelan untuk kelakuan (*behavior*) sistem informasi yang akan dibuat dan digunakan untuk mengetahui "
         "fungsi apa saja yang ada di dalam sebuah sistem informasi serta siapa saja yang berhak menggunakan "
         "fungsi-fungsi tersebut. Pada Sistem Audit Persediaan Hiro Group terdapat tiga aktor utama, yaitu "
-        "*Superadmin*, *Auditor*, dan *Staff Outlet*.",
+        "*Superadmin*, Auditor, dan *Staff Outlet*.",
         left_cm=2.0, first_line_cm=0.8
     )
     fm.add_figure(
@@ -410,27 +408,27 @@ def build():
                   bold_all=True, spacing=1.5, keep_with_next=True, space_after=2)
     add_body_p(
         doc,
-        "Menurut Rosa A.S. dan M. Shalahuddin (2018:161), *activity diagram* atau diagram aktivitas "
+        "Menurut Rosa A.S. dan M. Shalahuddin (2018:161), *activity* diagram atau diagram aktivitas "
         "menggambarkan *workflow* (aliran kerja) atau aktivitas dari sebuah sistem atau proses bisnis maupun "
-        "menu yang ada pada perangkat lunak. Berikut merupakan rancangan *activity diagram* untuk seluruh "
+        "menu yang ada pada perangkat lunak. Berikut merupakan rancangan *activity* diagram untuk seluruh "
         "15 menu dan proses utama sistem dengan pembagian *swimlane* Aktor dan Sistem:",
         left_cm=2.0, first_line_cm=0.8
     )
 
     menus_15 = [
-        ("Login (Masuk)", "act_01_login.png", "seq_01_login.png", "*Activity* Diagram Proses Masuk (Login)", "*Sequence* Diagram Proses Masuk (Login)"),
-        ("Dashboard", "act_02_dashboard.png", "seq_02_dashboard.png", "*Activity* Diagram Menu *Dashboard*", "*Sequence* Diagram Menu *Dashboard*"),
-        ("Master Item", "act_03_master_item.png", "seq_03_master_item.png", "*Activity* Diagram Menu *Master Item*", "*Sequence* Diagram Menu *Master Item*"),
+        ("*Login* (Masuk)", "act_01_login.png", "seq_01_login.png", "*Activity* Diagram Proses Masuk (*Login*)", "*Sequence* Diagram Proses Masuk (*Login*)"),
+        ("*Dashboard*", "act_02_dashboard.png", "seq_02_dashboard.png", "*Activity* Diagram Menu *Dashboard*", "*Sequence* Diagram Menu *Dashboard*"),
+        ("*Master Item*", "act_03_master_item.png", "seq_03_master_item.png", "*Activity* Diagram Menu *Master Item*", "*Sequence* Diagram Menu *Master Item*"),
         ("Kategori Item", "act_04_kategori_item.png", "seq_04_kategori_item.png", "*Activity* Diagram Menu Kategori Item", "*Sequence* Diagram Menu Kategori Item"),
         ("Kelas Item", "act_05_kelas_item.png", "seq_05_kelas_item.png", "*Activity* Diagram Menu Kelas Item", "*Sequence* Diagram Menu Kelas Item"),
-        ("Outlet", "act_06_outlet.png", "seq_06_outlet.png", "*Activity* Diagram Menu *Outlet*", "*Sequence* Diagram Menu *Outlet*"),
+        ("*Outlet*", "act_06_outlet.png", "seq_06_outlet.png", "*Activity* Diagram Menu *Outlet*", "*Sequence* Diagram Menu *Outlet*"),
         ("Satuan (UOM)", "act_07_uom.png", "seq_07_uom.png", "*Activity* Diagram Menu Satuan (UOM)", "*Sequence* Diagram Menu Satuan (UOM)"),
-        ("Manajemen User", "act_08_manajemen_user.png", "seq_08_manajemen_user.png", "*Activity* Diagram Menu Manajemen *User*", "*Sequence* Diagram Menu Manajemen *User*"),
-        ("Manajemen Role", "act_09_manajemen_role.png", "seq_09_manajemen_role.png", "*Activity* Diagram Menu Manajemen *Role*", "*Sequence* Diagram Menu Manajemen *Role*"),
-        ("Receiving", "act_10_receiving.png", "seq_10_receiving.png", "*Activity* Diagram Menu *Receiving*", "*Sequence* Diagram Menu *Receiving*"),
-        ("Stock on Hand", "act_11_soh.png", "seq_11_soh.png", "*Activity* Diagram Menu *Stock on Hand*", "*Sequence* Diagram Menu *Stock on Hand*"),
-        ("Recipe", "act_12_recipe.png", "seq_12_recipe.png", "*Activity* Diagram Menu *Recipe*", "*Sequence* Diagram Menu *Recipe*"),
-        ("Sales", "act_13_sales.png", "seq_13_sales.png", "*Activity* Diagram Menu *Sales*", "*Sequence* Diagram Menu *Sales*"),
+        ("Manajemen *User*", "act_08_manajemen_user.png", "seq_08_manajemen_user.png", "*Activity* Diagram Menu Manajemen *User*", "*Sequence* Diagram Menu Manajemen *User*"),
+        ("Manajemen *Role*", "act_09_manajemen_role.png", "seq_09_manajemen_role.png", "*Activity* Diagram Menu Manajemen *Role*", "*Sequence* Diagram Menu Manajemen *Role*"),
+        ("*Receiving*", "act_10_receiving.png", "seq_10_receiving.png", "*Activity* Diagram Menu *Receiving*", "*Sequence* Diagram Menu *Receiving*"),
+        ("*Stock on Hand*", "act_11_soh.png", "seq_11_soh.png", "*Activity* Diagram Menu *Stock on Hand*", "*Sequence* Diagram Menu *Stock on Hand*"),
+        ("*Recipe*", "act_12_recipe.png", "seq_12_recipe.png", "*Activity* Diagram Menu *Recipe*", "*Sequence* Diagram Menu *Recipe*"),
+        ("*Sales*", "act_13_sales.png", "seq_13_sales.png", "*Activity* Diagram Menu *Sales*", "*Sequence* Diagram Menu *Sales*"),
         ("Audit", "act_14_audit.png", "seq_14_audit.png", "*Activity* Diagram Menu Audit", "*Sequence* Diagram Menu Audit"),
         ("Laporan & Cetak Laporan", "act_15_cetak_laporan.png", "seq_15_cetak_laporan.png", "*Activity* Diagram Menu Laporan & Cetak Laporan", "*Sequence* Diagram Menu Laporan & Cetak Laporan"),
     ]
@@ -450,10 +448,10 @@ def build():
                   bold_all=True, spacing=1.5, keep_with_next=True, space_after=2)
     add_body_p(
         doc,
-        "Menurut Rosa A.S. dan M. Shalahuddin (2018:165), *sequence diagram* menggambarkan kelakuan objek "
+        "Menurut Rosa A.S. dan M. Shalahuddin (2018:165), *sequence* diagram menggambarkan kelakuan objek "
         "pada *use case* dengan mendeskripsikan waktu hidup objek (*lifeline*) dan pesan (*message*) yang "
         "dikirimkan serta diterima antarobjek terhadap urutan waktu (Fowler, 2003:53). Berikut adalah "
-        "15 *sequence diagram* dengan urutan menu yang identik dengan *activity diagram*:",
+        "15 *sequence* diagram dengan urutan menu yang identik dengan *activity* diagram:",
         left_cm=2.0, first_line_cm=0.8
     )
 
@@ -472,7 +470,7 @@ def build():
                   bold_all=True, spacing=1.5, keep_with_next=True, space_after=2)
     add_body_p(
         doc,
-        "Menurut Rosa A.S. dan M. Shalahuddin (2018:141), *class diagram* atau diagram kelas menggambarkan "
+        "Menurut Rosa A.S. dan M. Shalahuddin (2018:141), *class* diagram atau diagram kelas menggambarkan "
         "struktur sistem dari segi pendefinisian kelas-kelas yang akan dibuat untuk membangun sistem beserta "
         "atribut dan metode atau operasinya (Fowler, 2003:35). Agar ukuran teks pada cetakan tetap terbaca "
         "minimal 8 pt, diagram kelas Sistem Audit Persediaan disajikan dalam tiga gambar terkelompok yang "
@@ -493,121 +491,121 @@ def build():
     add_body_p(doc, "Penjelasan :", left_cm=2.0, bold=True, keep_with_next=True, space_before=6, space_after=2)
 
     class_specs = [
-        ("User (`model.User`)",
-         "`userId : int`, `username : String`, `password : String`, `fullName : String`, `roleId : int`, `roleName : String`, `outletId : Integer`, `outletName : String`, `status : String`.",
-         "`getUserId()`, `setUserId()`, `getUsername()`, `setUsername()`, `getRoleId()`, `setRoleId()`, `getOutletId()`, `setOutletId()`, `getStatus()`, `setStatus()`.",
-         "*Association* `1..*` dengan `Role` karena setiap pengguna wajib memiliki satu peran otorisasi, serta *association* `0..1` dengan `Outlet` khusus peran *Staff Outlet* untuk membatasi cabang akses stok.",
+        ("User (model.User)",
+         "userId : int, username : String, password : String, fullName : String, roleId : int, roleName : String, outletId : Integer, outletName : String, status : String.",
+         "getUserId(), setUserId(), getUsername(), setUsername(), getRoleId(), setRoleId(), getOutletId(), setOutletId(), getStatus(), setStatus().",
+         "*Association* 1..* dengan Role karena setiap pengguna wajib memiliki satu peran otorisasi, serta *association* 0..1 dengan Outlet khusus peran *Staff Outlet* untuk membatasi cabang akses stok.",
          "Merepresentasikan entitas akun pengguna aplikasi beserta informasi peran dan status aktifnya."),
-        ("Role (`model.Role`)",
-         "`roleId : int`, `roleName : String`.",
-         "`getRoleId()`, `setRoleId()`, `getRoleName()`, `setRoleName()`, `toString()`.",
-         "*Association* `1` ke `1..*` terhadap `User` sebagai induk referensi penentu daftar hak akses modul.",
-         "Menyimpan data peran hak akses pengguna (`Superadmin`, `Auditor`, `Staff Outlet`)."),
-        ("Outlet (`model.Outlet`)",
-         "`outletId : int`, `outletName : String`, `createdAt : Timestamp`, `updatedAt : Timestamp`.",
-         "`getOutletId()`, `setOutletId()`, `getOutletName()`, `setOutletName()`, `getCreatedAt()`, `getUpdatedAt()`.",
-         "*Association* `1..*` berbasis JSON dengan `MasterItem` karena satu item dapat dialokasikan ke banyak cabang sekaligus, serta berelasi dengan `User`, `StockOnHand`, `Sales`, dan `AuditVisit`.",
+        ("Role (model.Role)",
+         "roleId : int, roleName : String.",
+         "getRoleId(), setRoleId(), getRoleName(), setRoleName(), toString().",
+         "*Association* 1 ke 1..* terhadap User sebagai induk referensi penentu daftar hak akses modul.",
+         "Menyimpan data peran hak akses pengguna (*Superadmin*, Auditor, *Staff Outlet*)."),
+        ("Outlet (model.Outlet)",
+         "outletId : int, outletName : String, createdAt : Timestamp, updatedAt : Timestamp.",
+         "getOutletId(), setOutletId(), getOutletName(), setOutletName(), getCreatedAt(), getUpdatedAt().",
+         "*Association* 1..* berbasis JSON dengan MasterItem karena satu item dapat dialokasikan ke banyak cabang sekaligus, serta berelasi dengan User, StockOnHand, Sales, dan AuditVisit.",
          "Merepresentasikan cabang restoran milik PT Hiro Group Indonesia sebagai lokasi penyimpanan stok."),
-        ("ItemCategory (`model.ItemCategory`)",
-         "`itemCategoryId : int`, `itemCategoryName : String`, `createdAt : Timestamp`, `updatedAt : Timestamp`.",
-         "`getItemCategoryId()`, `setItemCategoryId()`, `getItemCategoryName()`, `setItemCategoryName()`.",
-         "*Association* `1..*` terhadap `MasterItem` agar setiap barang memiliki kategori pengelompokan yang seragam.",
+        ("ItemCategory (model.ItemCategory)",
+         "itemCategoryId : int, itemCategoryName : String, createdAt : Timestamp, updatedAt : Timestamp.",
+         "getItemCategoryId(), setItemCategoryId(), getItemCategoryName(), setItemCategoryName().",
+         "*Association* 1..* terhadap MasterItem agar setiap barang memiliki kategori pengelompokan yang seragam.",
          "Menyimpan daftar kategori pengelompokan barang pada modul data master."),
-        ("ItemClass (`model.ItemClass`)",
-         "`itemClassId : int`, `itemClassName : String`, `createdAt : Timestamp`, `updatedAt : Timestamp`.",
-         "`getItemClassId()`, `setItemClassId()`, `getItemClassName()`, `setItemClassName()`.",
-         "*Association* `1..*` terhadap `MasterItem` untuk mengelompokkan kelas klasifikasi bahan maupun aset.",
+        ("ItemClass (model.ItemClass)",
+         "itemClassId : int, itemClassName : String, createdAt : Timestamp, updatedAt : Timestamp.",
+         "getItemClassId(), setItemClassId(), getItemClassName(), setItemClassName().",
+         "*Association* 1..* terhadap MasterItem untuk mengelompokkan kelas klasifikasi bahan maupun aset.",
          "Merepresentasikan master kelas barang dalam sistem persediaan."),
-        ("Uom (`model.Uom`)",
-         "`uomId : int`, `uomName : String`, `createdAt : Timestamp`, `updatedAt : Timestamp`.",
-         "`getUomId()`, `setUomId()`, `getUomName()`, `setUomName()`.",
-         "*Association* `1..*` terhadap `MasterItem` (satuan dasar dan pembelian) serta `Recipe` untuk konsistensi konversi berat dan unit stok.",
+        ("Uom (model.Uom)",
+         "uomId : int, uomName : String, createdAt : Timestamp, updatedAt : Timestamp.",
+         "getUomId(), setUomId(), getUomName(), setUomName().",
+         "*Association* 1..* terhadap MasterItem (satuan dasar dan pembelian) serta Recipe untuk konsistensi konversi berat dan unit stok.",
          "Menyimpan referensi satuan ukur barang (*Unit of Measurement*)."),
-        ("MasterItem (`model.MasterItem`)",
-         "`itemId : int`, `itemNumber : String`, `itemDesc : String`, `itemClassId : int`, `baseUomId : int`, `purchUomId : int`, `standartCost : BigDecimal`, `currentCost : BigDecimal`, `qtyPurchUom : int`, `priceList : BigDecimal`, `itemCategoryId : int`, `outletIds : List<Integer>`, `outletName : String`.",
-         "`getItemId()`, `getItemNumber()`, `setItemNumber()`, `getOutletIds()`, `setOutletIds()`, `getCurrentCost()`, beserta seluruh getter/setter lainnya.",
-         "*Association* terhadap `ItemCategory`, `ItemClass`, `Uom`, dan multi-relasi `Outlet` (`outletIds`), serta diacu oleh entitas `StockOnHand`, `Receiving`, `Recipe`, dan `AuditVisit`.",
-         "Menampung definisi induk barang unik beserta daftar outlet pemilik yang disimpan dalam kolom JSON `master_item.outlet_id`."),
-        ("MasterItemDAO (`dao.MasterItemDAO`)",
-         "Konstanta kueri SQL `BASE_SELECT` dan daftar utilitas internal pemetaan JSON outlet.",
-         "`findPage()`, `count()`, `insert()`, `update()`, `delete()`, `findByItemNumber()`.",
-         "*Dependency* terhadap `MasterItem` dan `DBConnection` untuk mengeksekusi transaksi SQL pada `master_item` sekaligus sinkronisasi otomatis baris `soh`.",
-         "Mengelola operasi CRUD *Master Item*, membuat stok awal bernilai 0 saat outlet baru dipilih, serta menghapus stok outlet yang dibatalkan centangnya."),
-        ("UserDAO (`dao.UserDAO`)",
-         "Memanfaatkan koneksi langsung melalui kelas utilitas `DBConnection`.",
-         "`login()`, `findPage()`, `count()`, `insert()`, `update()`, `delete()`, `isActive()`.",
-         "*Dependency* terhadap `User` dan `DBConnection` karena mengonversi hasil kueri autentikasi dan *hash BCrypt* menjadi objek `User`.",
-         "Menangani proses login, validasi status aktif pengguna, dan pengelolaan tabel `users`."),
-        ("Receiving (`model.Receiving`)",
-         "`receivingId : int`, `popReceiptNumber : String`, `popType : String`, `receiptDate : Date`, `poNumber : String`, `itemNumber : String`, `itemDescription : String`, `qtyShipped : BigDecimal`, `qtyInvoiced : BigDecimal`, `uOfM : String`, `unitCost : BigDecimal`, `extendedCost : BigDecimal`, `vendorId : String`, `vendorName : String`, `outlet : String`, `qtyReturn : BigDecimal`.",
-         "`getReceivingId()`, `getItemNumber()`, `getQtyShipped()`, `getExtendedCost()`, `getOutlet()`, beserta getter/setter terkait.",
-         "*Association* dengan `MasterItem` (berdasarkan `itemNumber`) dan `Outlet` karena mencatat penerimaan barang ke masing-masing cabang.",
+        ("MasterItem (model.MasterItem)",
+         "itemId : int, itemNumber : String, itemDesc : String, itemClassId : int, baseUomId : int, purchUomId : int, standartCost : BigDecimal, currentCost : BigDecimal, qtyPurchUom : int, priceList : BigDecimal, itemCategoryId : int, outletIds : List<Integer>, outletName : String.",
+         "getItemId(), getItemNumber(), setItemNumber(), getOutletIds(), setOutletIds(), getCurrentCost(), beserta seluruh *getter* dan *setter* lainnya.",
+         "*Association* terhadap ItemCategory, ItemClass, Uom, dan relasi jamak *Outlet* (outletIds), serta diacu oleh entitas StockOnHand, Receiving, Recipe, dan AuditVisit.",
+         "Menampung definisi induk barang unik beserta daftar *outlet* pemilik yang disimpan dalam kolom JSON master_item.outlet_id."),
+        ("MasterItemDAO (dao.MasterItemDAO)",
+         "Konstanta *query* SQL BASE_SELECT dan daftar utilitas internal pemetaan JSON *outlet*.",
+         "findPage(), count(), insert(), update(), delete(), findByItemNumber().",
+         "*Dependency* terhadap MasterItem dan DBConnection untuk mengeksekusi transaksi SQL pada master_item sekaligus penyinkronan otomatis baris soh.",
+         "Mengelola operasi CRUD *Master Item*, membuat stok awal bernilai 0 saat *outlet* baru dipilih, serta menghapus stok *outlet* yang dibatalkan centangnya."),
+        ("UserDAO (dao.UserDAO)",
+         "Memanfaatkan koneksi langsung melalui kelas utilitas DBConnection.",
+         "login(), findPage(), count(), insert(), update(), delete(), isActive().",
+         "*Dependency* terhadap User dan DBConnection karena mengonversi hasil *query* autentikasi dan *hash* BCrypt menjadi objek User.",
+         "Menangani proses *login*, validasi status aktif pengguna, dan pengelolaan tabel users."),
+        ("Receiving (model.Receiving)",
+         "receivingId : int, popReceiptNumber : String, popType : String, receiptDate : Date, poNumber : String, itemNumber : String, itemDescription : String, qtyShipped : BigDecimal, qtyInvoiced : BigDecimal, uOfM : String, unitCost : BigDecimal, extendedCost : BigDecimal, vendorId : String, vendorName : String, outlet : String, qtyReturn : BigDecimal.",
+         "getReceivingId(), getItemNumber(), getQtyShipped(), getExtendedCost(), getOutlet(), beserta *getter* dan *setter* terkait.",
+         "*Association* dengan MasterItem (berdasarkan itemNumber) dan Outlet karena mencatat penerimaan barang ke masing-masing cabang.",
          "Merepresentasikan data transaksi penerimaan barang (*Receiving*) yang masuk dari vendor."),
-        ("StockOnHand (`model.StockOnHand`)",
-         "`sohId : int`, `itemId : int`, `outletId : int`, `itemNumber : String`, `itemDesc : String`, `outletName : String`, `qty : BigDecimal`, `dateSoh : Date`.",
-         "`getSohId()`, `getItemId()`, `getOutletId()`, `getQty()`, `setQty()`, `getDateSoh()`.",
-         "*Association* komposit antara `MasterItem` dan `Outlet` sehingga setiap pasangan item dan cabang memiliki satu catatan stok aktif.",
-         "Menyimpan kuantitas persediaan berjalan (*Stock on Hand*) per item pada masing-masing outlet."),
-        ("Recipe (`model.Recipe`)",
-         "`resepId : int`, `itemResepCode : String`, `resepDesc : String`, `itemId : int`, `itemNumber : String`, `initialWeight : BigDecimal`, `finalWeight : BigDecimal`, `waste : BigDecimal`, `uomId : int`, `qtySold : BigDecimal`, `extQty : BigDecimal`.",
-         "`getResepId()`, `getItemResepCode()`, `getInitialWeight()`, `getFinalWeight()`, `getWaste()`, `getExtQty()`.",
-         "*Association* dengan `MasterItem` (bahan baku penyusun), `Uom`, serta `Sales` (`itemResepCode` memetakan kode menu terjual).",
+        ("StockOnHand (model.StockOnHand)",
+         "sohId : int, itemId : int, outletId : int, itemNumber : String, itemDesc : String, outletName : String, qty : BigDecimal, dateSoh : Date.",
+         "getSohId(), getItemId(), getOutletId(), getQty(), setQty(), getDateSoh().",
+         "*Association* komposit antara MasterItem dan Outlet sehingga setiap pasangan item dan cabang memiliki satu catatan stok aktif.",
+         "Menyimpan kuantitas persediaan berjalan (*Stock on Hand*) per item pada masing-masing *outlet*."),
+        ("Recipe (model.Recipe)",
+         "resepId : int, itemResepCode : String, resepDesc : String, itemId : int, itemNumber : String, initialWeight : BigDecimal, finalWeight : BigDecimal, waste : BigDecimal, uomId : int, qtySold : BigDecimal, extQty : BigDecimal.",
+         "getResepId(), getItemResepCode(), getInitialWeight(), getFinalWeight(), getWaste(), getExtQty().",
+         "*Association* dengan MasterItem (bahan baku penyusun), Uom, serta Sales (itemResepCode memetakan kode menu terjual).",
          "Memodelkan rincian bahan baku resep menu beserta perhitungan persentase susut (*waste*) dan kebutuhan total bahan."),
-        ("Sales (`model.Sales`)",
-         "`salesId : int`, `noInvoice : String`, `itemNumber : String`, `itemDescription : String`, `quantity : int`, `unitPrice : BigDecimal`, `extendedPrice : BigDecimal`, `tanggal : Date`, `outletId : Integer`.",
-         "`getSalesId()`, `getNoInvoice()`, `getItemNumber()`, `getQuantity()`, `getExtendedPrice()`, `getOutletId()`.",
-         "*Association* dengan `Outlet` (`outletId`) serta terhubung secara logis ke `Recipe` melalui `itemNumber` kode menu penjualan.",
-         "Merepresentasikan transaksi penjualan menu harian di setiap outlet beserta perhitungan nilai jualnya."),
-        ("AuditVisit (`model.AuditVisit`)",
-         "`auditId : int`, `outletId : int`, `itemNumber : String`, `periodeBulan : Date`, `endBalance : BigDecimal`, `receiving : BigDecimal`, `sales : BigDecimal`, `qtyPemakaian : BigDecimal`, `qtyWaste : BigDecimal`, `sohSystem : BigDecimal`, `auditQty : BigDecimal`.",
-         "`getAuditId()`, `getEndBalance()`, `getReceiving()`, `getSales()`, `getSohSystem()`, `getAuditQty()`.",
-         "*Association* terhadap `Outlet`, `MasterItem`, `Receiving`, `Recipe`/`Sales`, dan `StockOnHand` untuk mengagregasi perhitungan audit bulanan.",
-         "Menyimpan rekam jejak hasil audit bulanan tiap bahan per outlet termasuk stok sistem dan stok fisik aktual."),
-        ("StockOnHandDAO (`dao.StockOnHandDAO`)",
-         "Memanfaatkan transaksi aman melalui `DBConnection`.",
-         "`count()`, `findPage()`, `findPageForOutlet()`, `stockIn()`, `stockOut()`, `insert()`, `update()`, `delete()`, `findCurrentQty()`.",
-         "*Dependency* terhadap `StockOnHand` dan `DBConnection` dengan penguncian baris (`FOR UPDATE`) untuk menghindari inkonsistensi saldo saat mutasi.",
-         "Menjalankan mutasi penambahan (*Transfer In*) dan pengurangan (*Transfer Out*) stok serta memfilter data khusus *Staff Outlet*."),
-        ("AuditDAO (`dao.AuditDAO`)",
-         "Memanfaatkan koneksi basis data melalui `DBConnection`.",
-         "`findPreviousMonthAuditQty()`, `sumReceivingByItemNumber()`, `sumRecipeExtQtyByItemNumber()`, `lookupSohQty()`, `insert()`, `delete()`, `findPage()`.",
-         "*Dependency* terhadap `AuditVisit` dan `DBConnection` karena membaca agregasi lintas tabel `audit_visit`, `receiving`, `sales`, `resep`, dan `soh`.",
-         "Menarik komponen perhitungan otomatis audit dan menyimpan catatan audit bulanan ke tabel `audit_visit`."),
-        ("RecipeDAO & SalesDAO (`dao.RecipeDAO`, `dao.SalesDAO`)",
-         "Menggunakan koneksi SQL dari `DBConnection`.",
-         "`findPage()`, `count()`, `insert()`, `update()`, `delete()`, `replaceAllFromImport()`.",
-         "*Dependency* terhadap model `Recipe`, `Sales`, dan `DBConnection` untuk proses penyimpanan data tunggal maupun impor massal Excel.",
-         "Mengelola persistensi resep bahan baku dan transaksi penjualan termasuk penghapusan maupun pemuatan massal dari *Excel*."),
-        ("MainFrame (`view.MainFrame`)",
-         "`cardLayout : CardLayout`, `contentPanel : JPanel`, `panels : Map<String, JPanel>`, `navButtons : Map<String, JButton>`, `lblUser : JLabel`.",
-         "`showModule(key)`, `registerModules()`, `applyAuthorization()`, `updateUserBadge()`.",
-         "*Aggregation* terhadap seluruh panel modul antarmuka (*DashboardPanel*, *ReportsPanel*, dan modul transaksi/master) serta *dependency* pada `SessionManager`.",
+        ("Sales (model.Sales)",
+         "salesId : int, noInvoice : String, itemNumber : String, itemDescription : String, quantity : int, unitPrice : BigDecimal, extendedPrice : BigDecimal, tanggal : Date, outletId : Integer.",
+         "getSalesId(), getNoInvoice(), getItemNumber(), getQuantity(), getExtendedPrice(), getOutletId().",
+         "*Association* dengan Outlet (outletId) serta terhubung secara logis ke Recipe melalui itemNumber kode menu penjualan.",
+         "Merepresentasikan transaksi penjualan menu harian di setiap *outlet* beserta perhitungan nilai jualnya."),
+        ("AuditVisit (model.AuditVisit)",
+         "auditId : int, outletId : int, itemNumber : String, periodeBulan : Date, endBalance : BigDecimal, receiving : BigDecimal, sales : BigDecimal, qtyPemakaian : BigDecimal, qtyWaste : BigDecimal, sohSystem : BigDecimal, auditQty : BigDecimal.",
+         "getAuditId(), getEndBalance(), getReceiving(), getSales(), getSohSystem(), getAuditQty().",
+         "*Association* terhadap Outlet, MasterItem, Receiving, Recipe/Sales, dan StockOnHand untuk mengagregasi perhitungan audit bulanan.",
+         "Menyimpan rekam jejak hasil audit bulanan tiap bahan per *outlet* termasuk stok sistem dan stok fisik aktual."),
+        ("StockOnHandDAO (dao.StockOnHandDAO)",
+         "Memanfaatkan transaksi aman melalui DBConnection.",
+         "count(), findPage(), findPageForOutlet(), stockIn(), stockOut(), insert(), update(), delete(), findCurrentQty().",
+         "*Dependency* terhadap StockOnHand dan DBConnection dengan penguncian baris (FOR UPDATE) untuk menghindari inkonsistensi saldo saat mutasi.",
+         "Menjalankan mutasi penambahan (*Transfer In*) dan pengurangan (*Transfer Out*) stok serta menyaring data khusus *Staff Outlet*."),
+        ("AuditDAO (dao.AuditDAO)",
+         "Memanfaatkan koneksi basis data melalui DBConnection.",
+         "findPreviousMonthAuditQty(), sumReceivingByItemNumber(), sumRecipeExtQtyByItemNumber(), lookupSohQty(), insert(), delete(), findPage().",
+         "*Dependency* terhadap AuditVisit dan DBConnection karena membaca agregasi lintas tabel audit_visit, receiving, sales, resep, dan soh.",
+         "Menarik komponen perhitungan otomatis audit dan menyimpan catatan audit bulanan ke tabel audit_visit."),
+        ("RecipeDAO & SalesDAO (dao.RecipeDAO, dao.SalesDAO)",
+         "Menggunakan koneksi SQL dari DBConnection.",
+         "findPage(), count(), insert(), update(), delete(), replaceAllFromImport().",
+         "*Dependency* terhadap model Recipe, Sales, dan DBConnection untuk proses penyimpanan data tunggal maupun impor massal Excel.",
+         "Mengelola persistensi resep bahan baku dan transaksi penjualan termasuk penghapusan maupun pemuatan massal dari Excel."),
+        ("MainFrame (view.MainFrame)",
+         "cardLayout : CardLayout, contentPanel : JPanel, panels : Map<String, JPanel>, navButtons : Map<String, JButton>, lblUser : JLabel.",
+         "showModule(key), registerModules(), applyAuthorization(), updateUserBadge().",
+         "*Aggregation* terhadap seluruh panel modul antarmuka (DashboardPanel, ReportsPanel, dan modul transaksi/master) serta *dependency* pada SessionManager.",
          "Berperan sebagai jendela utama aplikasi yang mengatur navigasi *sidebar* dan otorisasi tampilan per peran."),
-        ("DashboardPanel (`view.DashboardPanel`)",
-         "`dao : DashboardDAO`, `cbType : JComboBox`, kartu KPI, pemilih tanggal, dan tabel ringkasan.",
-         "`refreshData()`, `loadTable()`, `exportPdf()`.",
-         "*Dependency* terhadap `DashboardDAO` dan `PdfExportUtil` untuk memuat statistik dan mengekspor laporan PDF.",
-         "Menampilkan ringkasan empat kartu KPI utama serta tabel analitik cepat bagi *Superadmin* dan *Auditor*."),
-        ("ReportsPanel (`view.ReportsPanel`)",
-         "`dao : ReportDAO`, `cbType : JComboBox`, `cbOutlet : JComboBox`, kontrol tanggal, grafik *XChart*, tombol cetak.",
-         "`refreshData()`, `loadReport()`, `openJasperViewer()`.",
-         "*Dependency* terhadap `ReportDAO` untuk query lima modul laporan dan `JasperReportService` untuk pratinjau cetak.",
-         "Menampilkan visualisasi grafik batang dan diagram *pie* (*XChart*), tabel detail, serta dialog input penyetak laporan resmi."),
-        ("DashboardDAO & ReportDAO (`dao.DashboardDAO`, `dao.ReportDAO`)",
-         "Mengelola query analitik berbasis koneksi `DBConnection`.",
-         "`loadSummary()`, `findReportRows()`, dan `loadReport(reportType, outletId, startDate, endDate)`.",
-         "*Dependency* terhadap `DBConnection` untuk menjalankan kueri agregasi dan pencarian JSON (`JSON_CONTAINS`) laporan resep & bahan baku.",
+        ("DashboardPanel (view.DashboardPanel)",
+         "dao : DashboardDAO, cbType : JComboBox, kartu KPI, pemilih tanggal, dan tabel ringkasan.",
+         "refreshData(), loadTable(), exportPdf().",
+         "*Dependency* terhadap DashboardDAO dan PdfExportUtil untuk memuat statistik dan mengekspor laporan PDF.",
+         "Menampilkan ringkasan empat kartu KPI utama serta tabel analitik cepat bagi *Superadmin* dan Auditor."),
+        ("ReportsPanel (view.ReportsPanel)",
+         "dao : ReportDAO, cbType : JComboBox, cbOutlet : JComboBox, kontrol tanggal, grafik XChart, tombol cetak.",
+         "refreshData(), loadReport(), openJasperViewer().",
+         "*Dependency* terhadap ReportDAO untuk *query* lima modul laporan dan JasperReportService untuk pratinjau cetak.",
+         "Menampilkan visualisasi grafik batang dan diagram *pie* (XChart), tabel detail, serta dialog input penyetak laporan resmi."),
+        ("DashboardDAO & ReportDAO (dao.DashboardDAO, dao.ReportDAO)",
+         "Mengelola *query* analitik berbasis koneksi DBConnection.",
+         "loadSummary(), findReportRows(), dan loadReport(reportType, outletId, startDate, endDate).",
+         "*Dependency* terhadap DBConnection untuk menjalankan *query* agregasi dan pencarian JSON (JSON_CONTAINS) laporan resep & bahan baku.",
          "Menyediakan data metrik ringkasan, lima jenis laporan terstruktur, dan seri grafik analitik."),
-        ("JasperReportService (`util.JasperReportService`)",
-         "`CACHE : Map<String, JasperReport>` untuk penyimpanan templat `.jrxml` terkompilasi.",
-         "`showReport(...)`, `loadLogoImage()`.",
-         "*Dependency* yang dipanggil oleh `ReportsPanel` dan memanfaatkan pustaka *JasperReports* beserta aset gambar logo perusahaan.",
-         "Memproses kompilasi laporan `.jrxml`, menyematkan kop surat Hiro Group Indonesia dan kotak tanda tangan, lalu membuka jendela *JasperViewer*."),
-        ("DBConnection (`db.DBConnection`)",
-         "`URL : String`, `USER : String` beserta parameter koneksi MySQL.",
-         "`connect()`, `inTransaction(...)`, `pesanError(...)`, `polaCari(...)`.",
+        ("JasperReportService (util.JasperReportService)",
+         "CACHE : Map<String, JasperReport> untuk penyimpanan templat .jrxml terkompilasi.",
+         "showReport(...), loadLogoImage().",
+         "*Dependency* yang dipanggil oleh ReportsPanel dan memanfaatkan pustaka JasperReports beserta aset gambar logo perusahaan.",
+         "Memproses kompilasi laporan .jrxml, menyematkan kop surat Hiro Group Indonesia dan kotak tanda tangan, lalu membuka jendela JasperViewer."),
+        ("DBConnection (db.DBConnection)",
+         "URL : String, USER : String beserta parameter koneksi MySQL.",
+         "connect(), inTransaction(...), pesanError(...), polaCari(...).",
          "*Dependency* inti yang menjadi fondasi seluruh kelas DAO dalam aplikasi.",
-         "Membuka koneksi JDBC ke MySQL (`audit_db`), mengelola transaksi (`commit`/`rollback`), dan menerjemahkan pesan error database."),
+         "Membuka koneksi JDBC ke MySQL (audit_db), mengelola transaksi (*commit*/*rollback*), dan menerjemahkan pesan *error* basis data."),
     ]
 
     for idx, (cname, attr, meth, rel, func) in enumerate(class_specs, start=1):
@@ -640,7 +638,7 @@ def build():
         ("m.", "Rancangan Layar *Sales*", "wf_13_sales.png"),
         ("n.", "Rancangan Layar Audit", "wf_14_audit.png"),
         ("o.", "Rancangan Layar Laporan & Grafik", "wf_15_laporan.png"),
-        ("p.", "Rancangan Layar Cetak Laporan (*JasperViewer*)", "wf_16_cetak_laporan.png"),
+        ("p.", "Rancangan Layar Cetak Laporan (JasperViewer)", "wf_16_cetak_laporan.png"),
     ]
     for lbl, title, wf_file in wireframes:
         add_list_item(doc, lbl, title.replace("Rancangan Layar ", ""), left_cm=1.4, hanging_cm=0.6,
@@ -707,12 +705,12 @@ def build():
             shots.append((label, title, single, f"Tampilan Layar {title}", 12.0))
         else:
             if os.path.exists(f"laporan_bab4/screenshot/{form_f}"):
-                shots.append((label, f"{title} (Bagian Form)", form_f, f"Tampilan Layar {title} (Bagian Atas / Form)", 12.0))
+                shots.append((label, f"{title} (Bagian Formulir)", form_f, f"Tampilan Layar {title} (Bagian Atas / Formulir)", 12.0))
             if os.path.exists(f"laporan_bab4/screenshot/{tbl_f}"):
                 shots.append((None, None, tbl_f, f"Tampilan Layar {title} (Bagian Tabel)", 12.0))
         return shots
 
-    # 1. Superadmin (logical height: login=521, main=699, jasper=581)
+    # 1. Superadmin (logical height: login=521, main=699, jasper=501)
     sa_role = ("1.", "*Superadmin*")
     sa_items = [
         ("a.", "Halaman Masuk (*Login*)", "login.png", "Tampilan Layar Masuk (*Login*)", 521.0, 13.0, sa_role),
@@ -731,33 +729,59 @@ def build():
         ("l.", "recipe", "*Recipe* *Superadmin*"),
         ("m.", "sales", "*Sales* *Superadmin*"),
         ("n.", "audit", "Audit *Superadmin*"),
-        ("o.", "reports", "Laporan & Grafik *Superadmin*"),
     ]
     for lbl, title, img_p, cap, lh, fpx, rinfo in sa_items:
         add_screen_page(rinfo, lbl, title, img_p, cap, lh, fpx)
     for lbl, key, title in sa_menus:
         for m_lbl, m_title, s_file, s_cap, fpx in resolve_menu_shots("superadmin", key, lbl, title, 699.0):
             add_screen_page(None, m_lbl, m_title, s_file, s_cap, 699.0, fpx)
-    add_screen_page(None, "p.", "Cetak Laporan (*JasperViewer*) (Bagian Atas / Kop & Tabel)", "superadmin_cetak_laporan_atas.png",
-                    "Tampilan Layar Hasil Cetak Laporan Resmi (*JasperViewer* - Bagian Atas)", 501.0, 9.17)
-    add_screen_page(None, None, None, "superadmin_cetak_laporan_bawah.png",
-                    "Tampilan Layar Hasil Cetak Laporan Resmi (*JasperViewer* - Bagian Pengesahan)", 501.0, 9.17)
 
-    # 2. Auditor (logical height = 649.0)
-    au_role = ("2.", "*Auditor*")
+    # o. Kelima modul Laporan & Grafik pada ReportsPanel
+    five_reports = [
+        ("audit", "1. Laporan Hasil Audit", 9.17),
+        ("recipe", "2. Laporan *Recipe* & Bahan Baku", 9.75),
+        ("receiving", "3. Laporan *Receiving*", 9.75),
+        ("soh", "4. Laporan *Stock on Hand*", 10.32),
+        ("sales", "5. Laporan *Sales*", 9.75),
+    ]
+    first_rep = True
+    for rkey, rtitle, _jrxml_px in five_reports:
+        lbl_top = "o." if first_rep else None
+        first_rep = False
+        add_screen_page(None, lbl_top, f"Laporan & Grafik *Superadmin* - {rtitle} (Bagian Formulir & Grafik)",
+                        f"superadmin_reports_{rkey}_form.png",
+                        f"Tampilan Layar {rtitle} (Filter & Grafik XChart)", 699.0, 12.0)
+        add_screen_page(None, None, None,
+                        f"superadmin_reports_{rkey}_tabel.png",
+                        f"Tampilan Layar {rtitle} (Bagian Tabel)", 699.0, 12.0)
+
+    # p. Hasil Cetak Resmi (JasperViewer) untuk ke-5 jenis laporan
+    first_cetak = True
+    for rkey, rtitle, jrxml_px in five_reports:
+        lbl_cetak = "p." if first_cetak else None
+        first_cetak = False
+        add_screen_page(None, lbl_cetak, f"Cetak Laporan Resmi (JasperViewer) - {rtitle} (Bagian Atas / Kop & Tabel)",
+                        f"superadmin_cetak_{rkey}_atas.png",
+                        f"Tampilan Layar Cetak {rtitle} (Bagian Atas / Kop & Tabel)", 501.0, jrxml_px)
+        add_screen_page(None, None, None,
+                        f"superadmin_cetak_{rkey}_bawah.png",
+                        f"Tampilan Layar Cetak {rtitle} (Halaman Terakhir & Pengesahan)", 501.0, jrxml_px)
+
+    # 2. Auditor (logical height = 649.0; kata "Auditor" baku KBBI sehingga tidak dimiringkan)
+    au_role = ("2.", "Auditor")
     au_menus = [
-        ("a.", "dashboard", "*Dashboard* *Auditor*"),
-        ("b.", "masterItem", "*Master Item* *Auditor*"),
-        ("c.", "itemCategory", "Kategori Item *Auditor*"),
-        ("d.", "itemClass", "Kelas Item *Auditor*"),
-        ("e.", "outlets", "*Outlet* *Auditor*"),
-        ("f.", "uom", "Satuan (UOM) *Auditor*"),
-        ("g.", "receiving", "*Receiving* *Auditor*"),
-        ("h.", "soh", "*Stock on Hand* *Auditor*"),
-        ("i.", "recipe", "*Recipe* *Auditor*"),
-        ("j.", "sales", "*Sales* *Auditor*"),
-        ("k.", "audit", "Audit *Auditor*"),
-        ("l.", "reports", "Laporan & Grafik *Auditor*"),
+        ("a.", "dashboard", "*Dashboard* Auditor"),
+        ("b.", "masterItem", "*Master Item* Auditor"),
+        ("c.", "itemCategory", "Kategori Item Auditor"),
+        ("d.", "itemClass", "Kelas Item Auditor"),
+        ("e.", "outlets", "*Outlet* Auditor"),
+        ("f.", "uom", "Satuan (UOM) Auditor"),
+        ("g.", "receiving", "*Receiving* Auditor"),
+        ("h.", "soh", "*Stock on Hand* Auditor"),
+        ("i.", "recipe", "*Recipe* Auditor"),
+        ("j.", "sales", "*Sales* Auditor"),
+        ("k.", "audit", "Audit Auditor"),
+        ("l.", "reports", "Laporan & Grafik Auditor"),
     ]
     first_au = True
     for lbl, key, title in au_menus:

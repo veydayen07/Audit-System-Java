@@ -34,8 +34,11 @@ public class ScreenshotRunner {
 
         runOnEdt(() -> Theme.setup());
 
-        // 1. Capture Login screen
-        captureLogin();
+        boolean onlyReports = args.length > 0 && "--only-reports".equals(args[0]);
+        if (!onlyReports) {
+            // 1. Capture Login screen
+            captureLogin();
+        }
 
         // 2. Capture all 3 roles
         String[][] accounts = {
@@ -45,8 +48,8 @@ public class ScreenshotRunner {
         };
 
         for (String[] acc : accounts) {
-            if (args.length > 0 && "--only-jasper".equals(args[0]) && !"superadmin".equals(acc[0])) continue;
-            captureAccount(acc[0], acc[1], acc[2], pwd, args.length > 0 && "--only-jasper".equals(args[0]));
+            if (onlyReports && !"superadmin".equals(acc[0])) continue;
+            captureAccount(acc[0], acc[1], acc[2], pwd, onlyReports);
         }
 
         System.out.println("ALL SCREENSHOTS COMPLETED.");
@@ -97,7 +100,8 @@ public class ScreenshotRunner {
 
         MainFrame mf = mfRef[0];
         if (onlyJasper) {
-            captureJasperViewer(mf);
+            captureAll5Reports(mf);
+            captureAll5JasperViewers(mf);
             runOnEdt(() -> {
                 mf.dispose();
                 SessionManager.get().logout();
@@ -107,6 +111,11 @@ public class ScreenshotRunner {
         List<String> keys = getModuleKeys(mf);
         for (String key : keys) {
             if ("about".equals(key)) continue;
+            if ("superadmin".equals(roleSlug) && "reports".equals(key)) {
+                captureAll5Reports(mf);
+                captureAll5JasperViewers(mf);
+                continue;
+            }
             runOnEdt(() -> mf.showModule(key));
             Thread.sleep(350);
 
@@ -142,7 +151,7 @@ public class ScreenshotRunner {
             }
 
             if ("superadmin".equals(roleSlug) && "reports".equals(key)) {
-                captureJasperViewer(mf);
+                captureAll5JasperViewers(mf);
             }
         }
 
@@ -153,14 +162,63 @@ public class ScreenshotRunner {
         Thread.sleep(200);
     }
 
-    private static void captureJasperViewer(MainFrame mf) throws Exception {
+    private static final String[][] ALL_REPORTS = {
+        {"audit", "report_audit.jrxml", "Laporan Hasil Audit"},
+        {"recipe", "report_recipe.jrxml", "Laporan Recipe & Bahan Baku"},
+        {"receiving", "report_receiving.jrxml", "Laporan Receiving"},
+        {"soh", "report_soh.jrxml", "Laporan Stock on Hand"},
+        {"sales", "report_sales.jrxml", "Laporan Sales"}
+    };
+
+    private static void captureAll5Reports(MainFrame mf) throws Exception {
+        runOnEdt(() -> mf.showModule("reports"));
+        Thread.sleep(400);
+        JPanel rp = getModulePanel(mf, "reports");
+        Field cbField = rp.getClass().getDeclaredField("cbType");
+        cbField.setAccessible(true);
+        JComboBox<?> cbType = (JComboBox<?>) cbField.get(rp);
+        JScrollPane outerSp = findOuterScrollPane(rp);
+
+        for (int i = 0; i < ALL_REPORTS.length; i++) {
+            final int idx = i;
+            final String rKey = ALL_REPORTS[i][0];
+            runOnEdt(() -> cbType.setSelectedIndex(idx));
+            Thread.sleep(450);
+
+            if (outerSp != null) {
+                runOnEdt(() -> {
+                    outerSp.getViewport().setViewPosition(new Point(0, 0));
+                    mf.validate();
+                });
+                Thread.sleep(200);
+                runOnEdt(() -> saveContent2x(mf, new File(OUT_DIR, "superadmin_reports_" + rKey + "_form.png")));
+
+                runOnEdt(() -> {
+                    JViewport vp = outerSp.getViewport();
+                    int maxY = Math.max(0, vp.getViewSize().height - vp.getExtentSize().height);
+                    vp.setViewPosition(new Point(0, maxY));
+                    mf.validate();
+                });
+                Thread.sleep(250);
+                runOnEdt(() -> saveContent2x(mf, new File(OUT_DIR, "superadmin_reports_" + rKey + "_tabel.png")));
+            }
+        }
+    }
+
+    private static void captureAll5JasperViewers(MainFrame mf) throws Exception {
+        for (String[] rep : ALL_REPORTS) {
+            captureSingleJasper(mf, rep[0], rep[1], rep[2]);
+        }
+    }
+
+    private static void captureSingleJasper(MainFrame mf, String key, String jrxml, String title) throws Exception {
         Set<Window> before = new HashSet<>(Arrays.asList(Window.getWindows()));
-        ReportDAO.ReportResult rr = new ReportDAO().loadReport("audit", -1, "", "");
+        ReportDAO.ReportResult rr = new ReportDAO().loadReport(key, -1, "", "");
+        String subtitle = "recipe".equals(key) ? "Outlet: Semua Outlet" : "Periode: Semua | Outlet: Semua Outlet";
         runOnEdt(() -> JasperReportService.showReport(
-                mf, "report_audit.jrxml", "Laporan Hasil Audit",
-                "Periode: Semua | Outlet: Semua Outlet",
+                mf, jrxml, title, subtitle,
                 "Veydayen Fatzla Al Fiansyach", "Superadmin", rr.rows));
-        Thread.sleep(900);
+        Thread.sleep(800);
 
         Window viewerWin = null;
         for (Window w : Window.getWindows()) {
@@ -185,19 +243,44 @@ public class ScreenshotRunner {
                 setJrViewerZoom(vw, 0.86f);
                 vw.validate();
             });
-            Thread.sleep(600);
+            Thread.sleep(500);
+            runOnEdt(() -> saveContent2x(vw, new File(OUT_DIR, "superadmin_cetak_" + key + "_atas.png")));
+
             runOnEdt(() -> {
-                saveContent2x(vw, new File(OUT_DIR, "superadmin_cetak_laporan_atas.png"));
+                goToLastJasperPage(vw);
+                vw.validate();
+            });
+            Thread.sleep(350);
+            runOnEdt(() -> {
                 scrollJrViewerBottom(vw);
                 vw.validate();
             });
             Thread.sleep(300);
             runOnEdt(() -> {
-                saveContent2x(vw, new File(OUT_DIR, "superadmin_cetak_laporan_bawah.png"));
+                saveContent2x(vw, new File(OUT_DIR, "superadmin_cetak_" + key + "_bawah.png"));
                 vw.dispose();
             });
         } else {
-            System.err.println("WARNING: JasperViewer window not detected!");
+            System.err.println("WARNING: JasperViewer window not detected for " + key);
+        }
+    }
+
+    private static void goToLastJasperPage(Container root) {
+        for (Component c : root.getComponents()) {
+            if (c.getClass().getName().endsWith("JRViewerToolbar")) {
+                try {
+                    Field f = c.getClass().getDeclaredField("btnLast");
+                    f.setAccessible(true);
+                    JButton btn = (JButton) f.get(c);
+                    if (btn != null && btn.isEnabled()) {
+                        btn.doClick();
+                    }
+                } catch (Exception ignore) {}
+                return;
+            }
+            if (c instanceof Container sub) {
+                goToLastJasperPage(sub);
+            }
         }
     }
 
