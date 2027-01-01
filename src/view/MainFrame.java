@@ -1,5 +1,6 @@
 package view;
 
+import dao.UserDAO;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,7 +24,7 @@ public class MainFrame extends JFrame {
     private boolean masterExpanded = true;
 
     private final JButton hdrDashboard = createHeaderLink("Dashboard");
-    private final JButton hdrAbout = createHeaderLink("About us");
+    private final JButton hdrAbout = createHeaderLink("Tentang Kami");
     private final JLabel lblUser = new JLabel();
 
     public MainFrame() {
@@ -43,8 +44,22 @@ public class MainFrame extends JFrame {
         rightArea.add(contentPanel, BorderLayout.CENTER);
         add(rightArea, BorderLayout.CENTER);
 
+        applyAuthorization();
         updateUserBadge();
-        showModule("dashboard");
+        showModule(SessionManager.get().isStaffOutlet() ? "soh" : "dashboard");
+        int userId = SessionManager.get().getCurrentUser().getUserId();
+        Timer cekStatus = new Timer(10000, null);
+        cekStatus.addActionListener(e -> {
+            if (!isDisplayable()) {
+                cekStatus.stop();
+            } else if (!new UserDAO().isActive(userId)) {
+                cekStatus.stop();
+                SessionManager.get().logout();
+                new FormLoginFrame().setVisible(true);
+                dispose();
+            }
+        });
+        cekStatus.start();
     }
 
     private JPanel buildSidebar() {
@@ -63,7 +78,7 @@ public class MainFrame extends JFrame {
         title.setFont(Theme.font(Font.BOLD, 19));
         title.setForeground(Theme.PRIMARY);
 
-        JLabel sub = new JLabel("Enterprise Compliance");
+        JLabel sub = new JLabel("Sistem Kepatuhan & Audit");
         sub.setFont(Theme.font(Font.PLAIN, 12));
         sub.setForeground(Theme.TEXT_MUTED);
 
@@ -93,22 +108,22 @@ public class MainFrame extends JFrame {
         masterSubMenu.setLayout(new BoxLayout(masterSubMenu, BoxLayout.Y_AXIS));
         masterSubMenu.setOpaque(false);
         masterSubMenu.setBorder(BorderFactory.createEmptyBorder(2, 18, 4, 0));
-        addNavItem(masterSubMenu, "masterItem", "Master Items", true);
-        addNavItem(masterSubMenu, "itemCategory", "Item Category", true);
-        addNavItem(masterSubMenu, "itemClass", "Item Class", true);
-        addNavItem(masterSubMenu, "outlets", "Outlets", true);
-        addNavItem(masterSubMenu, "uom", "Unit of Measure", true);
+        addNavItem(masterSubMenu, "masterItem", "Master Item", true);
+        addNavItem(masterSubMenu, "itemCategory", "Kategori Item", true);
+        addNavItem(masterSubMenu, "itemClass", "Kelas Item", true);
+        addNavItem(masterSubMenu, "outlets", "Outlet", true);
+        addNavItem(masterSubMenu, "uom", "Satuan (UOM)", true);
+        addNavItem(masterSubMenu, "userManagement", "Manajemen User", true);
+        addNavItem(masterSubMenu, "roleManagement", "Manajemen Role", true);
         menu.add(masterSubMenu);
 
         addNavItem(menu, "receiving", "Receiving", false);
-        addNavItem(menu, "movement", "Movement", false);
         addNavItem(menu, "soh", "Stock on Hand", false);
         addNavItem(menu, "recipe", "Recipe", false);
         addNavItem(menu, "sales", "Sales", false);
-        addNavItem(menu, "dataUsage", "Data Usage", false);
         addNavItem(menu, "audit", "Audit", false);
-        addNavItem(menu, "reports", "Reports", false);
-        addNavItem(menu, "about", "About us", false);
+        addNavItem(menu, "reports", "Laporan", false);
+        addNavItem(menu, "about", "Tentang Kami", false);
 
         JScrollPane menuScroll = new JScrollPane(menu);
         menuScroll.setBorder(BorderFactory.createEmptyBorder());
@@ -123,7 +138,7 @@ public class MainFrame extends JFrame {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER_CARD),
                 BorderFactory.createEmptyBorder(10, 12, 14, 12)));
 
-        JButton btnLogout = new JButton("Logout");
+        JButton btnLogout = new JButton("Keluar");
         btnLogout.setFont(Theme.font(Font.BOLD, 13));
         btnLogout.setForeground(Theme.DANGER_DARK);
         btnLogout.setBackground(Theme.BG_SIDEBAR);
@@ -172,18 +187,27 @@ public class MainFrame extends JFrame {
     }
 
     private void registerModules() {
+        SessionManager session = SessionManager.get();
+        if (session.isStaffOutlet()) {
+            addModule("soh", new StockOnHandPanel());
+            return;
+        }
+        if (!session.isSuperadmin() && !session.isAuditor()) return;
+
         addModule("dashboard", new DashboardPanel());
         addModule("masterItem", new MasterItemPanel());
         addModule("itemCategory", new ItemCategoryPanel());
         addModule("itemClass", new ItemClassPanel());
         addModule("outlets", new OutletsPanel());
         addModule("uom", new UomPanel());
+        if (session.isSuperadmin()) {
+            addModule("userManagement", new UserManagementPanel());
+            addModule("roleManagement", new RoleManagementPanel());
+        }
         addModule("receiving", new ReceivingPanel());
-        addModule("movement", new MovementPanel());
         addModule("soh", new StockOnHandPanel());
         addModule("recipe", new RecipePanel());
         addModule("sales", new SalesPanel());
-        addModule("dataUsage", new DataUsagePanel());
         addModule("audit", new AuditPanel());
         addModule("reports", new ReportsPanel());
         addModule("about", new AboutUsPanel());
@@ -230,6 +254,7 @@ public class MainFrame extends JFrame {
     }
 
     public void showModule(String key) {
+        if (!isModuleAllowed(key)) return;
         JPanel p = panels.get(key);
         if (p == null) return;
 
@@ -240,7 +265,8 @@ public class MainFrame extends JFrame {
 
         // Auto-expand Master Data dropdown jika salah satu submenu dipilih
         if ("masterItem".equals(key) || "itemCategory".equals(key) || "itemClass".equals(key)
-                || "outlets".equals(key) || "uom".equals(key)) {
+                || "outlets".equals(key) || "uom".equals(key)
+                || "userManagement".equals(key) || "roleManagement".equals(key)) {
             masterExpanded = true;
             masterSubMenu.setVisible(true);
             btnMasterToggle.setText("Master Data   ▾");
@@ -283,7 +309,30 @@ public class MainFrame extends JFrame {
             String role = sm.getRoleName().isEmpty() ? "User" : sm.getRoleName();
             lblUser.setText(sm.getCurrentUser().getFullName() + " (" + role + ")");
         } else {
-            lblUser.setText("Guest");
+            lblUser.setText("Tamu");
         }
+    }
+
+    private void applyAuthorization() {
+        SessionManager session = SessionManager.get();
+        for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
+            entry.getValue().setVisible(isModuleAllowed(entry.getKey()));
+        }
+        boolean canManageMasterData = session.isSuperadmin() || session.isAuditor();
+        btnMasterToggle.setVisible(canManageMasterData);
+        masterSubMenu.setVisible(canManageMasterData);
+        hdrDashboard.setVisible(canManageMasterData);
+        hdrAbout.setVisible(canManageMasterData);
+    }
+
+    private boolean isModuleAllowed(String key) {
+        SessionManager session = SessionManager.get();
+        if (!session.isLoggedIn()) return false;
+        if (session.isStaffOutlet()) {
+            return "soh".equals(key);
+        }
+        if (!session.isSuperadmin() && !session.isAuditor()) return false;
+        if ("userManagement".equals(key) || "roleManagement".equals(key)) return session.isSuperadmin();
+        return true;
     }
 }

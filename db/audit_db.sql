@@ -48,48 +48,6 @@ CREATE TABLE `audit_visit` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `data_usage`
---
-
-CREATE TABLE `data_usage` (
-  `du_id` int(11) NOT NULL,
-  `item_id` int(11) NOT NULL,
-  `outlet_id` int(11) NOT NULL,
-  `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
-  `usage_date` date NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `data_usage`
---
-
-INSERT INTO `data_usage` (`du_id`, `item_id`, `outlet_id`, `qty`, `usage_date`, `created_at`, `updated_at`) VALUES
-(11, 1, 1, 10.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(12, 2, 1, 5.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(13, 3, 2, 20.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(14, 4, 3, 8.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(15, 5, 2, 15.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(16, 6, 4, 12.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(17, 7, 1, 30.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(18, 8, 3, 25.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(19, 1, 2, 18.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(20, 2, 4, 7.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(21, 3, 3, 40.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(22, 4, 1, 9.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(23, 5, 4, 14.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(24, 6, 2, 11.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(25, 7, 3, 22.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(26, 8, 1, 16.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(27, 1, 4, 13.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(28, 2, 3, 6.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
-(29, 7, 1, 19.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 14:34:57'),
-(31, 1, 1, 8000.00, '2026-08-04', '2026-08-05 15:33:34', '2026-08-05 15:33:34');
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `item_category`
 --
 
@@ -155,7 +113,7 @@ CREATE TABLE `master_item` (
   `qty_purch_uom` int(11) DEFAULT 1,
   `price_list` decimal(18,2) DEFAULT 0.00,
   `item_category_id` int(11) NOT NULL,
-  `outlet_id` int(11) NOT NULL,
+  `outlet_id` json NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -165,45 +123,14 @@ CREATE TABLE `master_item` (
 --
 
 INSERT INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`, `base_uom_id`, `purch_uom_id`, `standart_cost`, `current_cost`, `qty_purch_uom`, `price_list`, `item_category_id`, `outlet_id`, `created_at`, `updated_at`) VALUES
-(1, 'ITM-001', 'Beras Premium', 1, 2, 2, 15000.00, 15500.00, 1, 18000.00, 1, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(2, 'ITM-002', 'Sirup Vanilla', 1, 3, 4, 80000.00, 85000.00, 12, 100000.00, 2, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(3, 'ITM-003', 'Gelas Plastik 16oz', 3, 1, 4, 500.00, 550.00, 1000, 750.00, 3, 2, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(4, 'ITM-004', 'Biji Kopi Arabica 1Kg', 1, 6, 2, 120000.00, 125000.00, 1, 150000.00, 2, 2, '2026-07-26 18:10:39', '2026-08-02 17:40:31'),
-(5, 'ITM-005', 'Sabun Cuci Piring 5L', 4, 3, 3, 45000.00, 46000.00, 1, 50000.00, 4, 3, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
-(6, 'ITM-006', 'Kaos Seragam Karyawan', 5, 1, 1, 75000.00, 75000.00, 1, 0.00, 5, 4, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
-(7, 'ITM-007', 'Gula Pasir 1 Kg', 1, 2, 5, 14000.00, 14500.00, 20, 16000.00, 1, 3, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
-(8, 'MBG-001', 'MBG Makan Bergiji GoodGame', 4, 6, 4, 0.00, 0.00, 990, 0.00, 1, 2, '2026-08-02 17:42:45', '2026-08-02 17:42:45');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `movement`
---
-
-CREATE TABLE `movement` (
-  `movement_id` int(11) NOT NULL,
-  `item_id` int(11) NOT NULL,
-  `outlet_id` int(11) NOT NULL,
-  `start_date` date NOT NULL,
-  `end_date` date NOT NULL,
-  `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
-  `note` text DEFAULT NULL,
-  `remark` enum('Waste','Pemakaian') NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `movement`
---
-
-INSERT INTO `movement` (`movement_id`, `item_id`, `outlet_id`, `start_date`, `end_date`, `qty`, `note`, `remark`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, '2026-08-01', '2026-08-05', 2.50, 'Beras rusak terpapar air', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(2, 2, 1, '2026-08-01', '2026-08-05', 1.00, 'Pemakaian botol sirup vanilla untuk operasional', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(3, 3, 2, '2026-08-01', '2026-08-05', 50.00, 'Gelas plastik cacat pabrik/penyet', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(4, 4, 2, '2026-08-01', '2026-08-05', 500.00, 'Pemakaian biji kopi operasional mingguan', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(5, 5, 3, '2026-08-01', '2026-08-05', 0.50, 'Sabun tumpah saat penanganan', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
-(7, 1, 1, '2026-08-01', '2026-08-05', 8010.00, 'Pemakaian akumulasi periode Agustus', 'Pemakaian', '2026-08-05 15:34:18', '2026-08-05 15:34:18');
+(1, 'ITM-001', 'Beras Premium', 1, 2, 2, 15000.00, 15500.00, 1, 18000.00, 1, '[1]', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(2, 'ITM-002', 'Sirup Vanilla', 1, 3, 4, 80000.00, 85000.00, 12, 100000.00, 2, '[1]', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(3, 'ITM-003', 'Gelas Plastik 16oz', 3, 1, 4, 500.00, 550.00, 1000, 750.00, 3, '[2]', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(4, 'ITM-004', 'Biji Kopi Arabica 1Kg', 1, 6, 2, 120000.00, 125000.00, 1, 150000.00, 2, '[2]', '2026-07-26 18:10:39', '2026-08-02 17:40:31'),
+(5, 'ITM-005', 'Sabun Cuci Piring 5L', 4, 3, 3, 45000.00, 46000.00, 1, 50000.00, 4, '[3]', '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(6, 'ITM-006', 'Kaos Seragam Karyawan', 5, 1, 1, 75000.00, 75000.00, 1, 0.00, 5, '[4]', '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(7, 'ITM-007', 'Gula Pasir 1 Kg', 1, 2, 5, 14000.00, 14500.00, 20, 16000.00, 1, '[3]', '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(8, 'MBG-001', 'MBG Makan Bergiji GoodGame', 4, 6, 4, 0.00, 0.00, 990, 0.00, 1, '[2]', '2026-08-02 17:42:45', '2026-08-02 17:42:45');
 
 -- --------------------------------------------------------
 
@@ -551,14 +478,6 @@ ALTER TABLE `audit_visit`
   ADD KEY `fk_auditvisit_item` (`item_number`);
 
 --
--- Indexes for table `data_usage`
---
-ALTER TABLE `data_usage`
-  ADD PRIMARY KEY (`du_id`),
-  ADD KEY `fk_usage_item` (`item_id`),
-  ADD KEY `fk_usage_outlet` (`outlet_id`);
-
---
 -- Indexes for table `item_category`
 --
 ALTER TABLE `item_category`
@@ -581,16 +500,7 @@ ALTER TABLE `master_item`
   ADD KEY `fk_masteritem_itemclass` (`itemclass_id`),
   ADD KEY `fk_masteritem_baseuom` (`base_uom_id`),
   ADD KEY `fk_masteritem_purchuom` (`purch_uom_id`),
-  ADD KEY `fk_masteritem_category` (`item_category_id`),
-  ADD KEY `fk_masteritem_outlet` (`outlet_id`);
-
---
--- Indexes for table `movement`
---
-ALTER TABLE `movement`
-  ADD PRIMARY KEY (`movement_id`),
-  ADD KEY `fk_movement_item` (`item_id`),
-  ADD KEY `fk_movement_outlet` (`outlet_id`);
+  ADD KEY `fk_masteritem_category` (`item_category_id`);
 
 --
 -- Indexes for table `outlet`
@@ -660,12 +570,6 @@ ALTER TABLE `audit_visit`
   MODIFY `audit_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `data_usage`
---
-ALTER TABLE `data_usage`
-  MODIFY `du_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
-
---
 -- AUTO_INCREMENT for table `item_category`
 --
 ALTER TABLE `item_category`
@@ -682,12 +586,6 @@ ALTER TABLE `item_class`
 --
 ALTER TABLE `master_item`
   MODIFY `item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT for table `movement`
---
-ALTER TABLE `movement`
-  MODIFY `movement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `outlet`
@@ -749,28 +647,13 @@ ALTER TABLE `audit_visit`
   ADD CONSTRAINT `fk_auditvisit_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
 
 --
--- Constraints for table `data_usage`
---
-ALTER TABLE `data_usage`
-  ADD CONSTRAINT `fk_usage_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_usage_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
-
---
 -- Constraints for table `master_item`
 --
 ALTER TABLE `master_item`
   ADD CONSTRAINT `fk_masteritem_baseuom` FOREIGN KEY (`base_uom_id`) REFERENCES `uom` (`uom_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_masteritem_category` FOREIGN KEY (`item_category_id`) REFERENCES `item_category` (`item_category_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_masteritem_itemclass` FOREIGN KEY (`itemclass_id`) REFERENCES `item_class` (`itemclass_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_masteritem_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_masteritem_purchuom` FOREIGN KEY (`purch_uom_id`) REFERENCES `uom` (`uom_id`) ON UPDATE CASCADE;
-
---
--- Constraints for table `movement`
---
-ALTER TABLE `movement`
-  ADD CONSTRAINT `fk_movement_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_movement_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `resep`
@@ -792,6 +675,224 @@ ALTER TABLE `soh`
 ALTER TABLE `users`
   ADD CONSTRAINT `fk_users_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON UPDATE CASCADE;
+
+--
+-- Perbaikan struktur, 26 Desember 2026 (sama dengan perbaikan.sql)
+--
+
+-- Kolom outlet untuk audit per outlet
+ALTER TABLE receiving ADD outlet_id INT(11) NULL,
+  ADD CONSTRAINT fk_receiving_outlet FOREIGN KEY (outlet_id) REFERENCES outlet (outlet_id) ON UPDATE CASCADE;
+ALTER TABLE sales ADD outlet_id INT(11) NULL,
+  ADD CONSTRAINT fk_sales_outlet FOREIGN KEY (outlet_id) REFERENCES outlet (outlet_id) ON UPDATE CASCADE;
+
+-- Nama role tidak boleh sama
+ALTER TABLE roles ADD UNIQUE KEY uq_role_name (role_name);
+
+-- Hitung ulang waste resep
+UPDATE resep SET waste = (initial_weight - final_weight) / initial_weight * 100
+WHERE initial_weight > 0;
+
+-- Perbaiki Extended Cost lama yang tersimpan 0
+UPDATE receiving SET extended_cost = qty_shipped * unit_cost
+WHERE extended_cost = 0 AND qty_invoiced = 0;
+
+-- Tolak data ganda
+ALTER TABLE audit_visit ADD UNIQUE KEY uq_audit (outlet_id, item_number, periode_bulan);
+ALTER TABLE resep ADD UNIQUE KEY uq_resep (item_resep_code, item_id);
+
+-- Nama outlet boleh lebih dari 20 huruf
+ALTER TABLE receiving MODIFY outlet VARCHAR(100) NOT NULL;
+
+-- --------------------------------------------------------
+-- Demo Seed Data Hiro Group (lengkap di semua tabel & sesuai flow aplikasi)
+-- Password seluruh akun demo = sama dengan password akun Superadmin (BCrypt $2y$10$...)
+-- --------------------------------------------------------
+
+-- 1. Outlets Hiro Group (ID 1-4 eksisting + 5-10 outlet baru)
+INSERT IGNORE INTO `outlet` (`outlet_id`, `outlet_name`) VALUES
+(5, 'Sushi Hiro Senopati'),
+(6, 'Sushi Hiro PIK Pantjoran'),
+(7, 'Sushi Hiro Grand Indonesia'),
+(8, 'Sushi Hiro Kelapa Gading'),
+(9, 'Sushi Hiro Pondok Indah Mall'),
+(10, 'Sushi Hiro Kota Kasablanka');
+
+-- 2. Item Category (ID 1-5 eksisting + 6-10 kategori F&B)
+INSERT IGNORE INTO `item_category` (`item_category_id`, `item_category_name`) VALUES
+(6, 'Fresh Seafood & Fish'),
+(7, 'Rice & Nori'),
+(8, 'Sauces & Seasoning'),
+(9, 'Dairy & Dessert Base'),
+(10, 'Takeaway Packaging');
+
+-- 3. Item Class (ID 1-6,10 eksisting + 11-16 kelas operasional)
+INSERT IGNORE INTO `item_class` (`itemclass_id`, `itemclass_name`) VALUES
+(11, 'Sushi Grade Fish'),
+(12, 'Fresh Produce'),
+(13, 'Dry Condiments'),
+(14, 'Beverage Concentrates'),
+(15, 'Kitchen Supplies'),
+(16, 'Operational Assets');
+
+-- 4. Unit of Measure / UoM (ID 1-6,8 eksisting + 9-14)
+INSERT IGNORE INTO `uom` (`uom_id`, `uom_name`) VALUES
+(9, 'BOTOL'),
+(10, 'KALENG'),
+(11, 'ROLL'),
+(12, 'TRAY'),
+(13, 'SACHET'),
+(14, 'ML');
+
+-- 5. Users Multi-Role (Superadmin, Auditor, dan Staff Outlet terikat ke outlet_id masing-masing)
+INSERT IGNORE INTO `users` (`user_id`, `username`, `password`, `full_name`, `role_id`, `outlet_id`, `status`) VALUES
+(18, 'auditor_hiro', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Auditor Pusat Hiro Group', 2, NULL, 'Active'),
+(19, 'auditor_ops', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Raka Pratama (Auditor)', 2, NULL, 'Active'),
+(20, 'staff_jakpus', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Outlet Jakarta Pusat', 3, 1, 'Active'),
+(21, 'staff_bekasi', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Outlet Bekasi Barat', 3, 2, 'Active'),
+(22, 'staff_bandung', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Outlet Bandung', 3, 3, 'Active'),
+(23, 'staff_surabaya', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Outlet Surabaya', 3, 4, 'Active'),
+(24, 'staff_senopati', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Sushi Hiro Senopati', 3, 5, 'Active'),
+(25, 'staff_pik', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Staff Sushi Hiro PIK', 3, 6, 'Active'),
+(26, 'staff_inactive', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Akun Nonaktif Demo', 3, 1, 'Inactive');
+
+-- 6. Master Item (ID 1-8 eksisting + 9-22 bahan makanan & perlengkapan Sushi Hiro)
+INSERT IGNORE INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`, `base_uom_id`, `purch_uom_id`, `standart_cost`, `current_cost`, `qty_purch_uom`, `price_list`, `item_category_id`, `outlet_id`) VALUES
+(9, 'ITM-008', 'Salmon Trout Fillet', 11, 2, 4, 205000.00, 210000.00, 10, 240000.00, 6, '[1]'),
+(10, 'ITM-009', 'Tuna Akami Sashimi Grade', 11, 2, 4, 185000.00, 190000.00, 10, 220000.00, 6, '[1]'),
+(11, 'ITM-010', 'Kani Stick (Imitation Crab)', 11, 5, 4, 38000.00, 40000.00, 20, 48000.00, 6, '[1]'),
+(12, 'ITM-011', 'Roasted Sushi Nori (100 Sheets)', 13, 5, 4, 95000.00, 98000.00, 10, 115000.00, 7, '[1]'),
+(13, 'ITM-012', 'Kikkoman Soy Sauce 1.8L', 13, 9, 4, 68000.00, 70000.00, 6, 82000.00, 8, '[2]'),
+(14, 'ITM-013', 'Kewpie Mayonnaise 1Kg', 13, 5, 4, 48000.00, 50000.00, 12, 60000.00, 8, '[2]'),
+(15, 'ITM-014', 'Avocado Hass Import', 12, 2, 4, 72000.00, 75000.00, 5, 90000.00, 6, '[5]'),
+(16, 'ITM-015', 'Tobiko Orange Roe 500gr', 11, 5, 4, 145000.00, 150000.00, 10, 175000.00, 6, '[5]'),
+(17, 'ITM-016', 'Ocha Green Tea Leaves 1Kg', 14, 5, 4, 85000.00, 88000.00, 10, 105000.00, 2, '[1]'),
+(18, 'ITM-017', 'Fresh Milk Horeca 1L', 14, 3, 4, 21000.00, 22500.00, 12, 26000.00, 9, '[3]'),
+(19, 'ITM-018', 'Takeaway Sushi Roll Box', 15, 1, 4, 1800.00, 1950.00, 200, 2500.00, 10, '[6]'),
+(20, 'ITM-019', 'Unagi Kabayaki Roasted Eel', 11, 2, 4, 265000.00, 275000.00, 10, 315000.00, 6, '[6]'),
+(21, 'ITM-020', 'Miso Paste Shiro 1Kg', 13, 5, 4, 52000.00, 55000.00, 10, 65000.00, 8, '[4]'),
+(22, 'ITM-021', 'Tempura Flour Batter Mix 1Kg', 13, 5, 4, 32000.00, 34000.00, 20, 42000.00, 7, '[7]');
+
+-- 7. Receiving (update outlet_id lama + tambah transaksi receiving multi-bulan & multi-outlet)
+UPDATE receiving SET outlet_id = 1 WHERE outlet_id IS NULL;
+
+INSERT IGNORE INTO `receiving` (`receiving_id`, `pop_receipt_number`, `pop_type`, `receipt_date`, `po_number`, `item_number`, `item_description`, `qty_shipped`, `qty_invoiced`, `u_of_m`, `unit_cost`, `extended_cost`, `vendor_id`, `vendor_name`, `posting_status`, `posted_user_id`, `item_class_code`, `clas_flag`, `item_category`, `qty_uom`, `outlet`, `qty_return`, `outlet_id`) VALUES
+(7, '2608SH0000010001', 'Shipment/Invoice', '2026-08-03', '2608PO0000101', 'ITM-001', 'Beras Premium', 100.0000, 100.0000, 'KG', 15500.00, 1550000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'MBG', 1.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(8, '2608SH0000010002', 'Shipment/Invoice', '2026-08-04', '2608PO0000102', 'ITM-002', 'Sirup Vanilla', 12.0000, 12.0000, 'BOX', 85000.00, 1020000.00, 'V002', 'CV Rasa Sentosa', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'Beverage', 12.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(9, '2608SH0000010003', 'Shipment/Invoice', '2026-08-05', '2608PO0000103', 'ITM-003', 'Gelas Plastik 16oz', 500.0000, 500.0000, 'PCS', 550.00, 275000.00, 'V003', 'PT Kemasan Prima', 'Posted', 'dayendels', 'SUPPLIES', 'NON FOOD', 'Packaging', 1000.0000, 'Outlet Bekasi Barat hiu', 0.0000, 2),
+(10, '2608SH0000010004', 'Shipment/Invoice', '2026-08-05', '2608PO0000104', 'ITM-004', 'Biji Kopi Arabica 1Kg', 20.0000, 20.0000, 'KG', 125000.00, 2500000.00, 'V004', 'PT Kopi Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'Beverage', 1.0000, 'Outlet Bandung', 0.0000, 3),
+(11, '2608SH0000010005', 'Shipment/Invoice', '2026-08-06', '2608PO0000105', 'ITM-007', 'Gula Pasir 1 Kg', 40.0000, 40.0000, 'PACK', 14500.00, 580000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'MBG', 20.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(12, '2610SH0000010006', 'Shipment/Invoice', '2026-10-08', '2610PO0000201', 'ITM-001', 'Beras Premium', 80.0000, 80.0000, 'KG', 15500.00, 1240000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'auditor_hiro', 'RAW MATERIAL', 'FOOD', 'MBG', 1.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(13, '2610SH0000010007', 'Shipment/Invoice', '2026-10-12', '2610PO0000202', 'ITM-008', 'Salmon Trout Fillet', 35.0000, 35.0000, 'KG', 210000.00, 7350000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'auditor_hiro', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 10.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(14, '2610SH0000010008', 'Shipment/Invoice', '2026-10-15', '2610PO0000203', 'ITM-010', 'Kani Stick (Imitation Crab)', 25.0000, 25.0000, 'PACK', 40000.00, 1000000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'auditor_hiro', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 20.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(15, '2611SH0000010009', 'Shipment/Invoice', '2026-11-04', '2611PO0000301', 'ITM-001', 'Beras Premium', 120.0000, 120.0000, 'KG', 15500.00, 1860000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'MBG', 1.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(16, '2611SH0000010010', 'Shipment/Invoice', '2026-11-07', '2611PO0000302', 'ITM-008', 'Salmon Trout Fillet', 45.0000, 45.0000, 'KG', 210000.00, 9450000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'dayendels', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 10.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(17, '2611SH0000010011', 'Shipment/Invoice', '2026-11-10', '2611PO0000303', 'ITM-016', 'Ocha Green Tea Leaves 1Kg', 15.0000, 15.0000, 'PACK', 88000.00, 1320000.00, 'V005', 'PT Teh Matcha Jaya', 'Posted', 'dayendels', 'BEVERAGE', 'FOOD', 'Beverage', 10.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(18, '2611SH0000010012', 'Shipment/Invoice', '2026-11-14', '2611PO0000304', 'ITM-008', 'Salmon Trout Fillet', 30.0000, 30.0000, 'KG', 210000.00, 6300000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'auditor_hiro', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 10.0000, 'Sushi Hiro Senopati', 0.0000, 5),
+(19, '2611SH0000010013', 'Shipment/Invoice', '2026-11-18', '2611PO0000305', 'ITM-014', 'Avocado Hass Import', 20.0000, 20.0000, 'KG', 75000.00, 1500000.00, 'V006', 'PT Segar Buah Indo', 'Posted', 'auditor_hiro', 'PRODUCE', 'FOOD', 'Fresh Seafood & Fish', 5.0000, 'Sushi Hiro Senopati', 0.0000, 5),
+(20, '2611SH0000010014', 'Shipment/Invoice', '2026-11-22', '2611PO0000306', 'ITM-018', 'Takeaway Sushi Roll Box', 400.0000, 400.0000, 'PCS', 1950.00, 780000.00, 'V003', 'PT Kemasan Prima', 'Posted', 'dayendels', 'SUPPLIES', 'NON FOOD', 'Takeaway Packaging', 200.0000, 'Sushi Hiro PIK Pantjoran', 0.0000, 6),
+(21, '2612SH0000010015', 'Shipment/Invoice', '2026-12-03', '2612PO0000401', 'ITM-001', 'Beras Premium', 90.0000, 90.0000, 'KG', 15500.00, 1395000.00, 'V001', 'PT Pangan Nusantara', 'Posted', 'dayendels', 'RAW MATERIAL', 'FOOD', 'MBG', 1.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(22, '2612SH0000010016', 'Shipment/Invoice', '2026-12-06', '2612PO0000402', 'ITM-008', 'Salmon Trout Fillet', 50.0000, 50.0000, 'KG', 210000.00, 10500000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'dayendels', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 10.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(23, '2612SH0000010017', 'Shipment/Invoice', '2026-12-09', '2612PO0000403', 'ITM-011', 'Roasted Sushi Nori (100 Sheets)', 30.0000, 30.0000, 'PACK', 98000.00, 2940000.00, 'V007', 'PT Lautan Nori', 'Posted', 'auditor_hiro', 'DRY GOODS', 'FOOD', 'Rice & Nori', 10.0000, 'Outlet Jakarta Pusat', 0.0000, 1),
+(24, '2612SH0000010018', 'Shipment/Invoice', '2026-12-12', '2612PO0000404', 'ITM-012', 'Kikkoman Soy Sauce 1.8L', 18.0000, 18.0000, 'BOTOL', 70000.00, 1260000.00, 'V008', 'PT Bumbu Asia', 'Posted', 'auditor_hiro', 'CONDIMENT', 'FOOD', 'Sauces & Seasoning', 6.0000, 'Outlet Bekasi Barat hiu', 0.0000, 2),
+(25, '2612SH0000010019', 'Shipment/Invoice', '2026-12-15', '2612PO0000405', 'ITM-016', 'Ocha Green Tea Leaves 1Kg', 20.0000, 20.0000, 'PACK', 88000.00, 1760000.00, 'V005', 'PT Teh Matcha Jaya', 'Posted', 'dayendels', 'BEVERAGE', 'FOOD', 'Beverage', 10.0000, 'Outlet Bandung', 0.0000, 3),
+(26, '2612SH0000010020', 'Shipment/Invoice', '2026-12-18', '2612PO0000406', 'ITM-019', 'Unagi Kabayaki Roasted Eel', 25.0000, 25.0000, 'KG', 275000.00, 6875000.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'dayendels', 'SUSHI GRADE', 'FOOD', 'Fresh Seafood & Fish', 10.0000, 'Sushi Hiro PIK Pantjoran', 0.0000, 6);
+
+-- 8. Sales (update outlet_id lama + tambah transaksi sales Okt/Nov/Des 2026 di berbagai outlet)
+UPDATE sales SET outlet_id = 1 WHERE outlet_id IS NULL;
+
+INSERT IGNORE INTO `sales` (`sales_id`, `no_invoice`, `item_number`, `item_description`, `quantity`, `unit_price`, `extended_price`, `tanggal`, `outlet_id`) VALUES
+(108, 'SHJP26100001', 'SH00580', 'GOHAN', 4, 12.00, 48.00, '2026-10-10', 1),
+(109, 'SHJP26100001', 'SH00295', 'SHIOK MAKI', 2, 168.00, 336.00, '2026-10-10', 1),
+(110, 'SHJP26100002', 'SH00265', 'SALMON MAKI', 5, 48.00, 240.00, '2026-10-14', 1),
+(111, 'SHJP26100002', 'SH00008', 'KANI SALAD', 6, 45.00, 270.00, '2026-10-14', 1),
+(112, 'SHJP26100003', 'SH00477', 'ICED OCHA', 10, 15.00, 150.00, '2026-10-20', 1),
+(113, 'SHJP26110001', 'SH00580', 'GOHAN', 3, 12.00, 36.00, '2026-11-05', 1),
+(114, 'SHJP26110001', 'SH00295', 'SHIOK MAKI', 2, 168.00, 336.00, '2026-11-05', 1),
+(115, 'SHJP26110002', 'SH00265', 'SALMON MAKI', 6, 48.00, 288.00, '2026-11-12', 1),
+(116, 'SHJP26110002', 'SH00477', 'ICED OCHA', 8, 15.00, 120.00, '2026-11-12', 1),
+(117, 'SHJP26110003', 'SH00478', 'HOT OCHA', 4, 15.00, 60.00, '2026-11-18', 1),
+(118, 'SHJP26110004', 'SH00288', 'SALMON MENTAI ROLL', 10, 120.00, 1200.00, '2026-11-22', 1),
+(119, 'SHJP26110004', 'SH00008', 'KANI SALAD', 5, 45.00, 225.00, '2026-11-22', 1),
+(120, 'SHSN26110001', 'SH00288', 'SALMON MENTAI ROLL', 8, 120.00, 960.00, '2026-11-15', 5),
+(121, 'SHSN26110001', 'SH00072', 'SALMON AVOCADO SALAD SESAME DRESSING', 6, 70.00, 420.00, '2026-11-15', 5),
+(122, 'SHJP26120001', 'SH00580', 'GOHAN', 5, 12.00, 60.00, '2026-12-04', 1),
+(123, 'SHJP26120001', 'SH00295', 'SHIOK MAKI', 2, 168.00, 336.00, '2026-12-04', 1),
+(124, 'SHJP26120002', 'SH00265', 'SALMON MAKI', 4, 48.00, 192.00, '2026-12-08', 1),
+(125, 'SHJP26120002', 'SH00477', 'ICED OCHA', 12, 15.00, 180.00, '2026-12-08', 1),
+(126, 'SHJP26120003', 'SH00288', 'SALMON MENTAI ROLL', 6, 120.00, 720.00, '2026-12-12', 1),
+(127, 'SHJP26120003', 'SH00446', 'HOKKAIDO MILK PUDDING', 8, 28.00, 224.00, '2026-12-12', 1),
+(128, 'SHBB26120001', 'SH00008', 'KANI SALAD', 4, 45.00, 180.00, '2026-12-14', 2),
+(129, 'SHBB26120001', 'SH00032', 'TIGER ROLL CHEESE', 3, 130.00, 390.00, '2026-12-14', 2),
+(130, 'SHBD26120001', 'SH00477', 'ICED OCHA', 10, 15.00, 150.00, '2026-12-16', 3),
+(131, 'SHPI26120001', 'SH00530', 'SUSHI ROLL BOX', 25, 5.00, 125.00, '2026-12-19', 6);
+
+-- 9. Resep bahan baku menu Sushi Hiro terhubung ke item sales (waste = (initial - final) / initial * 100)
+INSERT IGNORE INTO `resep` (`resep_id`, `item_resep_code`, `resep_desc`, `item_id`, `final_weight`, `initial_weight`, `waste`, `uom_id`) VALUES
+(2, 'SH00580', 'GOHAN', 1, 1.8000, 2.0000, 10.00, 2),
+(3, 'SH00295', 'SHIOK MAKI', 1, 2.5000, 3.0000, 16.67, 2),
+(4, 'SH00265', 'SALMON MAKI', 9, 1.6000, 2.0000, 20.00, 2),
+(5, 'SH00288', 'SALMON MENTAI ROLL', 9, 1.8000, 2.2500, 20.00, 2),
+(6, 'SH00072', 'SALMON AVOCADO SALAD SESAME DRESSING', 15, 1.2000, 1.5000, 20.00, 2),
+(7, 'SH00008', 'KANI SALAD', 11, 0.9000, 1.0000, 10.00, 5),
+(8, 'SH00477', 'ICED OCHA', 17, 0.4500, 0.5000, 10.00, 5),
+(9, 'SH00478', 'HOT OCHA', 17, 0.4500, 0.5000, 10.00, 5),
+(10, 'SH00446', 'HOKKAIDO MILK PUDDING', 18, 0.8500, 1.0000, 15.00, 3),
+(11, 'SH00032', 'TIGER ROLL CHEESE', 12, 0.9000, 1.0000, 10.00, 5),
+(12, 'SH00530', 'SUSHI ROLL BOX', 19, 1.0000, 1.0000, 0.00, 1),
+(13, 'SH00063', 'MISO SOUP', 21, 0.4500, 0.5000, 10.00, 5),
+(14, 'SH00365', 'YASAI TEMPURA', 22, 0.8000, 1.0000, 20.00, 5);
+
+-- 10. Stock on Hand (soh): lengkapi seluruh outlet + baris default 0 qty (termasuk untuk test Stock Out warning)
+INSERT IGNORE INTO `soh` (`item_id`, `outlet_id`, `qty`, `date_soh`) VALUES
+(6, 4, 15.00, '2026-12-20'),
+(7, 1, 55.00, '2026-12-20'),
+(7, 2, 30.00, '2026-12-20'),
+(7, 3, 25.00, '2026-12-20'),
+(8, 2, 0.00, '2026-12-20'),
+(9, 1, 32.00, '2026-12-20'),
+(9, 5, 24.00, '2026-12-20'),
+(9, 6, 18.00, '2026-12-20'),
+(10, 1, 14.00, '2026-12-20'),
+(10, 5, 11.00, '2026-12-20'),
+(11, 1, 22.00, '2026-12-20'),
+(11, 2, 16.00, '2026-12-20'),
+(12, 1, 45.00, '2026-12-20'),
+(12, 2, 28.00, '2026-12-20'),
+(13, 2, 20.00, '2026-12-20'),
+(14, 2, 0.00, '2026-12-20'),
+(15, 5, 15.00, '2026-12-20'),
+(16, 5, 9.00, '2026-12-20'),
+(17, 1, 18.00, '2026-12-20'),
+(17, 3, 22.00, '2026-12-20'),
+(18, 3, 36.00, '2026-12-20'),
+(19, 6, 350.00, '2026-12-20'),
+(20, 6, 20.00, '2026-12-20'),
+(21, 4, 15.00, '2026-12-20'),
+(22, 7, 0.00, '2026-12-20');
+
+-- 11. Audit Visit (riwayat Agustus, Oktober, dan November 2026; Desember 2026 siap diaudit live!)
+-- Rumus: soh_system = (end_balance + receiving) - (sales + qty_pemakaian + qty_waste)
+--        audit_qty  = Qty Stock on Hand (soh.qty)
+--        Variance (di UI & Report) = audit_qty - soh_system
+INSERT IGNORE INTO `audit_visit` (`audit_id`, `outlet_id`, `item_number`, `periode_bulan`, `periode_start`, `periode_end`, `end_balance`, `receiving`, `sales`, `qty_pemakaian`, `qty_waste`, `soh_system`, `audit_qty`) VALUES
+-- Periode Agustus 2026
+(1, 1, 'ITM-001', '2026-08-01', '2026-08-01', '2026-08-31', 40.0000, 100.0000, 16.0000, 70.0000, 2.5000, 51.5000, 50.0000),
+(2, 1, 'ITM-002', '2026-08-01', '2026-08-01', '2026-08-31', 10.0000, 12.0000, 4.0000, 5.0000, 1.0000, 12.0000, 12.0000),
+(3, 2, 'ITM-003', '2026-08-01', '2026-08-01', '2026-08-31', 120.0000, 500.0000, 0.0000, 100.0000, 10.0000, 510.0000, 500.0000),
+(4, 3, 'ITM-004', '2026-08-01', '2026-08-01', '2026-08-31', 8.0000, 20.0000, 0.0000, 14.0000, 1.5000, 12.5000, 12.0000),
+-- Periode Oktober 2026
+(5, 1, 'ITM-001', '2026-10-01', '2026-10-01', '2026-10-31', 35.0000, 80.0000, 14.0000, 48.0000, 3.0000, 50.0000, 50.0000),
+(6, 1, 'ITM-008', '2026-10-01', '2026-10-01', '2026-10-31', 12.0000, 35.0000, 10.0000, 5.5000, 1.5000, 30.0000, 32.0000),
+(7, 1, 'ITM-010', '2026-10-01', '2026-10-01', '2026-10-31', 10.0000, 25.0000, 6.0000, 6.0000, 0.5000, 22.5000, 22.0000),
+-- Periode November 2026 (otomatis mengisi End Balance saat Audit Desember 2026 dibuka)
+(8, 1, 'ITM-001', '2026-11-01', '2026-11-01', '2026-11-30', 50.0000, 120.0000, 12.0000, 103.0000, 4.0000, 51.0000, 50.0000),
+(9, 1, 'ITM-008', '2026-11-01', '2026-11-01', '2026-11-30', 32.0000, 45.0000, 34.5000, 8.5000, 1.5000, 32.5000, 32.0000),
+(10, 1, 'ITM-016', '2026-11-01', '2026-11-01', '2026-11-30', 12.0000, 15.0000, 6.0000, 2.5000, 0.5000, 18.0000, 18.0000),
+(11, 5, 'ITM-014', '2026-11-01', '2026-11-01', '2026-11-30', 8.0000, 20.0000, 9.0000, 3.0000, 0.5000, 15.5000, 15.0000),
+(12, 6, 'ITM-018', '2026-11-01', '2026-11-01', '2026-11-30', 50.0000, 400.0000, 0.0000, 90.0000, 5.0000, 355.0000, 350.0000),
+(13, 4, 'ITM-005', '2026-11-01', '2026-11-01', '2026-11-30', 12.0000, 0.0000, 0.0000, 4.5000, 0.5000, 7.0000, 7.0000),
+(14, 5, 'ITM-008', '2026-11-01', '2026-11-01', '2026-11-30', 20.0000, 30.0000, 18.0000, 6.5000, 1.0000, 24.5000, 24.0000);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

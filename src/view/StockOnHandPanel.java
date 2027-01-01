@@ -5,7 +5,10 @@ import dao.OutletDAO;
 import dao.StockOnHandDAO;
 import java.awt.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.MasterItem;
@@ -14,7 +17,7 @@ import model.StockOnHand;
 import util.*;
 
 /**
- * Modul Stock on Hand (meniru page/soh.php).
+ * Modul Stock on Hand dengan mekanisme Stock In (+ qty) dan Stock Out (- qty).
  */
 public class StockOnHandPanel extends JPanel implements Refreshable {
 
@@ -23,22 +26,33 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
     private final OutletDAO outletDao = new OutletDAO();
 
     private final JComboBox<ComboItem> cbItem = Theme.comboBox();
-    private final JTextField txtItemDesc = Theme.readOnlyField("Auto-fill item description based on item number");
+    private final JTextField txtItemDesc = Theme.readOnlyField("Terisi otomatis sesuai nomor item");
     private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
-    private final JTextField txtQty = Theme.textField("Qty SoH");
+    private final JRadioButton rbStockIn = new JRadioButton("Transfer In (+)", true);
+    private final JRadioButton rbStockOut = new JRadioButton("Transfer Out (-)");
+    private final JTextField txtCurrentQty = Theme.readOnlyField("0");
+    private final JTextField txtQty = Theme.numericField("Masukkan qty Transfer In / Out");
+    private final JButton btnSubmit = Theme.primaryButton("+ Proses Transfer In");
+    private final boolean staffOutlet = SessionManager.get().isStaffOutlet();
     private final JPanel duplicateAlert = Theme.warningBanner("");
+    private final JTextArea txtStockOutWarning = new JTextArea();
+    private final JPanel stockOutWarning = buildStockOutWarningBanner();
 
-    private final JTextField txtSearch = Theme.textField("Search item, outlet...");
+    private final JTextField txtSearch = Theme.textField("Cari item, outlet...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
 
     private List<StockOnHand> currentRows = java.util.Collections.emptyList();
+    private final Map<Integer, MasterItem> masterItemsById = new LinkedHashMap<>();
+    private List<Outlet> allOutlets = new ArrayList<>();
     private int currentPage = 1;
     private int perPage = 50;
     private String currentSearch = "";
+    private boolean updatingDropdowns = false;
+    private boolean stockOutBlocked = false;
 
     public StockOnHandPanel() {
         setLayout(new BorderLayout());
@@ -52,7 +66,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Stock on Hand"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Manage Stock on Hand"));
+        titleBlock.add(Theme.pageSubtitle("Kelola penambahan (Transfer In) dan pengurangan (Transfer Out) stok per item dan outlet."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(14));
 
@@ -60,25 +74,56 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         duplicateAlert.setVisible(false);
         duplicateAlert.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
         content.add(duplicateAlert);
-        content.add(Box.createVerticalStrut(10));
+        content.add(Box.createVerticalStrut(8));
 
-        // Registration Card
+        // Registration / Transfer In & Transfer Out Card
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("+ New SoH Registration", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("Transfer In / Transfer Out", null), BorderLayout.NORTH);
+
+        JPanel formBody = new JPanel(new BorderLayout(0, 8));
+        formBody.setBackground(Color.WHITE);
+        formBody.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+
+        stockOutWarning.setVisible(false);
+        formBody.add(stockOutWarning, BorderLayout.NORTH);
+
+        ButtonGroup modeGroup = new ButtonGroup();
+        modeGroup.add(rbStockIn);
+        modeGroup.add(rbStockOut);
+        rbStockIn.setOpaque(false);
+        rbStockIn.setFont(Theme.font(Font.BOLD, 13));
+        rbStockIn.setForeground(Theme.SUCCESS_TEXT);
+        rbStockOut.setOpaque(false);
+        rbStockOut.setFont(Theme.font(Font.BOLD, 13));
+        rbStockOut.setForeground(Theme.DANGER_DARK);
+
+        JPanel modePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 4));
+        modePanel.setBackground(Theme.BG_CARD_HEADER);
+        modePanel.setBorder(BorderFactory.createLineBorder(Theme.BORDER_INPUT, 1));
+        modePanel.setPreferredSize(new Dimension(180, 36));
+        modePanel.add(rbStockIn);
+        modePanel.add(rbStockOut);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setBackground(Color.WHITE);
-        grid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
-        addPair(grid, 0, "Item Number", cbItem, "Item Description", txtItemDesc);
-        addPair(grid, 1, "Outlet", cbOutlet, "Qty SoH", txtQty);
+        Theme.addFormPair(grid, 0, "Nomor Item", cbItem, "Deskripsi Item", txtItemDesc);
+        if (staffOutlet) {
+            Theme.addFormPair(grid, 1, "Tipe Transaksi", modePanel, "Stok Saat Ini (SOH)", txtCurrentQty);
+            addSingle(grid, 2, "Qty Transaksi", txtQty);
+        } else {
+            Theme.addFormPair(grid, 1, "Outlet", cbOutlet, "Tipe Transaksi", modePanel);
+            Theme.addFormPair(grid, 2, "Stok Saat Ini (SOH)", txtCurrentQty, "Qty Transaksi", txtQty);
+        }
 
-        JButton btnAdd = Theme.primaryButton("+ Add Stock on Hand");
+        btnSubmit.setPreferredSize(new Dimension(185, 38));
         GridBagConstraints bg = new GridBagConstraints();
-        bg.gridx = 0; bg.gridy = 4; bg.gridwidth = 2; bg.anchor = GridBagConstraints.EAST;
-        bg.insets = new Insets(10, 8, 4, 8);
-        grid.add(btnAdd, bg);
-        regCard.add(grid, BorderLayout.CENTER);
+        bg.gridx = 0; bg.gridy = 6; bg.gridwidth = 2; bg.anchor = GridBagConstraints.EAST;
+        bg.insets = new Insets(10, 8, 2, 8);
+        grid.add(btnSubmit, bg);
+
+        formBody.add(grid, BorderLayout.CENTER);
+        regCard.add(formBody, BorderLayout.CENTER);
         content.add(regCard);
         content.add(Box.createVerticalStrut(18));
 
@@ -88,7 +133,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Stock on Hand List");
+        JLabel tblTitle = new JLabel("Daftar Stock on Hand");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -124,7 +169,7 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "SOH ID", "Item Number", "Item Description", "Outlet", "Qty", "Actions"
+                "ID SOH", "Nomor Item", "Deskripsi Item", "Outlet", "Qty", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 5; }
         };
@@ -142,10 +187,32 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
         cbItem.addActionListener(e -> {
+            if (updatingDropdowns) return;
             ComboItem sel = (ComboItem) cbItem.getSelectedItem();
-            txtItemDesc.setText(sel != null && sel.getValue() > 0 ? sel.getExtra1() : "");
+            int itemId = sel != null ? sel.getValue() : -1;
+            txtItemDesc.setText(itemId > 0 ? sel.getExtra1() : "");
+            if (!staffOutlet) {
+                updatingDropdowns = true;
+                try {
+                    ComboItem prevOut = (ComboItem) cbOutlet.getSelectedItem();
+                    int prevOutId = prevOut != null ? prevOut.getValue() : -1;
+                    populateOutletComboForItem(cbOutlet, itemId, prevOutId);
+                } finally {
+                    updatingDropdowns = false;
+                }
+            }
+            updateCurrentStockState();
         });
-        btnAdd.addActionListener(e -> handleAdd());
+        cbOutlet.addActionListener(e -> {
+            if (!updatingDropdowns) updateCurrentStockState();
+        });
+        rbStockIn.addActionListener(e -> updateCurrentStockState());
+        rbStockOut.addActionListener(e -> updateCurrentStockState());
+        btnSubmit.addActionListener(e -> handleSubmit());
+        txtQty.addActionListener(e -> {
+            if (!stockOutBlocked) handleSubmit();
+        });
+
         btnFilter.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
         txtSearch.addActionListener(e -> { currentSearch = txtSearch.getText().trim(); currentPage = 1; loadTable(); });
         btnReset.addActionListener(e -> { txtSearch.setText(""); currentSearch = ""; currentPage = 1; loadTable(); });
@@ -157,20 +224,17 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         refreshData();
     }
 
-    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
+    private void addSingle(JPanel grid, int row, String label, JComponent field) {
         GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = row * 2;
+        g.gridwidth = 2;
         g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
-        grid.add(c1, g);
-        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
-        grid.add(Theme.fieldLabel(l2), g);
-        g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
-        grid.add(c2, g);
+        g.insets = new Insets(6, 8, 2, 8);
+        grid.add(Theme.fieldLabel(label), g);
+        g.gridy++;
+        g.insets = new Insets(0, 8, 6, 8);
+        grid.add(field, g);
     }
 
     @Override
@@ -178,41 +242,146 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         duplicateAlert.setVisible(false);
         loadDropdowns();
         loadTable();
+        updateCurrentStockState();
     }
 
     private void loadDropdowns() {
+        updatingDropdowns = true;
         try {
+            ComboItem prevItem = (ComboItem) cbItem.getSelectedItem();
+            ComboItem prevOut = staffOutlet ? null : (ComboItem) cbOutlet.getSelectedItem();
+            int prevItemId = prevItem != null ? prevItem.getValue() : -1;
+            int prevOutId = prevOut != null ? prevOut.getValue() : -1;
+
             cbItem.removeAllItems();
-            cbItem.addItem(new ComboItem(-1, "-- Select Item Number --"));
+            cbItem.addItem(new ComboItem(-1, "-- Pilih Nomor Item --"));
+            masterItemsById.clear();
             for (MasterItem m : itemDao.findAllOrderByNumber()) {
-                cbItem.addItem(new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc()));
+                masterItemsById.put(m.getItemId(), m);
+                ComboItem ci = new ComboItem(m.getItemId(), m.getItemNumber(), m.getItemDesc());
+                cbItem.addItem(ci);
+                if (m.getItemId() == prevItemId) {
+                    cbItem.setSelectedItem(ci);
+                    txtItemDesc.setText(m.getItemDesc());
+                }
             }
-            cbOutlet.removeAllItems();
-            cbOutlet.addItem(new ComboItem(-1, "-- Select Outlet --"));
-            for (Outlet o : outletDao.findAllOrderByName()) {
-                cbOutlet.addItem(new ComboItem(o.getOutletId(), o.getOutletName()));
+            if (cbItem.getSelectedIndex() <= 0) {
+                txtItemDesc.setText("");
             }
-            txtItemDesc.setText("");
+            if (!staffOutlet) {
+                allOutlets = outletDao.findAllOrderByName();
+                ComboItem selectedItem = (ComboItem) cbItem.getSelectedItem();
+                int selectedItemId = selectedItem != null ? selectedItem.getValue() : -1;
+                populateOutletComboForItem(cbOutlet, selectedItemId, prevOutId);
+            }
         } catch (RuntimeException ex) {
+            Theme.showError(this, ex.getMessage());
+        } finally {
+            updatingDropdowns = false;
+        }
+    }
+
+    private void updateCurrentStockState() {
+        boolean isOut = rbStockOut.isSelected();
+        btnSubmit.setText(isOut ? "- Proses Transfer Out" : "+ Proses Transfer In");
+        btnSubmit.setBackground(isOut ? Theme.DANGER : Theme.PRIMARY);
+
+        ComboItem it = (ComboItem) cbItem.getSelectedItem();
+        ComboItem out = staffOutlet ? null : (ComboItem) cbOutlet.getSelectedItem();
+
+        boolean hasSelection = it != null && it.getValue() > 0
+                && (staffOutlet || (out != null && out.getValue() > 0));
+
+        if (!hasSelection) {
+            txtCurrentQty.setText("");
+            setStockOutLocked(false, null);
+            return;
+        }
+
+        try {
+            int outletId = staffOutlet ? requiredOutletId() : out.getValue();
+            BigDecimal current = staffOutlet
+                    ? dao.findCurrentQtyForOutlet(it.getValue(), outletId)
+                    : dao.findCurrentQty(it.getValue(), outletId);
+            BigDecimal effective = current == null ? BigDecimal.ZERO : current;
+            txtCurrentQty.setText(Fmt.dec2(effective));
+
+            boolean lockOut = isOut && effective.compareTo(BigDecimal.ZERO) <= 0;
+            String itemLabel = it.getLabel();
+            setStockOutLocked(lockOut, itemLabel);
+        } catch (RuntimeException ex) {
+            txtCurrentQty.setText("0");
+            setStockOutLocked(false, null);
             Theme.showError(this, ex.getMessage());
         }
     }
 
+    private JPanel buildStockOutWarningBanner() {
+        JPanel p = new JPanel(new BorderLayout(10, 0));
+        p.setBackground(Theme.WARNING_BG);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.WARNING_BORDER, 1),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        txtStockOutWarning.setFont(Theme.font(Font.BOLD, 12));
+        txtStockOutWarning.setForeground(Theme.WARNING_TEXT);
+        txtStockOutWarning.setLineWrap(true);
+        txtStockOutWarning.setWrapStyleWord(true);
+        txtStockOutWarning.setEditable(false);
+        txtStockOutWarning.setFocusable(false);
+        txtStockOutWarning.setOpaque(false);
+        p.add(txtStockOutWarning, BorderLayout.CENTER);
+        return p;
+    }
+
+    private void setStockOutLocked(boolean locked, String itemLabel) {
+        this.stockOutBlocked = locked;
+        boolean isOut = rbStockOut.isSelected();
+        if (locked) {
+            txtStockOutWarning.setText("Peringatan: Stok item " + itemLabel
+                    + " kosong (0 qty). Fitur Transfer Out tidak dapat digunakan.\n"
+                    + "Input dan tombol proses dinonaktifkan — pilih Transfer In (+) untuk menambah stok atau pilih item lain.");
+            stockOutWarning.setVisible(true);
+            txtQty.setText("");
+            txtQty.putClientProperty("JTextField.placeholderText", "Form dinonaktifkan (stok 0 qty)");
+            txtQty.setEditable(false);
+            txtQty.setEnabled(false);
+            txtQty.setBackground(Theme.BG_READONLY);
+            btnSubmit.setEnabled(false);
+            btnSubmit.setBackground(Theme.BORDER_INPUT);
+            btnSubmit.setForeground(Theme.TEXT_MUTED);
+            btnSubmit.setCursor(Cursor.getDefaultCursor());
+        } else {
+            stockOutWarning.setVisible(false);
+            txtQty.putClientProperty("JTextField.placeholderText", "Masukkan qty Transfer In / Out");
+            txtQty.setEditable(true);
+            txtQty.setEnabled(true);
+            txtQty.setBackground(Color.WHITE);
+            btnSubmit.setEnabled(true);
+            btnSubmit.setBackground(isOut ? Theme.DANGER : Theme.PRIMARY);
+            btnSubmit.setForeground(Color.WHITE);
+            btnSubmit.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        revalidate();
+        repaint();
+    }
+
     private void loadTable() {
         try {
-            int total = dao.count(currentSearch);
+            int total = staffOutlet ? dao.countForOutlet(currentSearch, requiredOutletId()) : dao.count(currentSearch);
             int totalPages = Math.max(1, (int) Math.ceil((double) total / perPage));
             if (currentPage > totalPages) currentPage = totalPages;
             int offset = Math.max(0, (currentPage - 1) * perPage);
 
-            currentRows = dao.findPage(currentSearch, perPage, offset);
+            currentRows = staffOutlet
+                    ? dao.findPageForOutlet(currentSearch, perPage, offset, requiredOutletId())
+                    : dao.findPage(currentSearch, perPage, offset);
             tableModel.setRowCount(0);
             for (StockOnHand s : currentRows) {
                 tableModel.addRow(new Object[]{
                     s.getSohId(), s.getItemNumber(), s.getItemDesc(), s.getOutletName(), Fmt.dec2(s.getQty()), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -226,30 +395,48 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         duplicateAlert.setVisible(true);
     }
 
-    private void handleAdd() {
+    private void handleSubmit() {
+        if (stockOutBlocked) {
+            return;
+        }
         ComboItem it = (ComboItem) cbItem.getSelectedItem();
-        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
-        if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0 || txtQty.getText().trim().isEmpty()) {
-            Theme.showError(this, "Item, Outlet, dan Qty SoH wajib diisi.");
+        ComboItem out = staffOutlet ? null : (ComboItem) cbOutlet.getSelectedItem();
+        if (it == null || it.getValue() <= 0
+                || (!staffOutlet && (out == null || out.getValue() <= 0))
+                || txtQty.getText().trim().isEmpty()) {
+            Theme.showError(this, staffOutlet
+                    ? "Item dan Qty Transaksi wajib diisi."
+                    : "Item, Outlet, dan Qty Transaksi wajib diisi.");
             return;
         }
         try {
-            Integer dupId = dao.findDuplicateSohId(it.getValue(), out.getValue(), null);
-            if (dupId != null) {
-                showDuplicateBanner(dupId);
+            int outletId = staffOutlet ? requiredOutletId() : out.getValue();
+            BigDecimal delta = Fmt.wajibAngka(txtQty.getText(), "Qty Transaksi");
+            if (delta.compareTo(BigDecimal.ZERO) <= 0) {
+                Theme.showError(this, "Qty Transfer In / Transfer Out harus lebih besar dari 0.");
                 return;
             }
             duplicateAlert.setVisible(false);
-            BigDecimal qty = Fmt.parseDecimal(txtQty.getText(), BigDecimal.ZERO);
-            dao.insert(it.getValue(), out.getValue(), qty);
-            cbItem.setSelectedIndex(0);
-            cbOutlet.setSelectedIndex(0);
+            boolean isOut = rbStockOut.isSelected();
+            BigDecimal newQty;
+            if (isOut) {
+                newQty = staffOutlet
+                        ? dao.stockOutForOutlet(it.getValue(), outletId, delta)
+                        : dao.stockOut(it.getValue(), outletId, delta);
+            } else {
+                newQty = staffOutlet
+                        ? dao.stockInForOutlet(it.getValue(), outletId, delta)
+                        : dao.stockIn(it.getValue(), outletId, delta);
+            }
             txtQty.setText("");
             currentPage = 1;
             loadTable();
-            Theme.showSuccess(this, "Data Stock on Hand berhasil disimpan.");
+            updateCurrentStockState();
+            Theme.showSuccess(this, (isOut ? "Transfer Out" : "Transfer In")
+                    + " berhasil diproses. Stok terbaru: " + Fmt.dec2(newQty));
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
+            updateCurrentStockState();
         }
     }
 
@@ -265,42 +452,60 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         }
         JTextField eDesc = Theme.readOnlyField("");
         eDesc.setText(cur.getItemDesc());
+        JComboBox<ComboItem> eOutlet = staffOutlet ? null : Theme.comboBox();
+        if (!staffOutlet) {
+            populateOutletComboForItem(eOutlet, cur.getItemId(), cur.getOutletId());
+        }
         eItem.addActionListener(ev -> {
             ComboItem s = (ComboItem) eItem.getSelectedItem();
-            eDesc.setText(s != null && s.getValue() > 0 ? s.getExtra1() : "");
+            int selItemId = s != null ? s.getValue() : -1;
+            eDesc.setText(selItemId > 0 ? s.getExtra1() : "");
+            if (!staffOutlet) {
+                ComboItem curOut = (ComboItem) eOutlet.getSelectedItem();
+                int curOutId = curOut != null ? curOut.getValue() : -1;
+                populateOutletComboForItem(eOutlet, selItemId, curOutId);
+            }
         });
-
-        JComboBox<ComboItem> eOutlet = Theme.comboBox();
-        for (int i = 0; i < cbOutlet.getItemCount(); i++) {
-            ComboItem ci = cbOutlet.getItemAt(i);
-            eOutlet.addItem(ci);
-            if (ci.getValue() == cur.getOutletId()) eOutlet.setSelectedIndex(i);
-        }
-        JTextField eQty = Theme.textField("Qty SoH");
-        eQty.setText(cur.getQty().toPlainString());
+        JTextField eQty = Theme.numericField("Qty SoH");
+        eQty.setText(Fmt.plainDec(cur.getQty()));
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(520, 170));
-        addPair(grid, 0, "Item Number", eItem, "Item Description", eDesc);
-        addPair(grid, 1, "Outlet", eOutlet, "Qty SoH", eQty);
+        Theme.addFormPair(grid, 0, "Nomor Item", eItem, "Deskripsi Item", eDesc);
+        if (staffOutlet) {
+            addSingle(grid, 1, "Qty SoH", eQty);
+        } else {
+            Theme.addFormPair(grid, 1, "Outlet", eOutlet, "Qty SoH", eQty);
+        }
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Stock on Hand", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
             ComboItem it = (ComboItem) eItem.getSelectedItem();
-            ComboItem out = (ComboItem) eOutlet.getSelectedItem();
-            if (it == null || it.getValue() <= 0 || out == null || out.getValue() <= 0) {
+            ComboItem out = staffOutlet ? null : (ComboItem) eOutlet.getSelectedItem();
+            if (it == null || it.getValue() <= 0
+                    || (!staffOutlet && (out == null || out.getValue() <= 0))) {
                 Theme.showError(this, "Pilih Item dan Outlet yang valid.");
                 return;
             }
-            Integer dupId = dao.findDuplicateSohId(it.getValue(), out.getValue(), cur.getSohId());
+            int outletId = staffOutlet ? requiredOutletId() : out.getValue();
+            Integer dupId = staffOutlet
+                    ? dao.findDuplicateSohIdForOutlet(it.getValue(), outletId, cur.getSohId())
+                    : dao.findDuplicateSohId(it.getValue(), outletId, cur.getSohId());
             if (dupId != null) {
                 showDuplicateBanner(dupId);
                 return;
             }
             duplicateAlert.setVisible(false);
             try {
-                dao.update(cur.getSohId(), it.getValue(), out.getValue(), Fmt.parseDecimal(eQty.getText(), BigDecimal.ZERO));
+                if (staffOutlet) {
+                    dao.updateForOutlet(cur.getSohId(), it.getValue(), outletId,
+                            Fmt.wajibAngka(eQty.getText(), "Qty SoH"));
+                } else {
+                    dao.update(cur.getSohId(), it.getValue(), outletId,
+                            Fmt.wajibAngka(eQty.getText(), "Qty SoH"));
+                }
                 loadTable();
+                updateCurrentStockState();
                 Theme.showSuccess(this, "Data Stock on Hand berhasil diperbarui.");
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
@@ -313,12 +518,44 @@ public class StockOnHandPanel extends JPanel implements Refreshable {
         StockOnHand cur = currentRows.get(row);
         if (Theme.confirmDelete(this, "SOH #" + cur.getSohId() + " (" + cur.getItemNumber() + " - " + cur.getOutletName() + ")")) {
             try {
-                dao.delete(cur.getSohId());
+                if (staffOutlet) {
+                    dao.deleteForOutlet(cur.getSohId(), requiredOutletId());
+                } else {
+                    dao.delete(cur.getSohId());
+                }
                 loadTable();
+                updateCurrentStockState();
                 Theme.showSuccess(this, "Data Stock on Hand berhasil dihapus.");
             } catch (RuntimeException ex) {
                 Theme.showError(this, ex.getMessage());
             }
         }
+    }
+
+    private void populateOutletComboForItem(JComboBox<ComboItem> target, int itemId, int preferredOutletId) {
+        target.removeAllItems();
+        target.addItem(new ComboItem(-1, "-- Pilih Outlet --"));
+        if (itemId <= 0) {
+            return;
+        }
+        MasterItem mi = masterItemsById.get(itemId);
+        List<Integer> allowedIds = mi != null ? mi.getOutletIds() : java.util.Collections.emptyList();
+        for (Outlet o : allOutlets) {
+            if (allowedIds.contains(o.getOutletId())) {
+                ComboItem co = new ComboItem(o.getOutletId(), o.getOutletName());
+                target.addItem(co);
+                if (o.getOutletId() == preferredOutletId) {
+                    target.setSelectedItem(co);
+                }
+            }
+        }
+    }
+
+    private int requiredOutletId() {
+        Integer outletId = SessionManager.get().getOutletId();
+        if (outletId == null || outletId <= 0) {
+            throw new IllegalStateException("Akun Staff Outlet belum memiliki outlet yang valid.");
+        }
+        return outletId;
     }
 }

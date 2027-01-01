@@ -92,4 +92,8 @@ public class Receiving {
 
     public BigDecimal getQtyReturn() { return qtyReturn; }
     public void setQtyReturn(BigDecimal qtyReturn) { this.qtyReturn = qtyReturn; }
+
+    private Integer outletId;
+    public Integer getOutletId() { return outletId; }
+    public void setOutletId(Integer outletId) { this.outletId = outletId; }
 }

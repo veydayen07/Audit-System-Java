@@ -6,6 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import model.AuditVisit;
+import static util.Fmt.nonNull;
 
 public class AuditDAO {
 
@@ -73,9 +74,6 @@ public class AuditDAO {
         String sqlOutlet = "SELECT audit_qty FROM audit_visit "
                 + "WHERE outlet_id = ? AND item_number = ? AND periode_bulan = ? "
                 + "ORDER BY audit_id DESC LIMIT 1";
-        String sqlAny = "SELECT audit_qty FROM audit_visit "
-                + "WHERE item_number = ? AND periode_bulan = ? "
-                + "ORDER BY audit_id DESC LIMIT 1";
         try (Connection c = DBConnection.connect()) {
             if (outletId > 0) {
                 try (PreparedStatement ps = c.prepareStatement(sqlOutlet)) {
@@ -89,68 +87,48 @@ public class AuditDAO {
                     }
                 }
             }
-            try (PreparedStatement ps = c.prepareStatement(sqlAny)) {
-                ps.setString(1, itemNumber);
-                ps.setDate(2, prevPeriodeBulan);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return rs.getBigDecimal("audit_qty");
-                    }
-                }
-            }
             return null;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil End Balance sebelumnya: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil End Balance sebelumnya: " + DBConnection.pesanError(e), e);
         }
     }
 
-    public BigDecimal sumReceivingByItemNumber(String itemNumber) {
-        String sql = "SELECT COALESCE(SUM(qty_shipped), 0) AS total FROM receiving WHERE item_number = ?";
+    public BigDecimal sumReceivingByItemNumber(String itemNumber, int outletId, Date mulai, Date akhir) {
+        String sql = "SELECT COALESCE(SUM(qty_shipped), 0) AS total FROM receiving "
+                + "WHERE item_number = ? AND outlet_id = ? AND receipt_date BETWEEN ? AND ?";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, itemNumber);
+            ps.setInt(2, outletId);
+            ps.setDate(3, mulai);
+            ps.setDate(4, akhir);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? nonNull(rs.getBigDecimal("total")) : BigDecimal.ZERO;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Receiving: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung Receiving: " + DBConnection.pesanError(e), e);
         }
     }
 
-    public BigDecimal sumRecipeExtQtyByItemNumber(String itemNumber) {
+    public BigDecimal sumRecipeExtQtyByItemNumber(String itemNumber, int outletId, Date mulai, Date akhir) {
         String sql = "SELECT COALESCE(SUM(COALESCE(s.total_qty, 0) * r.initial_weight), 0) AS total_ext_qty "
                 + "FROM resep r "
                 + "INNER JOIN master_item mi ON r.item_id = mi.item_id "
-                + "LEFT JOIN (SELECT item_number, SUM(quantity) AS total_qty FROM sales GROUP BY item_number) s "
+                + "LEFT JOIN (SELECT item_number, SUM(quantity) AS total_qty FROM sales "
+                + "WHERE outlet_id = ? AND tanggal BETWEEN ? AND ? GROUP BY item_number) s "
                 + "ON r.item_resep_code = s.item_number "
                 + "WHERE mi.item_number = ?";
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, itemNumber);
+            ps.setInt(1, outletId);
+            ps.setDate(2, mulai);
+            ps.setDate(3, akhir);
+            ps.setString(4, itemNumber);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? nonNull(rs.getBigDecimal("total_ext_qty")) : BigDecimal.ZERO;
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Sales dari Recipe: " + e.getMessage(), e);
-        }
-    }
-
-    public BigDecimal sumMovementByItemAndPeriod(String itemNumber, String remark, Date periodeStart, Date periodeEnd) {
-        String sql = "SELECT COALESCE(SUM(m.qty), 0) AS total "
-                + "FROM movement m "
-                + "INNER JOIN master_item mi ON m.item_id = mi.item_id "
-                + "WHERE mi.item_number = ? AND m.remark = ? AND m.start_date <= ? AND m.end_date >= ?";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, itemNumber);
-            ps.setString(2, remark);
-            ps.setDate(3, periodeEnd);
-            ps.setDate(4, periodeStart);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? nonNull(rs.getBigDecimal("total")) : BigDecimal.ZERO;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghitung Movement (" + remark + "): " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghitung Sales dari Recipe: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -162,10 +140,6 @@ public class AuditDAO {
                 + "INNER JOIN master_item mi ON s.item_id = mi.item_id "
                 + "WHERE s.outlet_id = ? AND mi.item_number = ? "
                 + "ORDER BY s.soh_id DESC LIMIT 1";
-        String sqlAny = "SELECT s.qty FROM soh s "
-                + "INNER JOIN master_item mi ON s.item_id = mi.item_id "
-                + "WHERE mi.item_number = ? "
-                + "ORDER BY s.soh_id ASC LIMIT 1";
         try (Connection c = DBConnection.connect()) {
             if (outletId > 0) {
                 try (PreparedStatement ps = c.prepareStatement(sqlOutlet)) {
@@ -178,17 +152,9 @@ public class AuditDAO {
                     }
                 }
             }
-            try (PreparedStatement ps = c.prepareStatement(sqlAny)) {
-                ps.setString(1, itemNumber);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return nonNull(rs.getBigDecimal("qty"));
-                    }
-                }
-            }
-            return BigDecimal.ZERO;
+            return null;
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengambil qty SOH: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengambil qty SOH: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -213,7 +179,7 @@ public class AuditDAO {
             ps.setBigDecimal(12, a.getAuditQty());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menyimpan Audit: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menyimpan Audit: " + DBConnection.pesanError(e), e);
         }
     }
 
@@ -223,20 +189,16 @@ public class AuditDAO {
             ps.setInt(1, auditId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Audit: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Audit: " + DBConnection.pesanError(e), e);
         }
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         for (int i = 1; i <= 5; i++) {
             ps.setString(i, pat);
         }
         return 6;
-    }
-
-    private BigDecimal nonNull(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v;
     }
 
     private AuditVisit map(ResultSet rs) throws SQLException {

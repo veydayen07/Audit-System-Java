@@ -15,13 +15,13 @@ public class MasterItemDAO {
             + "m.purch_uom_id, pu.uom_name AS purch_uom_name, "
             + "m.qty_purch_uom, m.standart_cost, m.current_cost, m.price_list, "
             + "m.item_category_id, cat.item_category_name, "
-            + "m.outlet_id, o.outlet_name "
+            + "m.outlet_id, COALESCE(GROUP_CONCAT(o.outlet_name ORDER BY o.outlet_name SEPARATOR ', '), '') AS outlet_name "
             + "FROM master_item m "
             + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
             + "LEFT JOIN uom bu ON m.base_uom_id = bu.uom_id "
             + "LEFT JOIN uom pu ON m.purch_uom_id = pu.uom_id "
             + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
-            + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id ";
+            + "LEFT JOIN outlet o ON JSON_CONTAINS(m.outlet_id, CAST(o.outlet_id AS JSON)) ";
 
     private static final String WHERE_SEARCH =
             "WHERE m.item_number LIKE ? OR m.item_desc LIKE ? OR c.itemclass_name LIKE ? "
@@ -29,10 +29,10 @@ public class MasterItemDAO {
 
     public int count(String search) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = "SELECT COUNT(*) AS total FROM master_item m "
+        String sql = "SELECT COUNT(DISTINCT m.item_id) AS total FROM master_item m "
                 + "LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id "
                 + "LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id "
-                + "LEFT JOIN outlet o ON m.outlet_id = o.outlet_id "
+                + "LEFT JOIN outlet o ON JSON_CONTAINS(m.outlet_id, CAST(o.outlet_id AS JSON)) "
                 + (hasSearch ? WHERE_SEARCH : "");
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -49,7 +49,7 @@ public class MasterItemDAO {
 
     public List<MasterItem> findPage(String search, int limit, int offset) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "GROUP BY m.item_id ORDER BY m.item_id DESC LIMIT ? OFFSET ?";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -72,7 +72,7 @@ public class MasterItemDAO {
 
     public List<MasterItem> findAllForExport(String search) {
         boolean hasSearch = search != null && !search.trim().isEmpty();
-        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "ORDER BY m.item_id DESC";
+        String sql = BASE_SELECT + (hasSearch ? WHERE_SEARCH : "") + "GROUP BY m.item_id ORDER BY m.item_id DESC";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -91,7 +91,7 @@ public class MasterItemDAO {
     }
 
     public List<MasterItem> findAllOrderByNumber() {
-        String sql = BASE_SELECT + "ORDER BY m.item_number";
+        String sql = BASE_SELECT + "GROUP BY m.item_id ORDER BY m.item_number";
         List<MasterItem> list = new ArrayList<>();
         try (Connection c = DBConnection.connect();
              PreparedStatement ps = c.prepareStatement(sql);
@@ -110,48 +110,104 @@ public class MasterItemDAO {
                 + "item_number, item_desc, itemclass_id, base_uom_id, purch_uom_id, "
                 + "standart_cost, current_cost, qty_purch_uom, price_list, item_category_id, outlet_id"
                 + ") VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, m.getItemNumber());
-            ps.setString(2, m.getItemDesc());
-            ps.setInt(3, m.getItemClassId());
-            ps.setInt(4, m.getBaseUomId());
-            ps.setInt(5, m.getPurchUomId());
-            ps.setBigDecimal(6, m.getStandartCost());
-            ps.setBigDecimal(7, m.getCurrentCost());
-            ps.setInt(8, m.getQtyPurchUom());
-            ps.setBigDecimal(9, m.getPriceList());
-            ps.setInt(10, m.getItemCategoryId());
-            ps.setInt(11, m.getOutletId());
-            ps.executeUpdate();
+        try {
+            DBConnection.inTransaction(c -> {
+                int newItemId = -1;
+                try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                    bindMasterItemFields(ps, m);
+                    ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (keys.next()) {
+                            newItemId = keys.getInt(1);
+                        }
+                    }
+                }
+                if (newItemId > 0) {
+                    insertInitialSoh(c, newItemId, m.getOutletIds());
+                }
+            });
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menambah Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menambah Master Item: " + DBConnection.pesanError(e), e);
         }
     }
 
     public void update(MasterItem m) {
         String sql = "UPDATE master_item SET "
                 + "item_number=?, item_desc=?, itemclass_id=?, base_uom_id=?, purch_uom_id=?, "
-                + "qty_purch_uom=?, standart_cost=?, current_cost=?, price_list=?, "
+                + "standart_cost=?, current_cost=?, qty_purch_uom=?, price_list=?, "
                 + "item_category_id=?, outlet_id=? WHERE item_id=?";
-        try (Connection c = DBConnection.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, m.getItemNumber());
-            ps.setString(2, m.getItemDesc());
-            ps.setInt(3, m.getItemClassId());
-            ps.setInt(4, m.getBaseUomId());
-            ps.setInt(5, m.getPurchUomId());
-            ps.setInt(6, m.getQtyPurchUom());
-            ps.setBigDecimal(7, m.getStandartCost());
-            ps.setBigDecimal(8, m.getCurrentCost());
-            ps.setBigDecimal(9, m.getPriceList());
-            ps.setInt(10, m.getItemCategoryId());
-            ps.setInt(11, m.getOutletId());
-            ps.setInt(12, m.getItemId());
-            ps.executeUpdate();
+        try {
+            DBConnection.inTransaction(c -> {
+                // Kode item di receiving ikut diganti
+                try (PreparedStatement recv = c.prepareStatement("UPDATE receiving r "
+                        + "JOIN master_item mi ON r.item_number = mi.item_number COLLATE utf8mb4_unicode_ci "
+                        + "SET r.item_number = ? WHERE mi.item_id = ?")) {
+                    recv.setString(1, m.getItemNumber());
+                    recv.setInt(2, m.getItemId());
+                    recv.executeUpdate();
+                }
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    bindMasterItemFields(ps, m);
+                    ps.setInt(12, m.getItemId());
+                    ps.executeUpdate();
+                }
+                if (!m.getOutletIds().isEmpty()) {
+                    deleteUncheckedSoh(c, m.getItemId(), m.getOutletIds());
+                    insertInitialSoh(c, m.getItemId(), m.getOutletIds());
+                }
+            });
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal mengubah Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal mengubah Master Item: " + DBConnection.pesanError(e), e);
         }
+    }
+
+    private void bindMasterItemFields(PreparedStatement ps, MasterItem m) throws SQLException {
+        ps.setString(1, m.getItemNumber());
+        ps.setString(2, m.getItemDesc());
+        ps.setInt(3, m.getItemClassId());
+        ps.setInt(4, m.getBaseUomId());
+        ps.setInt(5, m.getPurchUomId());
+        ps.setBigDecimal(6, m.getStandartCost());
+        ps.setBigDecimal(7, m.getCurrentCost());
+        ps.setInt(8, m.getQtyPurchUom());
+        ps.setBigDecimal(9, m.getPriceList());
+        ps.setInt(10, m.getItemCategoryId());
+        ps.setString(11, toOutletIdsJson(m.getOutletIds()));
+    }
+
+    private void deleteUncheckedSoh(Connection c, int itemId, List<Integer> activeOutletIds) throws SQLException {
+        String sql = "DELETE FROM soh WHERE item_id = ? AND outlet_id NOT IN " + inClause(activeOutletIds.size());
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            for (int i = 0; i < activeOutletIds.size(); i++) {
+                ps.setInt(i + 2, activeOutletIds.get(i));
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertInitialSoh(Connection c, int itemId, List<Integer> outletIds) throws SQLException {
+        if (outletIds == null || outletIds.isEmpty()) return;
+        String sohSql = "INSERT IGNORE INTO soh (item_id, outlet_id, qty, date_soh) VALUES (?, ?, 0.00, CURDATE())";
+        try (PreparedStatement sohPs = c.prepareStatement(sohSql)) {
+            for (int outletId : outletIds) {
+                if (outletId > 0) {
+                    sohPs.setInt(1, itemId);
+                    sohPs.setInt(2, outletId);
+                    sohPs.addBatch();
+                }
+            }
+            sohPs.executeBatch();
+        }
+    }
+
+    private String inClause(int count) {
+        StringBuilder sb = new StringBuilder("(");
+        for (int i = 0; i < count; i++) {
+            if (i > 0) sb.append(",");
+            sb.append("?");
+        }
+        return sb.append(")").toString();
     }
 
     public void delete(int itemId) {
@@ -160,12 +216,96 @@ public class MasterItemDAO {
             ps.setInt(1, itemId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Gagal menghapus Master Item: " + e.getMessage(), e);
+            throw new RuntimeException("Gagal menghapus Master Item: " + DBConnection.pesanError(e), e);
+        }
+    }
+
+    public List<String> findConnectedFeatures(int itemId, String itemNumber) {
+        List<String> info = new ArrayList<>();
+        try (Connection c = DBConnection.connect()) {
+            int soh = countByInt(c, "SELECT COUNT(*) FROM soh WHERE item_id = ?", itemId);
+            int resep = countByInt(c, "SELECT COUNT(*) FROM resep WHERE item_id = ?", itemId);
+            int audit = countByStr(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ?", itemNumber);
+            int recv = countByStr(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ?", itemNumber);
+            int sales = countByStr(c, "SELECT COUNT(*) FROM sales WHERE item_number = ?", itemNumber);
+
+            info.add("Stock on Hand (SOH): " + soh + " data");
+            info.add("Recipe & Bahan Baku (termasuk Report Recipe): " + resep + " data");
+            info.add("Audit Visit (termasuk Report Hasil Audit): " + audit + " data");
+            info.add("Receiving (termasuk Report Receiving): " + recv + " data");
+            info.add("Sales (termasuk Report Sales): " + sales + " data");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memeriksa keterhubungan item: " + DBConnection.pesanError(e), e);
+        }
+        return info;
+    }
+
+    public List<String> findConnectedFeaturesForOutlets(int itemId, String itemNumber, List<Integer> removedOutletIds) {
+        List<String> info = new ArrayList<>();
+        if (removedOutletIds == null || removedOutletIds.isEmpty()) {
+            return info;
+        }
+        String in = inClause(removedOutletIds.size());
+        try (Connection c = DBConnection.connect()) {
+            int soh = countByIdAndOutlets(c, "SELECT COUNT(*) FROM soh WHERE item_id = ? AND outlet_id IN " + in, itemId, removedOutletIds);
+            int audit = countByStrAndOutlets(c, "SELECT COUNT(*) FROM audit_visit WHERE item_number = ? AND outlet_id IN " + in, itemNumber, removedOutletIds);
+            int recv = countByStrAndOutlets(c, "SELECT COUNT(*) FROM receiving WHERE item_number = ? AND outlet_id IN " + in, itemNumber, removedOutletIds);
+            int resep = countByInt(c, "SELECT COUNT(*) FROM resep WHERE item_id = ?", itemId);
+
+            info.add("Stock on Hand (SOH) yang akan terhapus otomatis: " + soh + " data");
+            info.add("Audit Visit pada outlet terkait: " + audit + " data");
+            info.add("Receiving pada outlet terkait: " + recv + " data");
+            info.add("Recipe & Report Recipe & Bahan Baku: " + resep + " data resep terkait item ini");
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memeriksa keterhubungan outlet item: " + DBConnection.pesanError(e), e);
+        }
+        return info;
+    }
+
+    private int countByInt(Connection c, String sql, int val) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, val);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByStr(Connection c, String sql, String val) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, val);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByIdAndOutlets(Connection c, String sql, int itemId, List<Integer> outletIds) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            for (int i = 0; i < outletIds.size(); i++) {
+                ps.setInt(i + 2, outletIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private int countByStrAndOutlets(Connection c, String sql, String itemNumber, List<Integer> outletIds) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, itemNumber);
+            for (int i = 0; i < outletIds.size(); i++) {
+                ps.setInt(i + 2, outletIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
         }
     }
 
     private int bindSearch(PreparedStatement ps, String search) throws SQLException {
-        String pat = "%" + search + "%";
+        String pat = DBConnection.polaCari(search);
         for (int i = 1; i <= 5; i++) {
             ps.setString(i, pat);
         }
@@ -189,8 +329,48 @@ public class MasterItemDAO {
         m.setPriceList(rs.getBigDecimal("price_list"));
         m.setItemCategoryId(rs.getInt("item_category_id"));
         m.setItemCategoryName(rs.getString("item_category_name"));
-        m.setOutletId(rs.getInt("outlet_id"));
+        m.setOutletIds(parseOutletIdsJson(rs.getString("outlet_id")));
         m.setOutletName(rs.getString("outlet_name"));
         return m;
+    }
+
+    private String toOutletIdsJson(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (Integer id : ids) {
+            if (id != null && id > 0) {
+                if (!first) sb.append(",");
+                sb.append(id);
+                first = false;
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private List<Integer> parseOutletIdsJson(String raw) {
+        List<Integer> ids = new ArrayList<>();
+        if (raw == null) return ids;
+        String s = raw.trim();
+        if (s.isEmpty()) return ids;
+        if (s.startsWith("[") && s.endsWith("]")) {
+            s = s.substring(1, s.length() - 1).trim();
+        }
+        if (s.isEmpty()) return ids;
+        for (String part : s.split(",")) {
+            String p = part.trim().replace("\"", "");
+            if (!p.isEmpty()) {
+                try {
+                    int id = Integer.parseInt(p);
+                    if (id > 0 && !ids.contains(id)) {
+                        ids.add(id);
+                    }
+                } catch (NumberFormatException ignore) {}
+            }
+        }
+        return ids;
     }
 }

@@ -21,6 +21,22 @@ public final class SessionManager {
         return currentUser == null ? "" : currentUser.getRoleName();
     }
 
+    public boolean isSuperadmin() {
+        return currentUser != null && currentUser.getRoleId() == 1;
+    }
+
+    public boolean isAuditor() {
+        return currentUser != null && currentUser.getRoleId() == 2;
+    }
+
+    public boolean isStaffOutlet() {
+        return currentUser != null && currentUser.getRoleId() == 3;
+    }
+
+    public Integer getOutletId() {
+        return currentUser == null ? null : currentUser.getOutletId();
+    }
+
     public String getFullName() {
         return currentUser == null ? "" : currentUser.getFullName();
     }

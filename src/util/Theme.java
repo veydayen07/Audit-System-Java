@@ -6,6 +6,10 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
 /**
  * Desain sistem dan palet warna yang diselaraskan dengan UI web PHP Audit-System.
@@ -116,6 +120,42 @@ public final class Theme {
         tf.setBackground(BG_READONLY);
         tf.setForeground(TEXT_MUTED);
         return tf;
+    }
+
+    public static JTextField numericField(String placeholder) {
+        return numericField(placeholder, true, false);
+    }
+
+    public static JTextField integerField(String placeholder) {
+        return numericField(placeholder, false, false);
+    }
+
+    public static JTextField numericField(String placeholder, boolean allowDecimal, boolean allowNegative) {
+        JTextField tf = textField(placeholder);
+        installNumericFilter(tf, allowDecimal, allowNegative);
+        return tf;
+    }
+
+    public static void installNumericFilter(JTextField field, boolean allowDecimal, boolean allowNegative) {
+        String pattern = (allowNegative ? "-?" : "") + "\\d*" + (allowDecimal ? "(\\.\\d*)?" : "");
+        field.putClientProperty("inputType", "number");
+        ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                String cur = fb.getDocument().getText(0, fb.getDocument().getLength());
+                String next = cur.substring(0, offset) + (text == null ? "" : text) + cur.substring(offset + length);
+                if (next.isEmpty() || next.matches(pattern)) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+
+            @Override
+            public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                replace(fb, offset, 0, text, attrs);
+            }
+        });
     }
 
     public static JPasswordField passwordField(String placeholder) {
@@ -329,12 +369,82 @@ public final class Theme {
         return sp;
     }
 
+    public static void addFormPair(JPanel grid, int row, String label1, JComponent field1,
+                                   String label2, JComponent field2) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.5;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
+        grid.add(fieldLabel(label1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
+        grid.add(field1, g);
+
+        if (label2 != null && field2 != null) {
+            g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
+            grid.add(fieldLabel(label2), g);
+            g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
+            grid.add(field2, g);
+        }
+    }
+
+    public static void addFormTriple(JPanel grid, int row, String label1, JComponent field1,
+                                     String label2, JComponent field2, String label3, JComponent field3) {
+        int yLabel = row * 2;
+        int yInput = yLabel + 1;
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 0.333;
+
+        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(5, 6, 2, 10);
+        grid.add(fieldLabel(label1), g);
+        g.gridy = yInput; g.insets = new Insets(0, 6, 5, 10);
+        grid.add(field1, g);
+
+        g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 10);
+        grid.add(fieldLabel(label2), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 10);
+        grid.add(field2, g);
+
+        g.gridx = 2; g.gridy = yLabel; g.insets = new Insets(5, 10, 2, 6);
+        grid.add(fieldLabel(label3), g);
+        g.gridy = yInput; g.insets = new Insets(0, 10, 5, 6);
+        grid.add(field3, g);
+    }
+
+    public static java.io.File chooseSaveFile(Component parent, String defaultFileName,
+                                            String filterDescription, String extension) {
+        JFileChooser fc = new JFileChooser();
+        fc.setSelectedFile(new java.io.File(defaultFileName));
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(filterDescription, extension));
+        if (fc.showSaveDialog(parent) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+        java.io.File out = fc.getSelectedFile();
+        String suffix = "." + extension.toLowerCase();
+        if (!out.getName().toLowerCase().endsWith(suffix)) {
+            out = new java.io.File(out.getAbsolutePath() + suffix);
+        }
+        return out;
+    }
+
+    public static void openInDesktop(java.io.File file) {
+        try {
+            if (file != null && Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(file);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public static void showSuccess(Component parent, String msg) {
-        JOptionPane.showMessageDialog(parent, msg, "Success", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(parent, msg, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void showError(Component parent, String msg) {
-        JOptionPane.showMessageDialog(parent, msg, "Error", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(parent, msg, "Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
     public static boolean confirmDelete(Component parent, String label) {
@@ -367,7 +477,8 @@ public final class Theme {
                 c.setBackground(row % 2 == 0 ? Color.WHITE : TABLE_ALT);
                 c.setForeground(TEXT_PRIMARY);
             }
-            String s = v == null ? "" : v.toString().trim();
+            String s = Fmt.cleanTableText(v).trim();
+            setText(s);
             setHorizontalAlignment(NUMERIC.matcher(s).matches() ? RIGHT : LEFT);
             setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
             return c;

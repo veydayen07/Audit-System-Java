@@ -6,9 +6,11 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import model.*;
 import util.*;
@@ -24,21 +26,21 @@ public class MasterItemPanel extends JPanel implements Refreshable {
     private final ItemCategoryDAO catDao = new ItemCategoryDAO();
     private final OutletDAO outletDao = new OutletDAO();
 
-    private final JTextField txtItemNumber = Theme.textField("Item Number");
-    private final JTextField txtItemDesc = Theme.textField("Item Description");
+    private final JTextField txtItemNumber = Theme.textField("Nomor Item");
+    private final JTextField txtItemDesc = Theme.textField("Deskripsi Item");
     private final JComboBox<ComboItem> cbItemClass = Theme.comboBox();
     private final JComboBox<ComboItem> cbBaseUom = Theme.comboBox();
     private final JComboBox<ComboItem> cbPurchUom = Theme.comboBox();
-    private final JTextField txtQtyUom = Theme.textField("Qty UOM");
-    private final JTextField txtStdCost = Theme.textField("Standard Cost");
-    private final JTextField txtCurrCost = Theme.textField("Current Cost");
-    private final JTextField txtPriceList = Theme.textField("Price List");
+    private final JTextField txtQtyUom = Theme.integerField("Qty UOM");
+    private final JTextField txtStdCost = Theme.numericField("Biaya Standar");
+    private final JTextField txtCurrCost = Theme.numericField("Biaya Saat Ini");
+    private final JTextField txtPriceList = Theme.numericField("Daftar Harga");
     private final JComboBox<ComboItem> cbCategory = Theme.comboBox();
-    private final JComboBox<ComboItem> cbOutlet = Theme.comboBox();
+    private final MultiSelectComboBox msOutlet = new MultiSelectComboBox("Pilih Outlet");
 
-    private final JTextField txtSearch = Theme.textField("Search number, desc, class...");
+    private final JTextField txtSearch = Theme.textField("Cari nomor, deskripsi, kelas...");
     private final JComboBox<Integer> cbPerPage = new JComboBox<>(new Integer[]{25, 50, 100, 200});
-    private final JLabel lblRecordCount = new JLabel("0 records");
+    private final JLabel lblRecordCount = new JLabel("0 data");
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final PaginationBar paginationBar;
@@ -61,27 +63,27 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         titleBlock.setAlignmentX(Component.LEFT_ALIGNMENT);
         titleBlock.add(Theme.pageTitle("Master Item"));
         titleBlock.add(Box.createVerticalStrut(4));
-        titleBlock.add(Theme.pageSubtitle("Manage master item records and their associated details."));
+        titleBlock.add(Theme.pageSubtitle("Kelola data master item beserta detail dan outlet terkaitnya."));
         content.add(titleBlock);
         content.add(Box.createVerticalStrut(18));
 
         // Registration Card
         JPanel regCard = Theme.cardPanel();
         regCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regCard.add(Theme.cardHeader("+ New Master Item Registration", null), BorderLayout.NORTH);
+        regCard.add(Theme.cardHeader("+ Tambah Master Item Baru", null), BorderLayout.NORTH);
 
         JPanel formGrid = new JPanel(new GridBagLayout());
         formGrid.setBackground(Color.WHITE);
         formGrid.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        addPair(formGrid, 0, "Item Number", txtItemNumber, "Item Description", txtItemDesc);
-        addPair(formGrid, 1, "Item Class", cbItemClass, "UOM (Unit of Measurement)", cbBaseUom);
-        addPair(formGrid, 2, "Purchase UoM", cbPurchUom, "Qty UOM", txtQtyUom);
-        addPair(formGrid, 3, "Standard Cost", txtStdCost, "Current Cost", txtCurrCost);
-        addPair(formGrid, 4, "Price List", txtPriceList, "Item Category", cbCategory);
-        addPair(formGrid, 5, "Outlet", cbOutlet, null, null);
+        Theme.addFormPair(formGrid, 0, "Nomor Item", txtItemNumber, "Deskripsi Item", txtItemDesc);
+        Theme.addFormPair(formGrid, 1, "Kelas Item", cbItemClass, "UOM Dasar", cbBaseUom);
+        Theme.addFormPair(formGrid, 2, "UOM Pembelian", cbPurchUom, "Qty UOM", txtQtyUom);
+        Theme.addFormPair(formGrid, 3, "Biaya Standar", txtStdCost, "Biaya Saat Ini", txtCurrCost);
+        Theme.addFormPair(formGrid, 4, "Daftar Harga", txtPriceList, "Kategori Item", cbCategory);
+        Theme.addFormPair(formGrid, 5, "Outlet", msOutlet, null, null);
 
-        JButton btnAdd = Theme.primaryButton("+ Add Item");
+        JButton btnAdd = Theme.primaryButton("+ Tambah Item");
         GridBagConstraints bg = new GridBagConstraints();
         bg.gridx = 0; bg.gridy = 12; bg.gridwidth = 2;
         bg.anchor = GridBagConstraints.EAST;
@@ -98,7 +100,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
 
         JPanel leftTitle = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftTitle.setOpaque(false);
-        JLabel tblTitle = new JLabel("Existing Master Item Records");
+        JLabel tblTitle = new JLabel("Daftar Master Item");
         tblTitle.setFont(Theme.font(Font.BOLD, 15));
         tblTitle.setForeground(Theme.PRIMARY);
         lblRecordCount.setFont(Theme.font(Font.BOLD, 11));
@@ -116,8 +118,16 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         btnFilter.setPreferredSize(new Dimension(74, 32));
         JButton btnReset = Theme.outlineButton("Reset");
         btnReset.setPreferredSize(new Dimension(66, 32));
-        JButton btnPdf = Theme.dangerButton("Export PDF");
-        btnPdf.setPreferredSize(new Dimension(112, 32));
+        JButton btnExport = Theme.dangerButton("Export \u25BC");
+        btnExport.setPreferredSize(new Dimension(108, 32));
+
+        JPopupMenu exportMenu = new JPopupMenu();
+        JMenuItem miExportPdf = new JMenuItem("Export ke PDF (.pdf)");
+        JMenuItem miExportExcel = new JMenuItem("Export ke Excel (.xlsx)");
+        miExportPdf.setFont(Theme.font(Font.PLAIN, 12));
+        miExportExcel.setFont(Theme.font(Font.PLAIN, 12));
+        exportMenu.add(miExportPdf);
+        exportMenu.add(miExportExcel);
 
         JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         rightControls.setOpaque(false);
@@ -125,7 +135,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         rightControls.add(cbPerPage);
         rightControls.add(btnFilter);
         rightControls.add(btnReset);
-        rightControls.add(btnPdf);
+        rightControls.add(btnExport);
 
         JPanel tblHeader = new JPanel(new BorderLayout(12, 0));
         tblHeader.setBackground(Theme.BG_CARD_HEADER);
@@ -137,8 +147,8 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         tableCard.add(tblHeader, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(new Object[]{
-                "Item Number", "Item Description", "Item Class", "Base UOM", "Purchasing UOM",
-                "Qty Purch UOM", "Standard Cost", "Current Cost", "Price List", "Item Category", "Outlet Name", "Actions"
+                "Nomor Item", "Deskripsi Item", "Kelas Item", "UOM Dasar", "UOM Pembelian",
+                "Qty UOM Beli", "Biaya Standar", "Biaya Saat Ini", "Daftar Harga", "Kategori Item", "Nama Outlet", "Aksi"
         }, 0) {
             @Override public boolean isCellEditable(int r, int c) { return c == 11; }
         };
@@ -158,16 +168,6 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         tableCard.add(sp, BorderLayout.CENTER);
         tableCard.add(paginationBar, BorderLayout.SOUTH);
         content.add(tableCard);
-        content.add(Box.createVerticalStrut(18));
-
-        JPanel info = Theme.infoGrid(new String[][]{
-            {"Standardization", "Ensure standard units are defined to prevent confusion during stock counts and audit verifications."},
-            {"Audit Trail", "Every modification to a Master Item is recorded with a timestamp and system logs."},
-            {"Downstream Impact", "Master items defined here are referenced across SOH, Data Usage, Movement, and Recipe logs."}
-        });
-        info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
-        content.add(info);
 
         add(Theme.outerScrollPane(content), BorderLayout.CENTER);
 
@@ -180,30 +180,11 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             Integer sel = (Integer) cbPerPage.getSelectedItem();
             if (sel != null && sel != perPage) { perPage = sel; currentPage = 1; loadTable(); }
         });
-        btnPdf.addActionListener(e -> exportPdf());
+        btnExport.addActionListener(e -> exportMenu.show(btnExport, 0, btnExport.getHeight()));
+        miExportPdf.addActionListener(e -> exportData("pdf", false));
+        miExportExcel.addActionListener(e -> exportData("xlsx", true));
 
         refreshData();
-    }
-
-    private void addPair(JPanel grid, int row, String l1, JComponent c1, String l2, JComponent c2) {
-        int yLabel = row * 2;
-        int yInput = yLabel + 1;
-
-        GridBagConstraints g = new GridBagConstraints();
-        g.fill = GridBagConstraints.HORIZONTAL;
-        g.weightx = 0.5;
-
-        g.gridx = 0; g.gridy = yLabel; g.insets = new Insets(6, 8, 2, 12);
-        grid.add(Theme.fieldLabel(l1), g);
-        g.gridy = yInput; g.insets = new Insets(0, 8, 6, 12);
-        grid.add(c1, g);
-
-        if (l2 != null && c2 != null) {
-            g.gridx = 1; g.gridy = yLabel; g.insets = new Insets(6, 12, 2, 8);
-            grid.add(Theme.fieldLabel(l2), g);
-            g.gridy = yInput; g.insets = new Insets(0, 12, 6, 8);
-            grid.add(c2, g);
-        }
     }
 
     @Override
@@ -214,14 +195,14 @@ public class MasterItemPanel extends JPanel implements Refreshable {
 
     private void loadDropdowns() {
         try {
-            populateCombo(cbItemClass, "Select Item Class",
+            populateCombo(cbItemClass, "Pilih Kelas Item",
                     classDao.findAllOrderByName().stream().map(c -> new ComboItem(c.getItemClassId(), c.getItemClassName())).toList());
             List<ComboItem> uoms = uomDao.findAllOrderByName().stream().map(u -> new ComboItem(u.getUomId(), u.getUomName())).toList();
-            populateCombo(cbBaseUom, "Select Base UOM", uoms);
-            populateCombo(cbPurchUom, "Select Purchase UOM", uoms);
-            populateCombo(cbCategory, "Select Item Category",
+            populateCombo(cbBaseUom, "Pilih UOM Dasar", uoms);
+            populateCombo(cbPurchUom, "Pilih UOM Pembelian", uoms);
+            populateCombo(cbCategory, "Pilih Kategori Item",
                     catDao.findAllOrderByName().stream().map(c -> new ComboItem(c.getItemCategoryId(), c.getItemCategoryName())).toList());
-            populateCombo(cbOutlet, "Select Outlet",
+            msOutlet.setItems(
                     outletDao.findAllOrderByName().stream().map(o -> new ComboItem(o.getOutletId(), o.getOutletName())).toList());
         } catch (RuntimeException ex) {
             Theme.showError(this, "Gagal memuat dropdown Master Item: " + ex.getMessage());
@@ -253,7 +234,7 @@ public class MasterItemPanel extends JPanel implements Refreshable {
                     m.getItemCategoryName(), m.getOutletName(), ""
                 });
             }
-            lblRecordCount.setText(total + " records");
+            lblRecordCount.setText(total + " data");
             paginationBar.update(currentPage, perPage, total, !currentSearch.isEmpty());
         } catch (RuntimeException ex) {
             Theme.showError(this, ex.getMessage());
@@ -267,15 +248,27 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         ComboItem bu = (ComboItem) cbBaseUom.getSelectedItem();
         ComboItem pu = (ComboItem) cbPurchUom.getSelectedItem();
         ComboItem cat = (ComboItem) cbCategory.getSelectedItem();
-        ComboItem out = (ComboItem) cbOutlet.getSelectedItem();
+        List<Integer> selectedOutlets = msOutlet.getSelectedIds();
 
         if (num.isEmpty() || desc.isEmpty() || ic == null || ic.getValue() <= 0
                 || bu == null || bu.getValue() <= 0 || pu == null || pu.getValue() <= 0
-                || cat == null || cat.getValue() <= 0 || out == null || out.getValue() <= 0) {
-            Theme.showError(this, "Lengkapi semua field wajib Master Item.");
+                || cat == null || cat.getValue() <= 0 || selectedOutlets.isEmpty()) {
+            Theme.showError(this, "Lengkapi semua field wajib Master Item (minimal pilih 1 outlet).");
             return;
         }
-        int qtyUom = Fmt.parseInt(txtQtyUom.getText(), 0);
+        int qtyUom;
+        BigDecimal standardCost;
+        BigDecimal currentCost;
+        BigDecimal priceList;
+        try {
+            qtyUom = Fmt.wajibBulat(txtQtyUom.getText(), "Qty UOM");
+            standardCost = Fmt.wajibHarga(txtStdCost.getText(), "Biaya Standar");
+            currentCost = Fmt.wajibHarga(txtCurrCost.getText(), "Biaya Saat Ini");
+            priceList = Fmt.wajibHarga(txtPriceList.getText(), "Daftar Harga");
+        } catch (IllegalArgumentException ex) {
+            Theme.showError(this, ex.getMessage());
+            return;
+        }
         if (qtyUom < 1) {
             Theme.showError(this, "Qty UOM minimal 1.");
             return;
@@ -288,11 +281,11 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         m.setBaseUomId(bu.getValue());
         m.setPurchUomId(pu.getValue());
         m.setQtyPurchUom(qtyUom);
-        m.setStandartCost(Fmt.parseDecimal(txtStdCost.getText(), BigDecimal.ZERO));
-        m.setCurrentCost(Fmt.parseDecimal(txtCurrCost.getText(), BigDecimal.ZERO));
-        m.setPriceList(Fmt.parseDecimal(txtPriceList.getText(), BigDecimal.ZERO));
+        m.setStandartCost(standardCost);
+        m.setCurrentCost(currentCost);
+        m.setPriceList(priceList);
         m.setItemCategoryId(cat.getValue());
-        m.setOutletId(out.getValue());
+        m.setOutletIds(selectedOutlets);
 
         try {
             dao.insert(m);
@@ -316,33 +309,42 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         cbBaseUom.setSelectedIndex(0);
         cbPurchUom.setSelectedIndex(0);
         cbCategory.setSelectedIndex(0);
-        cbOutlet.setSelectedIndex(0);
+        msOutlet.clearSelection();
     }
 
     private void openEditModal(int row) {
         if (row < 0 || row >= currentRows.size()) return;
         MasterItem cur = currentRows.get(row);
 
-        JTextField eNum = Theme.textField("Item Number"); eNum.setText(cur.getItemNumber());
-        JTextField eDesc = Theme.textField("Item Description"); eDesc.setText(cur.getItemDesc());
+        JTextField eNum = Theme.textField("Nomor Item"); eNum.setText(cur.getItemNumber());
+        JTextField eDesc = Theme.textField("Deskripsi Item"); eDesc.setText(cur.getItemDesc());
         JComboBox<ComboItem> eClass = cloneCombo(cbItemClass, cur.getItemClassId());
         JComboBox<ComboItem> eBaseUom = cloneCombo(cbBaseUom, cur.getBaseUomId());
         JComboBox<ComboItem> ePurchUom = cloneCombo(cbPurchUom, cur.getPurchUomId());
-        JTextField eQtyUom = Theme.textField("Qty UOM"); eQtyUom.setText(String.valueOf(cur.getQtyPurchUom()));
-        JTextField eStd = Theme.textField("Standard Cost"); eStd.setText(cur.getStandartCost().toPlainString());
-        JTextField eCurr = Theme.textField("Current Cost"); eCurr.setText(cur.getCurrentCost().toPlainString());
-        JTextField ePrice = Theme.textField("Price List"); ePrice.setText(cur.getPriceList().toPlainString());
+        JTextField eQtyUom = Theme.integerField("Qty UOM"); eQtyUom.setText(String.valueOf(cur.getQtyPurchUom()));
+        JTextField eStd = Theme.numericField("Biaya Standar"); eStd.setText(Fmt.plainDec(cur.getStandartCost()));
+        JTextField eCurr = Theme.numericField("Biaya Saat Ini"); eCurr.setText(Fmt.plainDec(cur.getCurrentCost()));
+        JTextField ePrice = Theme.numericField("Daftar Harga"); ePrice.setText(Fmt.plainDec(cur.getPriceList()));
         JComboBox<ComboItem> eCat = cloneCombo(cbCategory, cur.getItemCategoryId());
-        JComboBox<ComboItem> eOutlet = cloneCombo(cbOutlet, cur.getOutletId());
+        List<Outlet> allOutlets = outletDao.findAllOrderByName();
+        Map<Integer, String> outletNameMap = new LinkedHashMap<>();
+        for (Outlet o : allOutlets) {
+            outletNameMap.put(o.getOutletId(), o.getOutletName());
+        }
+        MultiSelectComboBox eOutlet = new MultiSelectComboBox("Pilih Outlet");
+        eOutlet.setItems(allOutlets.stream()
+                .map(o -> new ComboItem(o.getOutletId(), o.getOutletName())).toList());
+        List<Integer> oldOutletIds = new ArrayList<>(cur.getOutletIds());
+        eOutlet.setSelectedIds(oldOutletIds);
 
         JPanel grid = new JPanel(new GridBagLayout());
         grid.setPreferredSize(new Dimension(640, 380));
-        addPair(grid, 0, "Item Number", eNum, "Item Description", eDesc);
-        addPair(grid, 1, "Item Class", eClass, "Base UOM", eBaseUom);
-        addPair(grid, 2, "Purchase UOM", ePurchUom, "Qty UOM", eQtyUom);
-        addPair(grid, 3, "Standard Cost", eStd, "Current Cost", eCurr);
-        addPair(grid, 4, "Price List", ePrice, "Item Category", eCat);
-        addPair(grid, 5, "Outlet", eOutlet, null, null);
+        Theme.addFormPair(grid, 0, "Nomor Item", eNum, "Deskripsi Item", eDesc);
+        Theme.addFormPair(grid, 1, "Kelas Item", eClass, "UOM Dasar", eBaseUom);
+        Theme.addFormPair(grid, 2, "UOM Pembelian", ePurchUom, "Qty UOM", eQtyUom);
+        Theme.addFormPair(grid, 3, "Biaya Standar", eStd, "Biaya Saat Ini", eCurr);
+        Theme.addFormPair(grid, 4, "Daftar Harga", ePrice, "Kategori Item", eCat);
+        Theme.addFormPair(grid, 5, "Outlet", eOutlet, null, null);
 
         int res = JOptionPane.showConfirmDialog(this, grid, "Edit Master Item", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
@@ -350,25 +352,68 @@ public class MasterItemPanel extends JPanel implements Refreshable {
             ComboItem bu = (ComboItem) eBaseUom.getSelectedItem();
             ComboItem pu = (ComboItem) ePurchUom.getSelectedItem();
             ComboItem cat = (ComboItem) eCat.getSelectedItem();
-            ComboItem out = (ComboItem) eOutlet.getSelectedItem();
+            List<Integer> selectedOutlets = eOutlet.getSelectedIds();
             if (eNum.getText().trim().isEmpty() || eDesc.getText().trim().isEmpty()
                     || ic == null || ic.getValue() <= 0 || bu == null || bu.getValue() <= 0
                     || pu == null || pu.getValue() <= 0 || cat == null || cat.getValue() <= 0
-                    || out == null || out.getValue() <= 0) {
-                Theme.showError(this, "Lengkapi semua field yang wajib diisi.");
+                    || selectedOutlets.isEmpty()) {
+                Theme.showError(this, "Lengkapi semua field yang wajib diisi (minimal pilih 1 outlet).");
                 return;
             }
+            int qtyUom;
+            BigDecimal stdCost;
+            BigDecimal currCost;
+            BigDecimal priceList;
+            try {
+                qtyUom = Math.max(1, Fmt.wajibBulat(eQtyUom.getText(), "Qty UOM"));
+                stdCost = Fmt.wajibHarga(eStd.getText(), "Biaya Standar");
+                currCost = Fmt.wajibHarga(eCurr.getText(), "Biaya Saat Ini");
+                priceList = Fmt.wajibHarga(ePrice.getText(), "Daftar Harga");
+            } catch (IllegalArgumentException ex) {
+                Theme.showError(this, ex.getMessage());
+                loadTable();
+                return;
+            }
+
+            List<Integer> removedOutletIds = new ArrayList<>();
+            List<String> removedOutletNames = new ArrayList<>();
+            for (Integer oldId : oldOutletIds) {
+                if (!selectedOutlets.contains(oldId)) {
+                    removedOutletIds.add(oldId);
+                    removedOutletNames.add(outletNameMap.getOrDefault(oldId, "Outlet #" + oldId));
+                }
+            }
+            if (!removedOutletIds.isEmpty()) {
+                List<String> impact = dao.findConnectedFeaturesForOutlets(
+                        cur.getItemId(), cur.getItemNumber(), removedOutletIds);
+                StringBuilder msg = new StringBuilder();
+                msg.append("Peringatan: Anda melepaskan (uncheck) outlet berikut dari item ")
+                   .append(cur.getItemNumber()).append(":\n- ")
+                   .append(String.join(", ", removedOutletNames))
+                   .append("\n\nDampak pada fitur yang terhubung:\n");
+                for (String line : impact) {
+                    msg.append("• ").append(line).append("\n");
+                }
+                msg.append("\nData Stock on Hand (SOH) untuk outlet yang di-uncheck akan otomatis dihapus.\nLanjutkan menyimpan perubahan?");
+                int confirm = JOptionPane.showConfirmDialog(
+                        this, msg.toString(), "Peringatan Perubahan Outlet",
+                        JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (confirm != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
+
+            cur.setQtyPurchUom(qtyUom);
+            cur.setStandartCost(stdCost);
+            cur.setCurrentCost(currCost);
+            cur.setPriceList(priceList);
             cur.setItemNumber(eNum.getText().trim());
             cur.setItemDesc(eDesc.getText().trim());
             cur.setItemClassId(ic.getValue());
             cur.setBaseUomId(bu.getValue());
             cur.setPurchUomId(pu.getValue());
-            cur.setQtyPurchUom(Math.max(1, Fmt.parseInt(eQtyUom.getText(), 1)));
-            cur.setStandartCost(Fmt.parseDecimal(eStd.getText(), BigDecimal.ZERO));
-            cur.setCurrentCost(Fmt.parseDecimal(eCurr.getText(), BigDecimal.ZERO));
-            cur.setPriceList(Fmt.parseDecimal(ePrice.getText(), BigDecimal.ZERO));
             cur.setItemCategoryId(cat.getValue());
-            cur.setOutletId(out.getValue());
+            cur.setOutletIds(selectedOutlets);
             try {
                 dao.update(cur);
                 loadTable();
@@ -394,7 +439,19 @@ public class MasterItemPanel extends JPanel implements Refreshable {
     private void handleDelete(int row) {
         if (row < 0 || row >= currentRows.size()) return;
         MasterItem cur = currentRows.get(row);
-        if (Theme.confirmDelete(this, cur.getItemNumber() + " - " + cur.getItemDesc())) {
+        List<String> connected = dao.findConnectedFeatures(cur.getItemId(), cur.getItemNumber());
+        StringBuilder msg = new StringBuilder();
+        msg.append("Anda akan menghapus Master Item:\n")
+           .append(cur.getItemNumber()).append(" - ").append(cur.getItemDesc())
+           .append("\n\nPeringatan! Item Number ini terhubung dengan fitur-fitur berikut:\n");
+        for (String line : connected) {
+            msg.append("• ").append(line).append("\n");
+        }
+        msg.append("\nApakah Anda yakin ingin tetap menghapus Master Item ini?");
+        int confirm = JOptionPane.showConfirmDialog(
+                this, msg.toString(), "Peringatan Hapus Master Item",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm == JOptionPane.YES_OPTION) {
             try {
                 dao.delete(cur.getItemId());
                 loadTable();
@@ -405,22 +462,24 @@ public class MasterItemPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void exportPdf() {
+    private void exportData(String ext, boolean isExcel) {
+        String label = isExcel ? "Excel" : "PDF";
         try {
-            JFileChooser fc = new JFileChooser();
-            String defName = "Master_Item_Report_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".pdf";
-            fc.setSelectedFile(new File(defName));
-            fc.setFileFilter(new FileNameExtensionFilter("PDF Documents (*.pdf)", "pdf"));
-            if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-            File out = fc.getSelectedFile();
-            if (!out.getName().toLowerCase().endsWith(".pdf")) {
-                out = new File(out.getAbsolutePath() + ".pdf");
-            }
+            String defName = "Master_Item_Report_"
+                    + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
+                    + "." + ext;
+            String desc = isExcel ? "File Excel (*.xlsx)" : "Dokumen PDF (*.pdf)";
+            File out = Theme.chooseSaveFile(this, defName, desc, ext);
+            if (out == null) return;
             List<MasterItem> rows = dao.findAllForExport(currentSearch);
-            PdfExportUtil.exportMasterItems(rows, currentSearch, out);
-            Theme.showSuccess(this, "PDF berhasil diekspor ke:\n" + out.getAbsolutePath());
+            if (isExcel) {
+                ExcelExportUtil.exportMasterItems(rows, currentSearch, out);
+            } else {
+                PdfExportUtil.exportMasterItems(rows, currentSearch, out);
+            }
+            Theme.showSuccess(this, label + " berhasil diekspor ke:\n" + out.getAbsolutePath());
         } catch (Exception ex) {
-            Theme.showError(this, "Gagal ekspor PDF: " + ex.getMessage());
+            Theme.showError(this, "Gagal ekspor " + label + ": " + ex.getMessage());
         }
     }
 }
